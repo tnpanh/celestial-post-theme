@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.93
+// @version      3.118.94
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -22003,6 +22003,15 @@ html[data-lmp-mode="dark"] .lmp-older{background:rgb(20 26 44 / .7)}
 .lmp-retry.is-mem{border-color:color-mix(in srgb,var(--pop,#e8668f) 45%,transparent)}
 .lmp-retry.is-mem .lmp-retry-t::before{content:"✉";color:var(--pop-deep,#c83f6e)}
 .lmp-mem-fz{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;padding:10px 12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--line-strong) 80%,transparent);background:color-mix(in srgb,var(--bg-soft,#f4f6fb) 70%,transparent)}
+.lmp-mem-lost{display:flex;flex-direction:column;gap:5px;margin:8px 0 10px;padding:11px 13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--line-strong) 70%,transparent);background:color-mix(in srgb,var(--bg-soft,#f4f6fb) 75%,transparent)}
+.lmp-mem-lost.is-miss{border-color:color-mix(in srgb,#e0a030 60%,transparent);background:color-mix(in srgb,#fff3d6 70%,var(--bg-card,#fff))}
+.lmp-mem-lost,.lmp-mem-lost :is(b,small,li,i){letter-spacing:normal!important;font-family:var(--font-ui,system-ui)!important}
+.lmp-mem-lost b{font:700 13px/1.3 var(--font-ui)}.lmp-mem-lost small{color:var(--text-muted);font:500 11.5px/1.45 var(--font-ui)}
+.lmp-mem-ls li.is-more{list-style:none;margin-left:-18px;color:var(--text-muted)}
+.lmp-mem-ls{margin:2px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:3px;font:500 12px/1.4 var(--font-ui)}
+.lmp-mem-ls li{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.lmp-mem-ls i{font-style:normal;font-weight:700;margin-right:6px;color:var(--ink,#2d5b94)}
+html[data-lmp-mode="dark"] .lmp-mem-lost.is-miss{background:color-mix(in srgb,#5a4210 45%,var(--bg-card,#222))}
 .lmp-mem-fz b{font:700 12.5px/1.3 var(--font-ui)}.lmp-mem-fz small{color:var(--text-muted);font:500 11px/1.4 var(--font-ui)}
 @keyframes lmp-thrun{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.78)}100%{transform:rotate(360deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){[data-lmp-thinking] .lmp-thx-i{animation:none!important}}
@@ -22590,12 +22599,14 @@ function memCtx(){
 }
 function memPut(d,tn,id,r){
  const txt=String((r&&(r.raw||r.text))||"").trim();if(!txt)return false;
- const prev=d.turns[tn],u=!!r.user;if(prev&&prev.t===txt&&prev.u===u)return false;
+ const prev=d.turns[tn],u=!!r.user;if(prev&&prev.t===txt&&prev.u===u){if(id&&prev.id!==id){prev.id=id;memSave()}return false}
  d.turns[tn]={u,t:txt,id:id||"",at:Date.now()};if(tn>d.n)d.n=tn;d.upd=Date.now();memSave();return true;
 }
-function memFreeze(d,why){
- const n=Object.keys(d.turns).length;if(n<3)return;
- d.frozen.unshift({at:Date.now(),why,n,si:d.si||"",turns:JSON.parse(JSON.stringify(d.turns))});d.frozen=d.frozen.slice(0,2);
+function memFreeze(d,why,big){
+ const n=Object.keys(d.turns).length;if(n<1)return;
+ d.frozen.unshift({at:Date.now(),why,n,big:!!big,si:d.si||"",turns:JSON.parse(JSON.stringify(d.turns))});
+ /* v3.118.94 · giữ tối đa 2 bản "hụt mạnh" + 3 bản "mất vài lượt" (bản nhỏ không đẩy bản lớn ra) */
+ let nb=0,ns=0;d.frozen=d.frozen.filter(f=>f.big?++nb<=2:++ns<=3);
  memS.dirty=true;memSaveNow();bgLog("Hộp ký ức: đã giữ lại bản "+n+" lượt ("+why+")");
 }
 function memWarn(lost){
@@ -22608,12 +22619,50 @@ function memWarn(lost){
  memS.bar.firstChild.textContent="Chat vừa mất "+lost+" lượt — đã giữ bản cũ";
  if(!memS.bar.isConnected)document.body.appendChild(memS.bar);
 }
-function memCheckLoss(d,N){
- const ks=Object.keys(d.turns).map(Number);if(!ks.length)return;
- const mx=Math.max(...ks);if(mx<=N)return;
- const lost=mx-N,tag=d.cid+"|"+mx;
- if(lost>=10&&N<mx*.6&&memS.warned!==tag){memS.warned=tag;memFreeze(d,"trước khi chat hụt từ "+mx+" xuống "+N+" lượt");memWarn(lost)}
- for(const k of ks)if(k>N)delete d.turns[k];d.n=N;memSave(); /* bản đang dùng khớp với chat hiện tại (xóa lượt, chạy lại từ giữa…) */
+/* v3.118.94 · phát hiện lượt biến mất theo mã lượt (id) — kể cả mất vài lượt ở giữa. Trước khi cho bản đang dùng khớp với chat,
+   luôn giữ lại một bản cũ để mục "Đoạn bị mất" tìm đúng những lượt cần khôi phục. */
+function memCheckLoss(d,ts){
+ const N=ts.length,ks=Object.keys(d.turns).map(Number);if(!ks.length||!N)return;
+ const ids=new Set(ts.map(t=>t.id).filter(Boolean)),allId=ids.size===N;
+ const gone=allId?ks.filter(k=>d.turns[k].id&&!ids.has(d.turns[k].id)):ks.filter(k=>k>N);
+ if(!gone.length)return;
+ const mx=Math.max(...ks),lost=gone.length,tag=d.cid+"|"+gone.map(k=>d.turns[k].id||k).join(",");
+ /* chỉ lượt cuối bị thay bằng lượt mới cùng chỗ (bấm chạy lại / sửa tin) → không phải mất lượt */
+ const swap=allId&&lost===1&&gone[0]===mx&&N===mx&&ts[N-1].id&&!Object.values(d.turns).some(e=>e.id===ts[N-1].id);
+ if(swap)memS.warned=tag;
+ if(memS.warned!==tag){
+  memS.warned=tag;
+  const big=lost>=10&&N<mx*.6;
+  memFreeze(d,big?"trước khi chat hụt từ "+mx+" xuống "+N+" lượt":"trước khi mất "+lost+" lượt",big);
+  if(big)memWarn(lost);
+ }
+ if(allId){
+  const byId=new Map();for(const k of ks){const e=d.turns[k];if(e.id)byId.set(e.id,e)}
+  const nt={};ts.forEach((t,i)=>{const e=byId.get(t.id);if(e)nt[i+1]=e});d.turns=nt;memS.sig.clear();
+ }else for(const k of gone)delete d.turns[k];
+ d.n=N;memSave(); /* bản đang dùng khớp với chat hiện tại */
+}
+const memNz=x=>String(x||"").replace(/\s+/g," ").trim().slice(0,600);
+/* những lượt có trong bản giữ lại nhưng không còn trong chat hiện tại */
+function memLost(d){
+ if(!d)return[];
+ const ts=rcTurns(),ids=new Set(ts.map(t=>t.id).filter(Boolean)),have=new Set();
+ for(const k in d.turns)have.add(memNz(d.turns[k].t));
+ const out=[],seen=new Set();
+ for(const f of d.frozen||[]){
+  if(f.done)continue;
+  const L=memList(f);
+  for(const x of L){
+   if(x.id&&ids.has(x.id))continue;
+   const z=memNz(x.t);if(!z||have.has(z)||seen.has(z))continue;
+   seen.add(z);out.push(Object.assign({},x,{fat:f.at}));
+  }
+ }
+ return out.sort((a,b)=>a.tn-b.tn);
+}
+function memLostMsg(L){
+ return "[KHÔI PHỤC ĐOẠN BỊ MẤT]\nMột vài lượt của truyện đã bị mất khỏi cuộc trò chuyện này. Dưới đây là đúng "+L.length+" lượt bị mất, theo thứ tự (lượt "+L.map(x=>x.tn).join(", ")+" trong truyện gốc). Hãy coi chúng là đã xảy ra, nắm lại diễn biến rồi viết tiếp lượt kế tiếp thật liền mạch. Không tóm tắt lại, không lặp lại nội dung đã có, không bình luận ngoài truyện.\n\n"
+  +L.map(x=>(x.u?"【Tôi】":"【Nhân vật】")+"\n"+x.t).join("\n\n")+"\n\n[HẾT PHẦN KHÔI PHỤC — hãy viết lượt tiếp theo]";
 }
 function memTick(){
  if(!MEM.on||!inited)return;
@@ -22621,11 +22670,14 @@ function memTick(){
  if(Wt())return; /* đang trả lời: chụp sau khi xong */
  const d=memCtx();if(!d)return;
  const ts=rcTurns(),N=ts.length;if(!N)return;
- if(N!==memS.stN){memS.stN=N;memS.stAt=n}else if(n-memS.stAt>6000)memCheckLoss(d,N);
+ /* v3.118.94 · số lượt vừa đổi: chờ chat ổn định rồi mới so — kẻo ghi đè mất lượt cũ trước khi kịp giữ lại */
+ if(N!==memS.stN){memS.stN=N;memS.stAt=n;return}
+ if(n-memS.stAt<5000)return;
+ memCheckLoss(d,ts);
  for(let i=0;i<N;i++){
   const t=ts[i];if(t.hasAttribute("data-lmp-old"))continue;
   const len=(t.textContent||"").length;if(!len)continue;
-  const k=t.id||"i"+i;if(memS.sig.get(k)===len&&d.turns[i+1])continue;
+  const k=t.id||"i"+i;if(memS.sig.get(k)===len&&d.turns[i+1]&&(!t.id||d.turns[i+1].id===t.id))continue;
   memS.sig.set(k,len);
   let r=null;try{r=lcRead(t)}catch(e){}
   if(r)memPut(d,i+1,t.id,r);
@@ -22692,12 +22744,26 @@ function memSec(){
    h("div",{class:"lmp-acts"},j("tải .md","is-sm",()=>downloadText(memFile(nm+"-ban-cu","md"),memMd(f,nm),"text/markdown")),j("tải .json","is-sm",()=>downloadText(memFile(nm+"-ban-cu","json"),memJson(f,nm)))),
    restoreRow(f)));
   const others=(R.get("lmp:mem:idx",[])||[]).filter(x=>x&&x.cid&&x.cid!==memS.cid);
+  /* v3.118.94 · tự tìm đúng những lượt bị mất → chỉ khôi phục phần đó, không trùng tin đã có */
+  const L=memLost(d),cut=t=>{t=memNz(t).replace(/[*_#>`~]+/g,"");return t.length>64?t.slice(0,64)+"…":t};
+  const lost=L.length?h("div",{class:"lmp-mem-lost is-miss"},
+    h("b",{},"⚠ Thiếu "+L.length+" lượt so với bản đã lưu"),
+    h("small",{},"Chỉ những lượt này sẽ được khôi phục, không lặp lại tin đang có trong chat."),
+    h("ol",{class:"lmp-mem-ls"},...L.slice(0,5).map(x=>h("li",{},h("i",{},"Lượt "+x.tn+" · "+(x.u?"Bạn":"AI")),cut(x.t))),L.length>5?h("li",{class:"is-more"},"… và "+(L.length-5)+" lượt nữa (lượt "+L[5].tn+"–"+L[L.length-1].tn+")"):null),
+    h("div",{class:"lmp-acts"},
+     j("chèn đoạn bị mất vào khung nhập","primary is-sm",()=>{try{const ta=sn();if(!ta){toast("Không thấy khung nhập.");return}Bp(ta,memLostMsg(L));toast("Đã chèn "+L.length+" lượt bị mất — kiểm tra rồi bấm Run.")}catch(e){Rt(e)}}),
+     j("chép","is-sm",()=>po(memLostMsg(L),"Đã chép "+L.length+" lượt bị mất.")),
+     j("bỏ qua","is-sm",()=>{for(const f of d.frozen||[])f.done=true;memS.dirty=true;memSaveNow();paint();toast("Đã bỏ qua — bản giữ lại vẫn còn trong mục bên dưới.")})))
+   :h("div",{class:"lmp-mem-lost"},h("b",{},"✓ Không thiếu lượt nào"),h("small",{},"Chat đang khớp với bản đã lưu. Khi chat bị mất lượt, mục này tự hiện đúng những lượt cần khôi phục."),
+    h("div",{class:"lmp-acts"},j("kiểm tra lại","is-sm",()=>{memS.last=0;memS.stAt=0;try{const dd=memCtx();if(dd)memCheckLoss(dd,rcTurns())}catch(e){}paint()})));
   box.replaceChildren(
+   lost,
    h("div",{class:"lmp-acts"},j("sao lưu đầy đủ ngay","primary is-sm",async()=>{await memFull();paint()}),j("tải .md","is-sm",()=>downloadText(memFile(nm,"md"),memMd(d,nm),"text/markdown")),j("tải .json","is-sm",()=>downloadText(memFile(nm,"json"),memJson(d,nm)))),
-   rowSeg("Khôi phục bao nhiêu lượt",[[20,"20 lượt cuối"],[50,"50 lượt cuối"],[0,"Tất cả"]],()=>K,v=>{K=v}),
-   restoreRow(d),
-   h("p",{class:"lmp-hint2"},"Lời nhắn khôi phục gồm các lượt cũ và yêu cầu AI viết tiếp. Chat rất dài thì chọn 20–50 lượt cuối, kết hợp Bảng nhớ để AI không quên chuyện xưa."),
-   ...fz,
+   h("details",{class:"lmp-sb-more"},h("summary",{},"Khôi phục cả truyện sang chat mới"),
+    rowSeg("Khôi phục bao nhiêu lượt",[[20,"20 lượt cuối"],[50,"50 lượt cuối"],[0,"Tất cả"]],()=>K,v=>{K=v}),
+    restoreRow(d),
+    h("p",{class:"lmp-hint2"},"Dùng khi chuyển sang một chat mới hoặc chat bị mất gần hết. Chat rất dài thì chọn 20–50 lượt cuối, kết hợp Bảng nhớ để AI không quên chuyện xưa.")),
+   fz.length?h("details",{class:"lmp-sb-more"},h("summary",{},"Bản giữ lại trước khi mất lượt ("+fz.length+")"),...fz):null,
    others.length?h("details",{class:"lmp-sb-more"},h("summary",{},"Bản sao lưu của "+others.length+" chat khác"),
     ...others.map(x=>h("div",{class:"lmp-mem-fz"},h("b",{},x.nm||("Chat "+x.cid.slice(0,6))),h("small",{},x.n+" lượt · "+(x.upd?new Date(x.upd).toLocaleDateString("vi-VN"):"")),
      h("div",{class:"lmp-acts"},j("tải .md","is-sm",()=>{const o=memLoad(x.cid);downloadText(memFile(x.nm,"md"),memMd(o,x.nm),"text/markdown")}),
