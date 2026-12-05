@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.102
+// @version      3.118.103
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -189,8 +189,8 @@ html[data-lmp-tray] .lmp-stk-layer.lmp-stk-back .lmp-stk:not(.is-pin){pointer-ev
 [data-lmp-pg]{position:relative;display:inline-block;overflow:visible!important;padding:0 .3em 0 .1em;font-family:"Playfair Display",var(--font-display),Georgia,serif!important;font-style:italic;font-weight:700;letter-spacing:.012em}
 [data-lmp-tk]{font-size:.8em!important;color:var(--lmp-tk,var(--pop-deep))!important;-webkit-text-fill-color:var(--lmp-tk,var(--pop-deep))!important;background:none!important}
 [data-lmp-tk] *{color:inherit!important;-webkit-text-fill-color:inherit!important}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){[data-lmp-pg]{background-image:linear-gradient(105deg,transparent 44%,rgb(255 255 255 / calc(.85 * var(--hi-k,1))) 50%,transparent 56%),linear-gradient(180deg,transparent 10%,rgb(255 255 255 / calc(.5 * var(--hi-k,1))) 20%,transparent 34%),linear-gradient(180deg,var(--lmp-hi) 0,var(--lmp-mid) 50%,var(--lmp-lo) 100%);background-size:260% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-position:-130% 0,0 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-text-stroke:.4px var(--lmp-st);animation:lmp-pg 6s ease-in-out infinite}}
-@keyframes lmp-pg{0%{background-position:-130% 0,0 0,0 0}55%,100%{background-position:230% 0,0 0,0 0}}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){[data-lmp-pg]{background-image:linear-gradient(105deg,transparent 44%,rgb(255 255 255 / calc(.85 * var(--hi-k,1))) 50%,transparent 56%),linear-gradient(180deg,transparent 10%,rgb(255 255 255 / calc(.5 * var(--hi-k,1))) 20%,transparent 34%),linear-gradient(180deg,var(--lmp-hi) 0,var(--lmp-mid) 50%,var(--lmp-lo) 100%);background-size:260% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-position:-130% 0,0 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-text-stroke:.4px var(--lmp-st);background-position:-130% 0,0 0,0 0}[data-lmp-pg][data-lmp-sh]{animation:lmp-pg1 3.3s ease-in-out 1}}
+@keyframes lmp-pg{0%{background-position:-130% 0,0 0,0 0}55%,100%{background-position:230% 0,0 0,0 0}}@keyframes lmp-pg1{0%{background-position:-130% 0,0 0,0 0}100%{background-position:230% 0,0 0,0 0}}
 @media (prefers-reduced-motion:reduce){[data-lmp-pg],[data-lmp-pg]::after{animation:none!important}}
 ms-right-side-panel,ms-run-settings{background-color:var(--bg-panel)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :is(ms-run-settings,ms-right-side-panel) [data-lmp-card]{box-sizing:border-box;border:1px solid var(--line-strong)!important;border-radius:14px!important;background-color:var(--bg-card)!important;color:var(--text-normal)!important;box-shadow:0 1px 2px rgb(var(--sh,40 60 90) / .1)!important}
@@ -257,7 +257,7 @@ html body nav:has(ms-nav-items-v2):not(#lmp-x) ms-navbar-promo-card .subtitle{di
 html body ms-chat-turn:is(.lmp-thought-only,.thought-activity-host):not(.lmp-model-text):not(#lmp-x){background:none!important;background-image:none!important;border:0!important;outline:none!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 [data-lmp-lg="t"]{--lmp-hi:var(--lmp-pg-hi,color-mix(in srgb,var(--pop) 72%,#fff));--lmp-mid:var(--lmp-pg-mid,var(--pop-deep));--lmp-lo:var(--lmp-pg-lo,color-mix(in srgb,var(--pop-deep) 88%,var(--ink)));--lmp-st:var(--lmp-pg-st,color-mix(in srgb,var(--pop-deep) 74%,var(--ink)));position:relative;overflow:visible!important}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-html body [data-lmp-lg="t"]{background-image:linear-gradient(105deg,transparent 44%,rgb(255 255 255 / calc(.85 * var(--hi-k,1))) 50%,transparent 56%),linear-gradient(180deg,transparent 10%,rgb(255 255 255 / calc(.5 * var(--hi-k,1))) 20%,transparent 34%),linear-gradient(180deg,var(--lmp-hi) 0,var(--lmp-mid) 50%,var(--lmp-lo) 100%)!important;background-size:260% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-position:-130% 0,0 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:transparent!important;-webkit-text-stroke:.4px var(--lmp-st);animation:lmp-pg 6s ease-in-out infinite}
+html body [data-lmp-lg="t"]{background-image:linear-gradient(105deg,transparent 44%,rgb(255 255 255 / calc(.85 * var(--hi-k,1))) 50%,transparent 56%),linear-gradient(180deg,transparent 10%,rgb(255 255 255 / calc(.5 * var(--hi-k,1))) 20%,transparent 34%),linear-gradient(180deg,var(--lmp-hi) 0,var(--lmp-mid) 50%,var(--lmp-lo) 100%)!important;background-size:260% 100%,100% 100%,100% 100%;background-repeat:no-repeat;background-position:-130% 0,0 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:transparent!important;-webkit-text-stroke:.4px var(--lmp-st);background-position:-130% 0,0 0,0 0}html body [data-lmp-lg="t"][data-lmp-sh]{animation:lmp-pg1 3.3s ease-in-out 1}
 html body [data-lmp-lg="t"] *:not(.lmp-side-n2){-webkit-text-fill-color:transparent!important;color:transparent!important;background:none!important}}
 @media (prefers-reduced-motion:reduce){[data-lmp-lg="t"]{animation:none!important}}
 
@@ -1843,7 +1843,7 @@ sv.style.cssText="position:absolute;width:0;height:0;overflow:hidden;pointer-eve
 mk("feFlood",{"flood-color":mid,result:"f0"},fl);mk("feComposite",{in:"f0",in2:"SourceAlpha",operator:"in",result:"solid"},fl);
 const i1=mk("feImage",{x:"0",y:"0",width:"1",height:"1",preserveAspectRatio:"none",result:"g0"},fl);i1.setAttribute("href",grad);i1.setAttributeNS(XL,"xlink:href",grad);
 mk("feComposite",{in:"g0",in2:"SourceAlpha",operator:"in",result:"grad"},fl);
-const i2=mk("feImage",{x:"-.6",y:"0",width:".6",height:"1",preserveAspectRatio:"none",result:"b0"},fl);i2.setAttribute("href",band);i2.setAttributeNS(XL,"xlink:href",band);mk("animate",{attributeName:"x",values:"-.6;1.1;1.1",keyTimes:"0;.55;1",dur:"6s",repeatCount:"indefinite"},i2);
+const i2=mk("feImage",{x:"-.6",y:"0",width:".6",height:"1",preserveAspectRatio:"none",result:"b0"},fl);i2.setAttribute("href",band);i2.setAttributeNS(XL,"xlink:href",band);mk("animate",{attributeName:"x",values:"-.6;1.1",dur:"3.3s",begin:"indefinite",fill:"freeze"},i2);
 mk("feComposite",{in:"b0",in2:"SourceAlpha",operator:"in",result:"band"},fl);
 const mg=mk("feMerge",{},fl);for(const n of["solid","grad","band"])mk("feMergeNode",{in:n},mg);
 (document.body||document.documentElement).appendChild(sv);lgFlt=sv}
@@ -1857,6 +1857,15 @@ if(!img){const T=n=>(n.textContent||"").replace(/\s+/g," ").trim();for(let i=0;i
 return{e,mode:img?"i":"t"}}
 function lgScan(){try{if(lgEl&&lgEl.isConnected&&lgEl.hasAttribute("data-lmp-lg")){lgEl.getAttribute("data-lmp-lg")==="i"&&lgFilter();return}
 lgEl=null;if(!document.body)return;const o=lgPick();if(!o)return;document.querySelectorAll("[data-lmp-lg]").forEach(x=>x!==o.e&&x.removeAttribute("data-lmp-lg"));o.mode==="i"&&lgFilter();o.e.setAttribute("data-lmp-lg",o.mode);lgEl=o.e}catch(x){}}
+/* v3.118.103 · dải sáng trên logo / chữ Playground: trước chạy lặp vô hạn → trang phải vẽ lại 60 lần/giây kể cả khi đứng yên
+   (trên điện thoại còn kéo theo ghép lại các lớp kính mờ, gây lag, nóng máy). Nay quét một lượt mỗi ~9 giây, giữa các lượt trang được nghỉ. */
+clearInterval(window.__LMP_IV_SH__);window.__LMP_IV_SH__=setInterval(()=>{try{
+ if(document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const L=document.querySelectorAll('[data-lmp-pg],[data-lmp-lg="t"]');
+ for(const e of L)e.setAttribute("data-lmp-sh","");
+ if(L.length)setTimeout(()=>{for(const e of L)e.removeAttribute("data-lmp-sh")},3450);
+ if(lgFlt&&lgFlt.isConnected&&document.querySelector('[data-lmp-lg="i"]'))for(const a of lgFlt.querySelectorAll("animate"))try{a.beginElement()}catch(x){}
+}catch(e){}},9000);
 clearInterval(window.__LMP_IV_LG__);window.__LMP_IV_LG__=setInterval(()=>{document.hidden||DG.idle("lg")||lgScan()},1500);
 /* ---- HISTORY + MODEL SELECTION: gắn nhãn thẻ/chip/đường kẻ để tô theo vibe thư + glass ---- */
 const lbMd=()=>{const d=document.querySelector(".cdk-overlay-container .mat-mdc-dialog-container, .cdk-overlay-container [role=dialog]");return d&&/model selection|search for a model/i.test((d.textContent||"").slice(0,700))?d:null};
@@ -1884,7 +1893,7 @@ function lbModel(md){
 }
 function lbSet(e,k,v){e.getAttribute(k)!==v&&e.setAttribute(k,v)}
 function lbScan(){try{const de=document.documentElement,lib=/\/library(\/|$)/.test(location.pathname)?"library":"";
-de.getAttribute("data-lmp-page")!==lib&&((lib?de.setAttribute("data-lmp-page",lib):de.removeAttribute("data-lmp-page")),window.__lmpPg&&window.__lmpPg());
+(de.getAttribute("data-lmp-page")||"")!==lib&&((lib?de.setAttribute("data-lmp-page",lib):de.removeAttribute("data-lmp-page")),window.__lmpPg&&window.__lmpPg());
 if(lib){const W=innerWidth;let n=0,first=null;
 for(const e of document.body.querySelectorAll("*")){if(++n>2600)break;if(e.closest("nav,.cdk-overlay-container,ms-run-settings,ms-right-side-panel,[data-lmp],script,style"))continue;const r=e.getBoundingClientRect();if(r.width<W*.72||r.height<70||r.height>340)continue;const cs=getComputedStyle(e);if(parseFloat(cs.borderTopLeftRadius)<12||!(parseFloat(cs.borderTopWidth)>0||cs.boxShadow!=="none"))continue;lbSet(e,"data-lmp-lib","card");first||(first=e)}
 if(first)for(let p=first.parentElement;p&&p!==document.documentElement;p=p.parentElement){const c=getComputedStyle(p).backgroundColor,m=c.match(/-?[\d.]+/g);m&&m.length>=3&&(m.length<4||+m[3]>.5)&&!p.hasAttribute("data-lmp-lib")&&p.setAttribute("data-lmp-lib","page")}
