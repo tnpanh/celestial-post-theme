@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.103
+// @version      3.118.104
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -7489,7 +7489,11 @@ function styleSecBuild(){
    h("div",{class:"lmp-acts"},j("đổi bảng màu","is-sm",()=>Ur())),hint("Khung, trang trí và khung avatar ăn theo bảng màu trong Tùy chỉnh giao diện.")
   ].filter(Boolean));
   wrapN.replaceChildren(LITE?liteNaming():naming);
-  if(LITE){wrap.replaceChildren(...layoutRows());paintFix();return}
+  /* v3.118.104 · bản người dùng: giữ lại "Phong cách bong bóng" (Trang tiểu thuyết, Kính mờ…); đang dùng khung vẽ sẵn thì chọn một kiểu sẽ rời khung đó */
+  if(LITE){wrap.replaceChildren(
+   rowSeg("Phong cách bong bóng",SH_BUB,()=>vec?"~":look.bubble,v=>{if(v==="envelope"){envReset();renderPane();return}look.bubble=v;if(vec)toBase();else touchLook()}),
+   hint(vec?"Giao diện đang dùng khung vẽ sẵn của preset; chọn một phong cách ở trên để đổi sang bong bóng đó.":"“Trang tiểu thuyết”: không khung, tên nhân vật và nội dung canh giữa như trang sách."),
+   ...layoutRows());paintFix();return}
   wrapT.replaceChildren(text,rowSwitch("Nâng cấp hiển thị chữ trong tin","Gạch đầu dòng, bảng, code, liên kết, trích dẫn, đường kẻ & tiêu đề được làm lại thanh lịch hơn",()=>S().pl,v=>{S().pl=v;ch()}));
   wrapP.replaceChildren(page);
   paintFix();
