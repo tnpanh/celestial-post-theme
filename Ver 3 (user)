@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.101
+// @version      3.118.102
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -15428,7 +15428,10 @@ function rcvFindTemp(P){
 /* v3.118.2 · model mới (Gemini 3.x) không còn Temperature mà là "Thinking level": tìm khối cài đặt đầu tiên ngay sau thẻ model / System instructions */
 function rcvFindNext(P){
  if(!P)return null;
- const m=P.querySelector('[data-lmp-ri="model"]')||rcvFindSi(P);
+ /* v3.118.102 · AI Studio mới: thẻ model + System instructions không còn được đánh dấu, cả Run settings nằm chung một khung bọc →
+    tìm thêm tiêu đề "System instructions" / tên model để biết dừng leo ở đâu (nếu không bìa bị đặt lên đầu cả khung) */
+ const hd=[...P.querySelectorAll("h1,h2,h3,h4,span,div,p,label")].find(e=>e.children.length<=2&&!e.closest("[data-lmp]")&&/^(system instructions?|gemini[\s-][\w.\s-]{0,30})$/i.test((e.textContent||"").replace(/\s+/g," ").trim()));
+ const m=P.querySelector('[data-lmp-ri="model"]')||rcvFindSi(P)||hd;
  const RX=/^(temperature|thinking level|thinking budget|thinking mode|nhiệt độ|mức suy nghĩ|mức độ suy nghĩ)\b/i;
  for(const e of P.querySelectorAll("label,span,div,h2,h3,h4,p,mat-label")){
   if(e.children.length>2||e.closest("[data-lmp]")||(rcvCard&&rcvCard.contains(e)))continue;
