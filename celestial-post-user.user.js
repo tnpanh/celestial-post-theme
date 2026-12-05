@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.90
+// @version      3.118.91
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -8360,7 +8360,7 @@ function bgAlpha(c){
 const bdOf=cs=>{const v=cs.backdropFilter||cs.webkitBackdropFilter;return v&&v!=="none"?v:""};
 const veils=cs=>bgAlpha(cs.backgroundColor)>.02||!!cs.backgroundImage&&cs.backgroundImage!=="none"||!!bdOf(cs);
 const W_SKIP="[data-lmp],.lmp-root,ms-chat-turn,.cdk-overlay-container,mat-dialog-container,[role=dialog],[role=menu],[role=listbox],[role=tooltip],mat-bottom-sheet-container,ms-run-settings,ms-right-side-panel,ms-system-instructions,ms-prompt-input-wrapper,ms-navbar,nav,header,textarea,input,button,img,video,canvas,svg,table,div[class^=\"lmp-\"],aside[class^=\"lmp-\"],section[class^=\"lmp-\"],[data-lmp-hdr],[data-lmp-dock],[data-lmp-navw],[data-lmp-navp],.sidebar-overlay,.mat-drawer-backdrop,.cdk-overlay-backdrop";
-const W_SHELL="body,ms-app,app-root,mat-sidenav-container,mat-sidenav-content,mat-drawer-container,mat-drawer-content,.mat-drawer-container,.mat-drawer-content,ms-autoscroll-container,ms-chat-session,ms-chunk-editor";
+const W_SHELL="body,ms-app,app-root,mat-sidenav-container,mat-sidenav-content,mat-drawer-container,mat-drawer-content,.mat-drawer-container,.mat-drawer-content,ms-autoscroll-container,ms-chat-session,ms-chunk-editor,section.chunk-editor-main,.chat-container,.chat-view-container,.layout-main,.layout-wrapper";
 const wchk=new WeakMap();
 const isLib=()=>document.documentElement.getAttribute("data-lmp-page")==="library";
 const hwOn=L=>!!(L.hist&&L.hist.wall&&(L.hist.wall.src||L.hist.wall.color));
@@ -17493,6 +17493,31 @@ function barsEnsureStyle(){
 /* ---------- tên phiên trò chuyện ---------- */
 const barsId=()=>{const m=/\/prompts\/([^/?#]+)/.exec(location.pathname);return m&&m[1].toLowerCase()!=="new_chat"?m[1]:""};
 function barsTitles(){const t=sget("titles",{});return t&&typeof t==="object"&&!Array.isArray(t)?t:{}}
+/* v3.118.91 · máy tính (giao diện mới): menu trái không có danh sách lịch sử → lấy tên chat từ tiêu đề tab */
+function barsDocTitle(){
+ const t=(document.title||"").replace(/\s*[|·–—-]\s*Google AI Studio.*$/i,"").replace(/\s+/g," ").trim();
+ return !t||/^(google )?ai studio$/i.test(t)?"":t.slice(0,80);
+}
+/* v3.118.91 · không có chữ "Playground" (máy tính, giao diện mới): tìm dòng tiêu đề gốc ở đầu vùng chat theo đúng chữ tên chat */
+let barsNtT=0;
+function barsNativeTtl(){
+ const old=document.querySelector("[data-lmp-ntt]");
+ if(old&&old.isConnected)return old;
+ const n=E();if(n-barsNtT<1500)return null;barsNtT=n;
+ const want=new Set([barsDocTitle(),barsNavTitle(barsId())].filter(Boolean));
+ if(!want.size)return null;
+ const root=document.querySelector("section.chunk-editor-main,ms-chunk-editor,main")||document.body;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_ALL,{acceptNode:x=>x.nodeType===1?(/^(MS-CHAT-TURN|MS-AUTOSCROLL-CONTAINER|TEXTAREA|SCRIPT|STYLE|MS-RUN-SETTINGS|MS-RIGHT-SIDE-PANEL|NAV|MS-PROMPT-BOX)$/.test(x.tagName)||x.hasAttribute("data-lmp")||x.isContentEditable?2:3):x.nodeType===3&&want.has(x.data.replace(/\s+/g," ").trim())?1:3});
+ let best=null,bs=0;
+ for(let d=w.nextNode(),i=0;d&&i<40;d=w.nextNode(),i++){
+  const e=d.parentElement;if(!e||e.children.length||e.closest("[data-lmp],button,a[href*='/prompts/'],[role=menu],[role=dialog]"))continue;
+  const r=e.getBoundingClientRect();if(!r.width||!r.height||r.top>140||r.top<-4)continue;
+  const sc=parseFloat(getComputedStyle(e).fontSize)||0;
+  if(sc>bs){bs=sc;best=e}
+ }
+ if(best)best.setAttribute("data-lmp-ntt","");
+ return best;
+}
 function barsNavTitle(id){
  if(!id)return"";
  for(const a of document.querySelectorAll('nav a[href*="/prompts/"]')){
@@ -17503,7 +17528,7 @@ function barsNavTitle(id){
   const t=((n||a).textContent||"").replace(/\s+/g," ").trim();
   if(t)return t.slice(0,80);
  }
- return"";
+ return barsDocTitle();
 }
 function barsTitleText(){
  const B=look.bars,id=barsId(),nav=barsNavTitle(id),ov=barsTitles()[id||"_new"];
@@ -17697,12 +17722,13 @@ function barsScan(force){
  if(!look.bars.on){barsUnmark();return}
  if(!document.body)return;
  /* tiêu đề */
- let leaf=barsTtlSrc&&barsTtlSrc.isConnected&&barsTtlSrc.hasAttribute("data-lmp-pg")?barsTtlSrc:null;
+ let leaf=barsTtlSrc&&barsTtlSrc.isConnected&&(barsTtlSrc.hasAttribute("data-lmp-pg")||barsTtlSrc.hasAttribute("data-lmp-ntt"))?barsTtlSrc:null;
  if(!leaf){
   for(const e of document.querySelectorAll("[data-lmp-pg]")){
    if((e.textContent||"").trim()==="Playground"&&!e.closest("[data-lmp]")){leaf=e;break}
   }
  }
+ if(!leaf)leaf=barsNativeTtl();
  if(barsTtlSrc&&barsTtlSrc!==leaf)barsTtlSrc.removeAttribute("data-lmp-pgx");
  barsTtlSrc=leaf;
  if(leaf){
@@ -17837,7 +17863,7 @@ html[data-lmp-qaopen][data-lmp-qaopen] .lmp-root.lmp-fab{opacity:0!important;poi
 document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".lmp-sd-tab");if(t)setTimeout(()=>{try{t.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(x){}},30)},{capture:true,signal:Ht});
 function barsUnmark(){
  barsBgOff();
- for(const a of["data-lmp-hdr","data-lmp-hdrp","data-lmp-dock","data-lmp-pgx","data-lmp-mic","data-lmp-run","data-lmp-runa","data-lmp-rl","data-lmp-disc","data-lmp-hasdeco","data-lmp-ib"])for(const e of document.querySelectorAll("["+a+"]"))e.removeAttribute(a);
+ for(const a of["data-lmp-hdr","data-lmp-hdrp","data-lmp-dock","data-lmp-pgx","data-lmp-ntt","data-lmp-mic","data-lmp-run","data-lmp-runa","data-lmp-rl","data-lmp-disc","data-lmp-hasdeco","data-lmp-ib"])for(const e of document.querySelectorAll("["+a+"]"))e.removeAttribute(a);
  try{if(barsTtl)barsTtl.remove();for(const e of document.querySelectorAll(".lmp-dk-deco[data-lmp]"))e.remove()}catch(e){}
  for(const e of document.querySelectorAll("[data-lmp-ph0]")){const o=e.dataset.lmpPh0;if(e.tagName==="TEXTAREA")e.placeholder=o;else e.textContent=o;delete e.dataset.lmpPh0}
  barsTtlSrc=barsHdrEl=barsDockEl=barsDiscEl=null;
@@ -21177,6 +21203,23 @@ html[data-lmp-navopen] body .lmp-fab{opacity:0!important;pointer-events:none!imp
 /* v3.54 · KHÔNG ép khung menu thành vùng cuộn riêng (v3.51 làm cú vuốt bị "nuốt", menu cứng) — cuộn do khung gốc đảm nhiệm */
 html body nav:has(ms-nav-items-v2):not(#lmp-x):not(#lmp-y) :is(ms-nav-items-v2,ms-nav-items-main-v2,ms-nav-items-playground-v2,ms-nav-items-build-v2){overscroll-behavior:auto!important}
 html body nav:has(ms-nav-items-v2):not(#lmp-x):not(#lmp-y){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--pop,#e58aa8) 45%,transparent) transparent}
+/* v3.118.91 · máy tính, giao diện mới (ms-navbar-v2 > .nav-content > .navbar-header + nav): đầu cánh trái đứng yên, chỉ danh sách menu cuộn;
+   cụm dưới cùng (điều khoản / thẻ quảng bá) nằm cuối danh sách thay vì dính đáy đè lên các mục */
+@media (hover:hover) and (pointer:fine){
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):has(>nav ms-nav-items-v2):not(#lmp-x):not(#lmp-y){display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>.navbar-header{flex:0 0 auto!important;position:relative;z-index:3}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav:has(ms-nav-items-v2){flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav .bottom-actions{position:static!important;inset:auto!important;transform:none!important}
+html body .lmp-rail .lmp-rail-tr{width:2px;margin-left:-1px;background:color-mix(in srgb,var(--rl-a) 60%,transparent)}
+html body .lmp-rail .lmp-rail-th{width:10px;margin-left:-5px;background:color-mix(in srgb,var(--rl-a) 78%,transparent);box-shadow:0 0 0 1.5px rgb(255 255 255 / .8),0 1px 5px rgb(0 0 0 / .28)}
+html body .lmp-rail:hover .lmp-rail-th,html body .lmp-rail.is-drag .lmp-rail-th{width:12px;margin-left:-6px;background:var(--rl-a)}
+html[data-lmp-st] body ms-autoscroll-container:not([data-lmp-rlsc]):not(#lmp-x):not(#lmp-y){scrollbar-width:auto!important;scrollbar-color:color-mix(in srgb,var(--pop-deep,#b04a6e) 72%,transparent) color-mix(in srgb,var(--bg-panel,#fff) 45%,transparent)!important}
+}
+/* v3.118.91 · logo đã thay bằng tên riêng: bỏ biểu tượng gốc và dải ánh kim chạy nền (vệt màu đậm cạnh tên) */
+html body :has(>.lmp-side-n2:not(.is-hide))>:is(.ms-custom-icon,ms-custom-icon):not(#lmp-x){display:none!important}
+html body [data-lmp-lg]:has(>.lmp-side-n2:not(.is-hide)):not(#lmp-x){background-image:none!important;animation:none!important;-webkit-text-stroke:0!important;filter:none!important}
+/* v3.118.91 · vùng chat mới (section.chunk-editor-main) có nền đặc riêng che ảnh nền */
+html[data-lmp-st][data-lmp-wall] body :is(section.chunk-editor-main,.chat-container,.chat-view-container):not(#lmp-a):not(#lmp-b){background-color:transparent!important;background-image:none!important}
 /* v3.54 · khung bị cắt (overflow hidden) mà nội dung dài hơn → JS đánh dấu để cuộn được bằng ngón tay */
 html body [data-lmp-nsc]:not(#lmp-x):not(#lmp-y){overflow-y:auto!important;overflow-x:hidden!important;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:thin}
 html body nav:has(ms-nav-items-v2):not(#lmp-x):not(#lmp-y) a.ms-button-borderless{line-height:1.25!important}
