@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.105
+// @version      3.118.106
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -14656,6 +14656,8 @@ const WING_NEW_RE=/^(?:add|add_circle|edit_square|\+)?\s*(?:create new|new chat|
 const wingRules=(k,s)=>`
 html[data-lmp-${k}="img"] body [data-lmp-wing-host="${s}"]:not(#lmp-x):not(#lmp-y),
 html[data-lmp-${k}="img"] body [data-lmp-wing-in="${s}"]:not(#lmp-x):not(#lmp-y),
+html[data-lmp-${k}="img"] body [data-lmp-wing-mid="${s}"]:not(#lmp-x):not(#lmp-y),
+html[data-lmp-${k}="tune"] body [data-lmp-wing-mid="${s}"]:not(#lmp-x):not(#lmp-y),
 html[data-lmp-${k}="tune"] body [data-lmp-wing-in="${s}"]:not(#lmp-x):not(#lmp-y){background-color:transparent!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-lmp-${k}="tune"] body [data-lmp-wing-host="${s}"]:not(#lmp-x):not(#lmp-y){background-color:color-mix(in srgb,var(--${k}-ov) var(--${k}-a),transparent)!important;background-image:none!important;-webkit-backdrop-filter:blur(var(--${k}-blur)) saturate(1.5)!important;backdrop-filter:blur(var(--${k}-blur)) saturate(1.5)!important}
 html[data-lmp-perf="lite"][data-lmp-${k}="tune"] body [data-lmp-wing-host="${s}"]:not(#lmp-x):not(#lmp-y){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}`;
@@ -16484,6 +16486,12 @@ function wingBg(side){ const cfg=side==="l"?look.wingL:look.wingR,k=side==="l"?"
  for(const e of document.querySelectorAll('[data-lmp-wing-host="'+side+'"],[data-lmp-wing-in="'+side+'"]')){
   if(!H||(e!==H.host&&e!==H.inner)){e.removeAttribute("data-lmp-wing-host");e.removeAttribute("data-lmp-wing-in");e.removeAttribute("data-lmp-tone");e.removeAttribute("data-lmp-wing-static")}
  }
+ /* v3.118.106 · AI Studio mới (ms-navbar-v2 > div.nav-content > nav): tấm .nav-content nằm giữa host và nav có nền riêng → che lớp ảnh cánh trái và sticker nền.
+    Mọi lớp nằm giữa host và inner cũng phải trong suốt. */
+ const mids=new Set();
+ if(H&&(img||tune)&&H.inner){for(let e=H.inner.parentElement;e&&e!==H.host&&H.host.contains(e);e=e.parentElement)mids.add(e)}
+ for(const e of document.querySelectorAll('[data-lmp-wing-mid="'+side+'"]'))if(!mids.has(e))e.removeAttribute("data-lmp-wing-mid");
+ for(const e of mids)if(e.getAttribute("data-lmp-wing-mid")!==side)e.setAttribute("data-lmp-wing-mid",side);
  let el=side==="l"?wingBgL:wingBgR;
  if(!H||!(img||tune)){
   if(el){el.remove();el=null}
@@ -16612,7 +16620,7 @@ function wingCleanup(){
  wingCard=wingBgL=wingBgR=wingStyleEl=wingPen=null;
  try{wingRO&&wingRO.disconnect()}catch(x){}
  wingRO=null;wingROel=null;wingBrandEl=null;
- for(const a of["data-lmp-wing-host","data-lmp-wing-in","data-lmp-wing-static","data-lmp-tone","data-lmp-hist","data-lmp-new","data-lmp-brand-a","data-lmp-sbk-h"])for(const e of document.querySelectorAll("["+a+"]"))e.removeAttribute(a);
+ for(const a of["data-lmp-wing-host","data-lmp-wing-in","data-lmp-wing-mid","data-lmp-wing-static","data-lmp-tone","data-lmp-hist","data-lmp-new","data-lmp-brand-a","data-lmp-sbk-h"])for(const e of document.querySelectorAll("["+a+"]"))e.removeAttribute(a);
  const r=document.documentElement;
  for(const a of["data-lmp-side","data-lmp-wl","data-lmp-wr","data-lmp-slim","data-lmp-ng","data-lmp-nf","data-lmp-sbk","data-lmp-cdo","data-lmp-nvo"])r.removeAttribute(a);
  for(const v of["--lmp-n2-push","--lmp-cd-x","--lmp-cd-y","--lmp-nv-x","--lmp-nv-y","--lmp-brand-q","--wl-ov","--wl-a","--wl-blur","--wr-ov","--wr-a","--wr-blur"])r.style.removeProperty(v);
