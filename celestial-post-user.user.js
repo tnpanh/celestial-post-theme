@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.97
+// @version      3.118.98
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -17595,6 +17595,8 @@ function barsDocTitle(){
 let barsNtT=0;
 const barsNtNorm=t=>(t||"").replace(/\s+/g," ").replace(/[\s…]+$/,"").trim();
 function barsNativeTtl(){
+ /* v3.118.98 · chỉ trong trang chat (/prompts/…); trang History/Library giữ tiêu đề gốc */
+ if(!/\/prompts\//.test(location.pathname)||document.documentElement.getAttribute("data-lmp-page")==="library"){for(const x of document.querySelectorAll("[data-lmp-ntt]"))x.removeAttribute("data-lmp-ntt");return null}
  const old=document.querySelector("[data-lmp-ntt]");
  if(old&&old.isConnected)return old;
  const n=E();if(n-barsNtT<1500)return null;barsNtT=n;
