@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.83
+// @version      3.118.84
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -2847,6 +2847,9 @@ const __ST=(function(){
 "use strict";
 const h=p,ico=it,toast=H;
 const ST_VER=__VER;
+/* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
+   bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
+const LITE=false;
 const MISS={};
 const skey=k=>"lmp:st:"+k;
 function sget(k,def){let v=Yt.get(skey(k),MISS);if(v===MISS||v==null)v=R.get(skey(k),MISS);return v===MISS||v==null?def:v}
@@ -7077,6 +7080,16 @@ function styRandom(){
 const SH_BUB=[["modern","Bo tròn hiện đại"],["envelope","Phong bì cổ điển"],["minimal","Tối giản không khung"],["novel","Trang tiểu thuyết"],["postcard","Thư tay có tem"],["glass3d","Kính mờ nổi 3D"],["double","Viền kép cổ điển"],["asym","Bo góc bất đối xứng"]];
 let advTab="corner",shTab=null;
 const advOpen={};
+/* bố cục & khoảng cách: dùng chung cho "Khung & bong bóng" (bản đầy đủ) và mục riêng ở bản người dùng */
+function layoutRows(){
+ return[
+  rowRange({label:"Khoảng cách tin nhắn",min:0,max:48,def:16,get:()=>look.gap,set:v=>{look.gap=v;touchLook()},fmt:v=>v+"px"}),
+  rowRange({label:"Độ rộng bong bóng",min:60,max:100,def:94,get:()=>look.width,set:v=>{look.width=v;touchLook()},fmt:v=>v+"%"}),
+  h("div",{class:"lmp-acts"},
+   j("bố cục gọn","is-sm",()=>{look.gap=8;look.width=100;touchLook();renderPane()}),
+   j("chuẩn","is-sm",()=>{look.gap=null;look.width=null;touchLook();renderPane()}),
+   j("thoáng","is-sm",()=>{look.gap=28;look.width=88;touchLook();renderPane()}))];
+}
 function styleSecBuild(){
  const S=()=>look.sty,ch=()=>{touchLook();paintFix();ui.redraw()};
  const wrap=h("div",{}),wrapN=h("div",{}),wrapT=h("div",{}),wrapP=h("div",{});
@@ -7096,13 +7109,7 @@ function styleSecBuild(){
  const rg=(lb,min,max,def,get,set,fmt,step)=>rowRange({label:lb,min,max,def,step:step||1,get,set:v=>{set(v);ch()},fmt:fmt||(v=>String(v))});
  const rc=(lb,get,set,fv,fh)=>rowColor(lb,get,v=>{set(v);ch()},fv,fh);
  const px=v=>v+"px",pc=v=>v+"%";
- const layoutG=()=>grp("Bố cục & khoảng cách",
-  rowRange({label:"Khoảng cách tin nhắn",min:0,max:48,def:16,get:()=>look.gap,set:v=>{look.gap=v;touchLook()},fmt:v=>v+"px"}),
-  rowRange({label:"Độ rộng bong bóng",min:60,max:100,def:94,get:()=>look.width,set:v=>{look.width=v;touchLook()},fmt:v=>v+"%"}),
-  h("div",{class:"lmp-acts"},
-   j("bố cục gọn","is-sm",()=>{look.gap=8;look.width=100;touchLook();renderPane()}),
-   j("chuẩn","is-sm",()=>{look.gap=null;look.width=null;touchLook();renderPane()}),
-   j("thoáng","is-sm",()=>{look.gap=28;look.width=88;touchLook();renderPane()})));
+ const layoutG=()=>grp("Bố cục & khoảng cách",...layoutRows());
  const lb=t=>h("span",{class:"lmp-lb"},t),hint=t=>h("p",{class:"lmp-hint2"},t);
  let ui=null;
  const build=()=>{
@@ -7256,6 +7263,21 @@ function styleSecBuild(){
      bd("Độ dày viền tab No.","nbw"),cc(T,"Màu viền tab No.","nbc",u?"--butter-border":"--sky-deep","#6f8fc9")];
    }),
    hint("Chọn “Chỉ AI” hoặc “Chỉ bạn” để đặt viền riêng cho từng bên. Tab No. để trống độ dày / màu = theo viền tab tên. “Cả hai” là giá trị chung, bên nào có đặt riêng thì ưu tiên bên đó."),   lb("Dáng avatar"),avShape(),...(document.documentElement.getAttribute("data-lmp-av")?[]:[hint("Chưa có ảnh avatar: xem trước dùng ảnh mẫu. Trên chat, dáng và khung hiện khi đã tải ảnh ở phần ảnh avatar phía trên.")]),lb("Khung avatar"),ui.grid("ring",{def:"Mặc định"}),ui.art("ring","Kiểu vẽ khung avatar"));
+  /* bản người dùng: chỉ cỡ tab tên / tab No., cỡ chữ tên, phông chữ tên, viền tab tên & No. */
+  const liteNaming=()=>flat(
+   ...(vec?[]:[lb("Cỡ tab"),
+    rg("Cỡ tab tên",50,160,100,()=>S().tab.sz,v=>S().tab.sz=v,pc),
+    rg("Cỡ tab No.",50,160,100,()=>S().tab.nsz,v=>S().tab.nsz=v,pc)]),
+   lb("Chữ tên"),
+   ...scoped(vec?"__tcv":"__ts",T=>[rg("Cỡ chữ tên",50,220,100,()=>T().fs,v=>T.put("fs",v),pc,5)]),
+   lb("Phông chữ tên"),vec?ui.grid("font",{frame:true}):ui.grid("font",{def:"Mặc định"}),
+   lb(vec?"Viền thẻ tên & số thứ tự":"Viền tab tên & tab No."),
+   ...scoped("__tb",(T,u)=>{
+    const bd=(lab,k)=>rowRange({label:lab,min:0,max:4,def:1.6,step:.2,get:()=>T()[k],set:v=>{T.put(k,v==null?null:Math.round(v*10)/10);ch()},fmt:v=>v===0?"Không viền":Math.round(v*10)/10+"px"});
+    return[bd("Độ dày viền tab tên","bw"),cc(T,"Màu viền tab tên","bc",u?"--butter-border":"--sky-deep","#6f8fc9"),
+     bd("Độ dày viền tab No.","nbw"),cc(T,"Màu viền tab No.","nbc",u?"--butter-border":"--sky-deep","#6f8fc9")];
+   }),
+   hint("“Áp dụng cho”: Cả hai = chỉnh chung; Chỉ AI / Chỉ bạn = chỉnh riêng từng bên. Tab No. để trống độ dày / màu = theo viền tab tên."));
   /* --- 4. bề mặt: một chỗ chọn cho cả hoạ tiết cũ và mới --- */
   const OLD=[["lines","Dòng kẻ"],["checks","Caro vuông"],["paper","Giấy"],["diamonds","Thoi"],["scales","Vảy"],["snow","Tuyết rơi"],["zigzag","Răng cưa"],["grid","Ô vuông"],["dots","Chấm"],["stripes","Sọc"],["polka","Bi lệch"],["gingham","Caro khăn bàn"],["plaid","Kẻ ô lớn"]];
   const oldPat=S().surf.pat,vSurf=K().mix.surf&&K().mix.surf!=="plain"?K().mix.surf:"";
@@ -7322,7 +7344,8 @@ function styleSecBuild(){
    fixNote,frame,surface,deco,layoutG(),
    h("div",{class:"lmp-acts"},j("đổi bảng màu","is-sm",()=>Ur())),hint("Khung, trang trí và khung avatar ăn theo bảng màu trong Tùy chỉnh giao diện.")
   ].filter(Boolean));
-  wrapN.replaceChildren(naming);
+  wrapN.replaceChildren(LITE?liteNaming():naming);
+  if(LITE){wrap.replaceChildren(...layoutRows());paintFix();return}
   wrapT.replaceChildren(text,rowSwitch("Nâng cấp hiển thị chữ trong tin","Gạch đầu dòng, bảng, code, liên kết, trích dẫn, đường kẻ & tiêu đề được làm lại thanh lịch hơn",()=>S().pl,v=>{S().pl=v;ch()}));
   wrapP.replaceChildren(page);
   paintFix();
@@ -7334,7 +7357,7 @@ function styleSecBuild(){
  };
  ui=skUi(paint);
  build();
- return{frame:sec("Khung & bong bóng","layout",wrap),name:wrapN,text:sec("Chữ trong tin nhắn","pencil",wrapT),page:sec("Họa tiết nền trang chat","image",wrapP)};
+ return{frame:sec(LITE?"Bố cục & khoảng cách":"Khung & bong bóng","layout",wrap),name:wrapN,text:sec("Chữ trong tin nhắn","pencil",wrapT),page:sec("Họa tiết nền trang chat","image",wrapP)};
 }
 /* ===== v3.23 · khung suy nghĩ (Thought): màu, viền, ảnh nền ===== */
 const TH_BS=["","solid","dashed","dotted","double"],TH_SH=["","none","soft","glow","hard"],TH_POS=["center","top","bottom","left","right"];
@@ -7724,6 +7747,20 @@ function thoughtSecBuild(){
  const wg=(lb,k)=>rowSeg(lb,[["","Gốc"],["300","Mảnh"],["400","Thường"],["600","Vừa"],["700","Đậm"],["900","Rất đậm"]],()=>T()[k]==null?"":String(T()[k]),v=>{T()[k]=v?+v:null;ch()});
  const sub=t=>h("span",{class:"lmp-lb",style:"display:block;margin-top:16px"},t);
  const block=T().mode==="block";
+ /* bản người dùng: chọn kiểu khung (nút / cả khối), màu nền trơn hoặc chuyển sắc, màu & cỡ chữ */
+ if(LITE)return sec("Khung suy nghĩ (Thought)","sparkle",
+  rowSeg("Áp dụng khung lên",[["chip","Nút Thought"],["block","Cả khối (khung to)"]],()=>T().mode,v=>{T().mode=v;ch();renderPane()}),
+  sub("Nền"),
+  rc("Màu nền","bg","--bg-soft","#fdfbe6"),
+  gdObj(T,{label:"Chuyển sắc nền",base:()=>T().bg||varHex("--bg-soft","#fdfbe6"),c2Label:"Màu nền thứ hai",fv2:"--sky-soft",fh2:"#e1f4fc"}),
+  h("p",{class:"lmp-hint2"},"Chỉ chọn “Màu nền” = nền trơn. Bấm “Chuyển sắc nền” để thêm màu thứ hai."),
+  sub("Chữ “Thought”"),
+  rc("Màu chữ “Thought”","head","--ink","#234a63"),
+  rg("Cỡ chữ “Thought”","hfs",10,22,14,v=>v+"px",.5),
+  sub("Chữ nội dung suy nghĩ"),
+  rc("Màu chữ nội dung","text","--text-muted","#5c6b7a"),
+  rg("Cỡ chữ nội dung","fs",11,19,13.5,v=>v+"px",.5),
+  h("div",{class:"lmp-acts"},j("đặt lại khung suy nghĩ","is-sm",()=>{look.th=normTh({mode:look.th.mode});imgPrune();touchLook();renderPane()})));
  return sec("Khung suy nghĩ (Thought)","sparkle",
   h("p",{class:"lmp-hint2",style:"margin-top:12px"},"Chỉnh nút “✦ Thought” của AI: đổi biểu tượng ở đầu (hình có sẵn hoặc ảnh của bạn, tách nền, viền), màu, độ đậm và kiểu nghiêng của chữ. Chọn một mẫu rồi chỉnh tiếp."),
   rowSeg("Áp dụng khung lên",[["chip","Nút Thought"],["block","Cả khối (khung to)"]],()=>T().mode,v=>{T().mode=v;ch();renderPane()}),
@@ -9769,6 +9806,7 @@ const TABS=[["look","studio","Giao diện"],["presets","sparkle","Preset"],["vau
 const secOpen=new Set();
 let uxQuiet=false;
 const SEC_SUB={"Độ tinh tế":"Đường khâu, chữ nhãn, bóng, nút","Tương thích AI Studio":"Bản vá nhanh và chẩn đoán","Khung suy nghĩ (Thought)":"Biểu tượng, viền, màu & chữ của nút Thought","Hình nền & khung chat":"Ảnh nền, làm mờ, phủ tối","Chữ & phông chữ":"Font, cỡ chữ, đổ bóng chữ","Khung & bong bóng":"Dáng khung, viền, bo góc, bóng, độ đặc, bề mặt, trang trí, bố cục","Màu & viền riêng User / AI":"Sáng/tối, chuyển sắc, viền, bóng, sticker, ảnh nền","Chữ trong tin nhắn":"Chữ đậm, tiêu đề, trích dẫn, danh sách, liên kết, code","Họa tiết nền trang chat":"Họa tiết, chuyển sắc, hạt phim của nền trang","Cánh trái · menu, nền, ảnh bìa & note":"Nền cánh, tên, ảnh bìa, note, nút menu","Cánh phải · Run settings, nền & bento":"Nền cánh, màu và ảnh các thẻ bento","Nền trang History":"Ảnh hoặc màu nền riêng cho trang lịch sử","Thẻ trang History · ảnh":"1 ảnh chung hoặc 2–5 ảnh lần lượt","Thanh trên & Khung nhập liệu":"Tiêu đề phiên, ô nhập, nút Run","Thanh cuộn & vùng chọn":"Thanh cuộn, vùng chọn, con trỏ","Tên & avatar":"Thẻ tên, tab No., cỡ & dáng avatar, ảnh đại diện","Họa tiết & trang trí":"Chấm bi, sticker, mảng màu","Hiệu năng":"Blur & tự giảm tải trên điện thoại"};
+if(LITE)Object.assign(SEC_SUB,{"Khung suy nghĩ (Thought)":"Kiểu khung, màu nền & chữ","Bố cục & khoảng cách":"Khoảng cách tin nhắn, độ rộng bong bóng","Tên & avatar":"Ảnh nhân vật, cỡ avatar, tab tên & No.","Thanh trên & Khung nhập liệu":"Ảnh nền, chữ gợi ý","Cánh trái · menu, nền, ảnh bìa & note":"Nền, tên, ảnh bìa, quote","Cánh phải · Run settings, nền & bento":"Nền, ảnh bìa"});
 const uxNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
 
 /* ---------- mảnh ghép UI dùng chung ---------- */
@@ -10365,7 +10403,7 @@ function avSecSt(){
   rowAv("a","Cỡ avatar nhân vật"),
   rowSwitch("Chỉnh cả hai cỡ avatar cùng lúc","Kéo một thanh thì thanh kia đi theo",()=>avLinkOn,v=>{avLinkOn=v}),
   h("p",{class:"lmp-hint2"},"Nhãn tên, lề khung và khoảng cách giữa các tin tự giãn theo cỡ ảnh, ở mọi kiểu đặt tên."),
-  rowSwitch("Hình tròn trái tim","Huy hiệu tim ở góc avatar và ô tim trước tên",()=>look.avs.badge,v=>{look.avs.badge=v;touchLook()}),
+  LITE?null:rowSwitch("Hình tròn trái tim","Huy hiệu tim ở góc avatar và ô tim trước tên",()=>look.avs.badge,v=>{look.avs.badge=v;touchLook()}),
   box);
  d.addEventListener("toggle",()=>{if(d.open)paint();else box.replaceChildren()});
  if(d.open)paint();
@@ -10424,7 +10462,7 @@ const roleCols=role=>{
  const walls=sec("Hình nền & khung chat","image",
   wallBlock("Hình nền toàn bộ","wall","Một ảnh nền chung cho cả trang chat (phía sau tin nhắn của AI và của bạn, thanh trên, ô nhập). Ảnh giữ chất lượng gốc (tối đa 3072px) và mặc định rõ nét; muốn dịu hơn thì kéo hai thanh phía trên."),
   h("p",{class:"lmp-hint2",style:"margin-top:16px"},"Độ rõ của nền phía sau chat"),
-  h("div",{class:"lmp-acts lmp-ux-link"},j("chỉnh độ đặc & độ mờ của khung chat","is-sm",()=>uxOpenSec("Khung & bong bóng"))),
+  LITE?null:h("div",{class:"lmp-acts lmp-ux-link"},j("chỉnh độ đặc & độ mờ của khung chat","is-sm",()=>uxOpenSec("Khung & bong bóng"))),
   
   rowRange({label:"Làm mờ sau thanh trên, ô nhập & menu",min:0,max:30,def:0,nullable:false,get:()=>look.barBlur,set:v=>{look.barBlur=v==null?0:v;touchLook()},fmt:v=>v+"px"}),
   h("p",{class:"lmp-hint2"},"Muốn ảnh rõ hơn thì kéo độ đặc xuống, muốn chữ dễ đọc hơn thì kéo lên. Làm mờ chỉ bật khi bạn kéo; chế độ Tiết kiệm bỏ mờ sau khung chat, Siêu mượt bỏ mọi lớp mờ kính."));
@@ -10467,9 +10505,17 @@ const roleCols=role=>{
   if(!(await Ti({title:"Đặt lại giao diện Studio?",text:"Bong bóng, màu, font, hình nền, họa tiết và hiệu năng quay về mặc định. Preset đã lưu không bị xóa.",ok:"đặt lại",danger:true})))return;
   look=normLook(null);avSync(true);touchLook();imgPrune();renderPane();toast("Đã đặt lại phần Studio.");
  }),j("về giao diện gốc","is-sm",()=>lookResetAll()));
+ /* bản người dùng: nút "lưu preset" (vốn nằm trong Khung & bong bóng) chuyển xuống đây */
+ if(LITE)reset.prepend(j("lưu thành preset","primary is-sm",()=>{if(presetSaveCurrent("Giao diện của tôi"))toast("Đã lưu vào Preset: Giao diện của tôi")}));
  const S3=styleSecBuild(),avs=avSecSt();try{avs.querySelector(":scope>.lmp-sec-b").append(S3.name)}catch(e){Rt(e)}uxLinks(roles,avs);
  /* v3.115 · "Độ tinh tế" chỉ có 1 công tắc → gộp vào Khung & bong bóng thay vì chiếm cả một nhóm */
- try{S3.frame.querySelector(":scope>.lmp-sec-b").append(rowSwitch("Bóng mềm & nút đồng bộ","Một đường khâu, chữ nhãn mềm, bóng nhiều lớp, nút thanh trên/khung nhập cùng kiểu. Tắt để về kiểu cũ nhiều nét đứt",rfOn,v=>{sset("refine",v);rfApply()}))}catch(e){Rt(e)}
+ if(!LITE)try{S3.frame.querySelector(":scope>.lmp-sec-b").append(rowSwitch("Bóng mềm & nút đồng bộ","Một đường khâu, chữ nhãn mềm, bóng nhiều lớp, nút thanh trên/khung nhập cùng kiểu. Tắt để về kiểu cũ nhiều nét đứt",rfOn,v=>{sset("refine",v);rfApply()}))}catch(e){Rt(e)}
+ /* bản người dùng: bỏ Họa tiết nền trang chat, Chữ trong tin nhắn và phần trang trí của Khung & bong bóng (chỉ còn Bố cục) */
+ if(LITE)return h("div",{},uxQuick(roles,walls,null,avs),uxSearch(),
+  uxGrp("Màu, nền & chữ"),uxWalls(walls),lfHistBgSec(),uxType(type),
+  uxGrp("Tin nhắn"),skNote(roles),avs,S3.frame,skNote(uxThought(thoughtSecBuild()),"th"),
+  uxGrp("Khung quanh chat"),barsSec,uxMenuSec(sideSec),uxRpSec(lfRpSec()),lfHistSec(),
+  uxGrp("Màn hình & hiệu năng"),uxFbSec(fbSec),fsSec,fxs,perf,cpSec(),reset);
  return h("div",{},uxQuick(roles,walls,S3.frame),uxSearch(),uxGrp("Màu, nền & chữ"),uxWalls(walls),lfHistBgSec(),S3.page,uxType(type),S3.text,uxGrp("Tin nhắn"),S3.frame,avs,skNote(roles),skNote(uxThought(thoughtSecBuild()),"th"),uxGrp("Khung quanh chat"),barsSec,uxMenuSec(sideSec),uxRpSec(lfRpSec()),lfHistSec(),uxGrp("Màn hình & hiệu năng"),uxFbSec(fbSec),fsSec,fxs,perf,cpSec(),reset);
 }
 
@@ -15109,6 +15155,7 @@ function rcvBlock(){
  return h("div",{class:"lmp-col",style:"margin-top:12px"},h("span",{class:"lmp-lb"},"Ảnh bìa cánh phải"),
   rowSwitch("Hiện thẻ ảnh bìa ở Run settings","Nằm giữa System instructions và Temperature, rộng bằng các thẻ. Mặc định bật: bấm thẻ “+ ảnh bìa” để thêm ảnh / GIF. Không cần ảnh thì tắt công tắc này để ẩn thẻ.",()=>rcvCfg().on,v=>{rcvCfg().on=v;touchLook()}),
   h("div",{class:"lmp-col"},h("span",{class:"lmp-lb"},"Ảnh"),h("div",{class:"lmp-wall"},th,h("div",{class:"lmp-wall-btns"},up,lk,cl)),urlRow),
+  ...(LITE?[]:[
   rowSeg("Kiểu khung ảnh (chỉ ngang hoặc dải)",RCV_RATIOS,()=>rcvCfg().ratio,v=>{rcvCfg().ratio=v;touchLook();szRow.lmpPaint()}),
   szRow,
   rowSeg("Cách đặt ảnh",[["cover","Lấp đầy"],["contain","Vừa khung"]],()=>rcvCfg().fit,v=>{rcvCfg().fit=v;touchLook()}),
@@ -15116,7 +15163,7 @@ function rcvBlock(){
   xyRow({label:"Tọa độ thẻ ảnh bìa · X sang phải, Y xuống dưới (% bề ngang)",min:[-100,-100],max:[100,100],def:[0,0],get:()=>[Math.round(rcvCfg().pos.x*1000)/10,Math.round(rcvCfg().pos.y*1000)/10],set:(x,y)=>{rcvCfg().pos={x:x/100,y:y/100};touchLook()}}),
   h("div",{class:"lmp-wall-btns"},j("di chuyển","is-sm",()=>{closeDrawer();rcvMoveSet(true)}),j("về vị trí gốc","is-sm",()=>{rcvCfg().pos={x:0,y:0};touchLook();renderPane()})),
   h("span",{class:"lmp-lb",style:"margin-top:10px"},"Sticker gắn trên thẻ ảnh bìa"),
-  stkPanel({get:()=>rcvCfg().stk,defY:22,noBk:true,hint:"Sticker nằm trên thẻ ảnh bìa; “di chuyển” để kéo trực tiếp."}));
+  stkPanel({get:()=>rcvCfg().stk,defY:22,noBk:true,hint:"Sticker nằm trên thẻ ảnh bìa; “di chuyển” để kéo trực tiếp."})]));
 }
 let rcvScanT=0;
 function rcvScan(){
@@ -16733,6 +16780,8 @@ function lfActPanel(){
 function lfRpSec(){
  const R=()=>look.rp,pc=v=>v+"%";
  const col=(label,k,v,fb)=>rowColor(label,()=>R()[k],x=>{R()[k]=x;touchLook()},v,fb);
+ /* bản người dùng: nền + ảnh bìa */
+ if(LITE)return sec("Cánh phải · Run settings, nền & bento","palette",wingBlockX("Nền cánh phải · Run settings","wingR"),rcvBlock());
  return sec("Cánh phải · Run settings, nền & bento","palette",
   wingBlockX("Nền cánh phải · Run settings","wingR"),
   rcvBlock(),
@@ -16809,6 +16858,14 @@ function sideSecBuild(){
  const n2o=(k,lab,m)=>rowRange({label:lab,min:-m,max:m,def:0,nullable:false,get:()=>Math.round(S().pos.n2[k]*100),set:v=>{S().pos.n2[k]=(v||0)/100;touchLook()},fmt:v=>v+"%"});
  const n2push=rowRange({label:"Đẩy hai khung bên dưới xuống (chừa chỗ cho dòng 2)",min:0,max:140,def:16,nullable:false,get:()=>S().t2.push,set:v=>{S().t2.push=v==null?16:v;touchLook()},fmt:v=>v+"px"});
  const cvSz=rowRange({label:"Cỡ khung ảnh (riêng từng kiểu)",min:40,max:112,step:1,get def(){return LF_CVSZ[S().cover.ratio]},nullable:false,get:()=>S().cover.sz[S().cover.ratio],set:v=>{S().cover.sz[S().cover.ratio]=v==null?LF_CVSZ[S().cover.ratio]:v;touchLook()},fmt:v=>v+"%"});
+ /* bản người dùng: nền, tên tiêu đề, ảnh bìa, quote */
+ if(LITE)return sec("Cánh trái · menu, nền, ảnh bìa & note","layout",
+  wingBlockX("Nền cánh trái · menu điều hướng","wingL"),
+  h("div",{class:"lmp-col",style:"margin-top:12px"},h("span",{class:"lmp-lb"},"Tên hiển thị (thay chữ “Google AI Studio”)"),nameIn),
+  h("div",{class:"lmp-col"},h("span",{class:"lmp-lb"},"Ảnh bìa"),h("div",{class:"lmp-wall"},pv,h("div",{class:"lmp-wall-btns"},up,lk,cl)),urlRow),
+  rowSwitch("Hiện thẻ ảnh bìa","Không cần ảnh bìa thì tắt để ẩn thẻ.",()=>S().cover.on,v=>{S().cover.on=v;touchLook()}),
+  rowSwitch("Hiện khung Note / Quote",null,()=>S().note.on,v=>{S().note.on=v;touchLook()}),
+  h("div",{class:"lmp-col"},h("span",{class:"lmp-lb"},"Nội dung Note / Quote"),noteIn));
  return sec("Cánh trái · menu, nền, ảnh bìa & note","layout",
   rowSwitch("Thiết kế menu trái mới","Tên 1 vị trí, thẻ ảnh bìa + quote, Bento kính đồng bộ cánh phải. Tắt = menu như cũ",()=>S().on,v=>{S().on=v;touchLook()}),
   wingBlockX("Nền cánh trái · menu điều hướng","wingL"),
@@ -16905,7 +16962,7 @@ function wingBlockX(title,key){
  const box=h("div",{});
  const draw=()=>{
   const kids=[rowSeg("Nguồn nền",[["glass","Dùng chung kính mờ"],["img","Ảnh riêng"]],()=>cfg().mode,v=>{cfg().mode=v;touchLook();draw()})];
-  if(cfg().mode==="img"){paintTh();kids.push(imgCtl,...imgFxRows(cfg))}
+  if(cfg().mode==="img"){paintTh();kids.push(imgCtl,...(LITE?[]:imgFxRows(cfg)))}
   kids.push(
    rowSeg("Tông lớp phủ (cho chữ dễ đọc)",[["theme","Theo theme"],["dark","Tối"],["light","Sáng"]],()=>cfg().tone,v=>{cfg().tone=v;touchLook()}),
    rowRange({label:cfg().mode==="img"?"Độ mờ ảnh nền (blur)":"Độ mờ kính (blur)",min:0,max:30,def:cfg().mode==="img"?0:20,get:()=>cfg().blur,set:v=>{cfg().blur=v;touchLook()},fmt:v=>v+"px"}),
@@ -17159,8 +17216,9 @@ function barsImgUi(k,rng,clr,det){
   rng("Lớp phủ (cho chữ dễ đọc)",0,90,0,()=>g().ov,v=>{g().ov=v==null?0:v},"%"),
   clr("Màu lớp phủ",()=>g().ovc,v=>{g().ovc=v},"--bg-card"),
   rng("Độ đậm của ảnh",10,100,100,()=>g().iop,v=>{g().iop=v==null?100:v},"%"),
-  ...imgFxRows(g));
+  ...(LITE?[]:imgFxRows(g)));
  paint();
+ if(LITE)return det("Ảnh nền "+name.toLowerCase(),h("div",{class:"lmp-barimg"},th,h("div",{class:"lmp-wall-btns"},up,lk,cl)),urlRow,opts);
  return det(name+" · ảnh nền & kích thước",
   h("div",{class:"lmp-barimg"},th,h("div",{class:"lmp-wall-btns"},up,lk,cl)),urlRow,opts,
   top?rng("Chiều cao thanh",40,160,48,()=>g().ht,v=>{g().ht=v}):rng("Chiều cao ô gõ",24,200,24,()=>g().ht,v=>{g().ht=v}),
@@ -17863,6 +17921,15 @@ function barsSecBuild(){
   const ph=h("input",{class:"lmp-in",type:"text",maxlength:"80",placeholder:"Start typing a prompt",autocomplete:"off","aria-label":"Chữ gợi ý trong khung nhập"});
   ph.value=B().dock.ph;
   ph.addEventListener("input",()=>{B().dock.ph=ph.value.replace(/[\r\n]+/g," ").slice(0,80);touchLook()});
+  /* bản người dùng: chỉ ảnh nền hai thanh + chữ gợi ý & màu chữ gợi ý */
+  if(LITE){
+   host.append(
+    barsImgUi("hdr",rng,clr,det),
+    barsImgUi("dock",rng,clr,det),
+    C("Chữ gợi ý trong khung nhập (thay “Start typing a prompt”)",ph),
+    clr("Màu chữ gợi ý",()=>B().dock.phc,v=>{B().dock.phc=v},"--text-muted"));
+   return;
+  }
   const quick=h("div",{class:"lmp-bkits"});
   const curKit=()=>{const B0=B();return B0.hdr.frame===B0.dock.frame?B0.hdr.frame:""};
   for(const kt of BARS_KITS){
@@ -18157,6 +18224,7 @@ function uxRpSec(d){
  return uxSec(d,[["Nền cánh phải",uxHas(".lmp-col",/^Nền cánh phải/)],["Ảnh bìa cánh phải",uxHas(".lmp-col",/^Ảnh bìa cánh phải/)],["Màu các thẻ bento",uxHas("p.lmp-hint2",/^Màu các thẻ/)],["Ảnh các thẻ bento",uxHas("p.lmp-hint2",/^Ảnh các thẻ/)]],{open:"Nền cánh phải"});
 }
 function uxMenuSec(d){
+ if(LITE)return uxSec(d,[["Nền cánh trái",uxHas(".lmp-col",/^Nền cánh trái/)],["Tên hiển thị",uxHas(".lmp-col",/^Tên hiển thị/)],["Ảnh bìa",uxHas(".lmp-col",/^Ảnh bìa/)],["Note / Quote",uxHas(".lmp-sw-row",/Note/)]],{open:"Nền cánh trái"});
  return uxSec(d,[["Nền cánh trái",uxHas(".lmp-col",/^Nền cánh trái/)],["Tên & độ rộng",uxHas(".lmp-col",/^Tên hiển thị/)],["Dòng chữ thứ 2",uxHas(".lmp-col",/^Dòng chữ thứ 2/)],["Ảnh bìa",uxHas(".lmp-col",/^Ảnh bìa/)],["Sticker",uxHas(".lmp-col",/^Sticker/)],["Note / Quote",uxHas(".lmp-sw-row",/Note/)],["Nút menu, biểu tượng & vị trí",uxHas("details.lmp-tp-det",/^Ảnh cho các nút/)]],{end:uxHas("p.lmp-hint2",/^Chạm vào tên/)});
 }
 function uxFbSec(d){
@@ -21051,7 +21119,7 @@ html body .lmp-sd .lmp-sw-row>span{font:600 12.5px/1.35 var(--font-ui)!important
 html body .lmp-sd .lmp-sw-row small{display:block;margin-top:2px;font:400 11px/1.45 var(--font-ui)!important;letter-spacing:0!important;color:var(--text-muted)}
 html body .lmp-sd .lmp-hint2,html body .lmp-sd .lmp-hint{margin:6px 0 0;font:400 11px/1.5 var(--font-ui)!important;letter-spacing:0!important;color:var(--text-muted)}
 `;
-function uxQuick(colors,walls,sty){
+function uxQuick(colors,walls,sty,av){
  const goSec=(el,t)=>{try{secOpen.add(t);el.open=true;el.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};
  const tile=(icon,t,sub,fn)=>{
   const b=h("button",{class:"lmp-qs-t",type:"button",title:t+" — "+sub},ico(icon,18),h("span",{},h("b",{},t),h("small",{},sub)));
@@ -21060,7 +21128,8 @@ function uxQuick(colors,walls,sty){
  return h("div",{class:"lmp-qs",role:"group","aria-label":"Bắt đầu nhanh"},
   tile("palette","Đổi màu","Sáng/tối · màu User/AI",()=>goSec(colors,"Màu & viền riêng User / AI")),
   tile("image","Đổi nền","Hình nền & khung chat",()=>goSec(walls,"Hình nền & khung chat")),
-  tile("sparkle","Trang trí","Dáng khung, bề mặt, trang trí",()=>goSec(sty,"Khung & bong bóng")),
+  sty?tile("sparkle","Trang trí","Dáng khung, bề mặt, trang trí",()=>goSec(sty,"Khung & bong bóng")):null,
+  av?tile("person","Nhân vật","Ảnh avatar · tab tên",()=>goSec(av,"Tên & avatar")):null,
   tile("download","Nhập mã","Dán mã CELESTIAL_v1",()=>{
    secOpen.clear();secOpen.add("Nhập mã giao diện");setTab("presets");
    setTimeout(()=>{const i=sdBody&&sdBody.querySelector(".lmp-cp-in");if(i){try{i.scrollIntoView({block:"center"})}catch(e){}try{i.focus()}catch(e){}}},140);
