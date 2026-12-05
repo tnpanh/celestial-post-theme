@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.96
+// @version      3.118.97
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -22636,7 +22636,20 @@ const memS={cid:"",d:null,dirty:false,saveT:0,last:0,sig:new Map(),stN:-1,stAt:0
 const memKey=c=>"lmp:mem:"+c;
 function memLoad(c){
  const d=R.get(memKey(c),null);
- if(d&&typeof d==="object"&&d.turns&&typeof d.turns==="object"){d.frozen=Array.isArray(d.frozen)?d.frozen:[];d.att=Array.isArray(d.att)?d.att:[];return d}
+ if(d&&typeof d==="object"&&d.turns&&typeof d.turns==="object"){
+  d.frozen=Array.isArray(d.frozen)?d.frozen:[];d.att=Array.isArray(d.att)?d.att:[];
+  /* v3.118.97 · bản 94–95 so theo mã lượt nên có thể đã cắt nhầm các lượt vẫn còn trong chat → lấy lại từ bản giữ lại, bỏ các cảnh báo nhầm */
+  if(d.mig!==97){
+   for(const f of d.frozen){
+    if(f.keep!=null)continue;
+    const m=/xuống (\d+) lượt/.exec(f.why||"");
+    if(f.big&&m){f.keep=+m[1];continue}
+    if(f.turns)for(const k in f.turns)if(!d.turns[k])d.turns[k]=f.turns[k];
+    f.done=true;
+   }
+   d.mig=97;d._mig=1;
+  }
+  return d}
  return{v:1,cid:c,nm:"",turns:{},n:0,upd:0,si:"",frozen:[],att:[]};
 }
 function memSaveNow(){
@@ -22653,7 +22666,7 @@ function memSaveNow(){
 function memSave(){memS.dirty=true;clearTimeout(memS.saveT);memS.saveT=setTimeout(()=>{try{memSaveNow()}catch(e){Rt(e)}},8000)}
 function memCtx(){
  const c=barsId();if(!c)return null;
- if(memS.cid!==c){try{memSaveNow()}catch(e){}memS.cid=c;memS.d=memLoad(c);memS.sig.clear();memS.stN=-1;memS.att=new Set(memS.d.att)}
+ if(memS.cid!==c){try{memSaveNow()}catch(e){}memS.cid=c;memS.d=memLoad(c);if(memS.d._mig){delete memS.d._mig;memS.dirty=true;memSave()}memS.sig.clear();memS.stN=-1;memS.att=new Set(memS.d.att)}
  return memS.d;
 }
 function memPut(d,tn,id,r){
@@ -22661,9 +22674,9 @@ function memPut(d,tn,id,r){
  const prev=d.turns[tn],u=!!r.user;if(prev&&prev.t===txt&&prev.u===u){if(id&&prev.id!==id){prev.id=id;memSave()}return false}
  d.turns[tn]={u,t:txt,id:id||"",at:Date.now()};if(tn>d.n)d.n=tn;d.upd=Date.now();memSave();return true;
 }
-function memFreeze(d,why,big){
+function memFreeze(d,why,big,keep){
  const n=Object.keys(d.turns).length;if(n<1)return;
- d.frozen.unshift({at:Date.now(),why,n,big:!!big,si:d.si||"",turns:JSON.parse(JSON.stringify(d.turns))});
+ d.frozen.unshift({at:Date.now(),why,n,big:!!big,keep:keep==null?null:keep,si:d.si||"",turns:JSON.parse(JSON.stringify(d.turns))});
  /* v3.118.94 · giữ tối đa 2 bản "hụt mạnh" + 3 bản "mất vài lượt" (bản nhỏ không đẩy bản lớn ra) */
  let nb=0,ns=0;d.frozen=d.frozen.filter(f=>f.big?++nb<=2:++ns<=3);
  memS.dirty=true;memSaveNow();bgLog("Hộp ký ức: đã giữ lại bản "+n+" lượt ("+why+")");
@@ -22678,42 +22691,34 @@ function memWarn(lost){
  memS.bar.firstChild.textContent="Chat vừa mất "+lost+" lượt — đã giữ bản cũ";
  if(!memS.bar.isConnected)document.body.appendChild(memS.bar);
 }
-/* v3.118.94 · phát hiện lượt biến mất theo mã lượt (id) — kể cả mất vài lượt ở giữa. Trước khi cho bản đang dùng khớp với chat,
-   luôn giữ lại một bản cũ để mục "Đoạn bị mất" tìm đúng những lượt cần khôi phục. */
+/* v3.118.97 · chỉ coi là MẤT khi số lượt của chat thật sự giảm (mất ở cuối: chưa lưu kịp, AI Studio đưa chat về tin cũ…).
+   Không so theo mã lượt: AI Studio cấp lại mã cho lượt AI ở chat dài, lượt chưa vẽ thì không đọc được chữ → báo nhầm. */
 function memCheckLoss(d,ts){
  const N=ts.length,ks=Object.keys(d.turns).map(Number);if(!ks.length||!N)return;
- const ids=new Set(ts.map(t=>t.id).filter(Boolean)),allId=ids.size===N;
- const gone=allId?ks.filter(k=>d.turns[k].id&&!ids.has(d.turns[k].id)):ks.filter(k=>k>N);
- if(!gone.length)return;
- const mx=Math.max(...ks),lost=gone.length,tag=d.cid+"|"+gone.map(k=>d.turns[k].id||k).join(",");
- /* chỉ lượt cuối bị thay bằng lượt mới cùng chỗ (bấm chạy lại / sửa tin) → không phải mất lượt */
- const swap=allId&&lost===1&&gone[0]===mx&&N===mx&&ts[N-1].id&&!Object.values(d.turns).some(e=>e.id===ts[N-1].id);
- if(swap)memS.warned=tag;
+ const mx=Math.max(...ks);if(mx<=N)return;
+ const lost=mx-N,tag=d.cid+"|"+mx+"|"+N;
  if(memS.warned!==tag){
   memS.warned=tag;
   const big=lost>=10&&N<mx*.6;
-  memFreeze(d,big?"trước khi chat hụt từ "+mx+" xuống "+N+" lượt":"trước khi mất "+lost+" lượt",big);
+  memFreeze(d,big?"trước khi chat hụt từ "+mx+" xuống "+N+" lượt":"trước khi mất "+lost+" lượt cuối ("+(N+1)+"–"+mx+")",big,N);
   if(big)memWarn(lost);
  }
- if(allId){
-  const byId=new Map();for(const k of ks){const e=d.turns[k];if(e.id)byId.set(e.id,e)}
-  const nt={};ts.forEach((t,i)=>{const e=byId.get(t.id);if(e)nt[i+1]=e});d.turns=nt;memS.sig.clear();
- }else for(const k of gone)delete d.turns[k];
- d.n=N;memSave(); /* bản đang dùng khớp với chat hiện tại */
+ for(const k of ks)if(k>N)delete d.turns[k];d.n=N;memSave(); /* bản đang dùng khớp với chat hiện tại */
 }
 const memNz=x=>String(x||"").replace(/\s+/g," ").trim().slice(0,600);
-/* những lượt có trong bản giữ lại nhưng không còn trong chat hiện tại */
+/* những lượt cuối có trong bản giữ lại nhưng chat hiện tại không còn */
 function memLost(d){
  if(!d)return[];
- const ts=rcTurns(),ids=new Set(ts.map(t=>t.id).filter(Boolean)),have=new Set();
+ const N=rcTurns().length,have=new Set();
  for(const k in d.turns)have.add(memNz(d.turns[k].t));
  const out=[],seen=new Set();
  for(const f of d.frozen||[]){
-  if(f.done)continue;
-  const L=memList(f);
-  for(const x of L){
-   if(x.id&&ids.has(x.id))continue;
+  if(f.done||f.keep==null)continue;
+  for(const x of memList(f)){
+   if(x.tn<=f.keep)continue;
    const z=memNz(x.t);if(!z||have.has(z)||seen.has(z))continue;
+   /* bấm chạy lại câu trả lời cuối: tin của bạn ngay trước vẫn y nguyên, chỗ đó đã có câu trả lời mới → không phải mất */
+   if(!x.u&&x.tn<=N){const prev=f.turns[x.tn-1],cur=d.turns[x.tn],cp=d.turns[x.tn-1];if(cur&&!cur.u&&prev&&cp&&memNz(prev.t)===memNz(cp.t))continue}
    seen.add(z);out.push(Object.assign({},x,{fat:f.at}));
   }
  }
@@ -22814,7 +22819,7 @@ function memSec(){
      j("chép","is-sm",()=>po(memLostMsg(L),"Đã chép "+L.length+" lượt bị mất.")),
      j("bỏ qua","is-sm",()=>{for(const f of d.frozen||[])f.done=true;memS.dirty=true;memSaveNow();paint();toast("Đã bỏ qua — bản giữ lại vẫn còn trong mục bên dưới.")})))
    :h("div",{class:"lmp-mem-lost"},h("b",{},"✓ Không thiếu lượt nào"),h("small",{},"Chat đang khớp với bản đã lưu. Khi chat bị mất lượt, mục này tự hiện đúng những lượt cần khôi phục."),
-    h("div",{class:"lmp-acts"},j("kiểm tra lại","is-sm",()=>{memS.last=0;memS.stAt=0;try{const dd=memCtx();if(dd)memCheckLoss(dd,rcTurns())}catch(e){}paint()})));
+    h("div",{class:"lmp-acts"},j("kiểm tra lại","is-sm",()=>paint())));
   box.replaceChildren(
    lost,
    h("div",{class:"lmp-acts"},j("sao lưu đầy đủ ngay","primary is-sm",async()=>{await memFull();paint()}),j("tải .md","is-sm",()=>downloadText(memFile(nm,"md"),memMd(d,nm),"text/markdown")),j("tải .json","is-sm",()=>downloadText(memFile(nm,"json"),memJson(d,nm)))),
