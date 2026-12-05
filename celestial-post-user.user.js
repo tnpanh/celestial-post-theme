@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.100
+// @version      3.118.101
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -4993,7 +4993,7 @@ function skClean(t){
 }
 function skDeco(t){
  if(!t||!t.querySelector)return;
- try{skClean(t)}catch(e){}
+ if(!skCleanSkip)try{skClean(t)}catch(e){}
  const need=skOn(look)&&!t.classList.contains("lmp-thought-only"),cur=t.querySelector(":scope>.lmp-sk");
  if(need===!!cur)return;
  zt(()=>{
@@ -5006,8 +5006,9 @@ const skFont=f=>{if(SK_FONTS[f])hn({q:SK_FONTS[f][0]})};
 function skSync(){
  const root=document.documentElement,on=skOn(look);
  if(on){
-  if(root.getAttribute("data-lmp-skin")!==look.skin.id)root.setAttribute("data-lmp-skin",look.skin.id);
+  /* v3.118.101 · đọc màu theme (skParts) trước khi đổi thuộc tính trên <html> → không ép tính lại cả trang */
   if(skFrameOn(look)||skOwn(look.skin.mix,"font"))skFont(skParts(look.skin).p.font);
+  if(root.getAttribute("data-lmp-skin")!==look.skin.id)root.setAttribute("data-lmp-skin",look.skin.id);
  }else if(root.hasAttribute("data-lmp-skin"))root.removeAttribute("data-lmp-skin");
  for(const t of document.querySelectorAll("ms-chat-turn"))skDeco(t);
  skTint();
@@ -8361,14 +8362,20 @@ function blurBaked(css,px,w,h,cb){
   im.onload=()=>{
    try{
     const iw=im.naturalWidth,ih=im.naturalHeight;if(!iw||!ih)return fail();
-    let s=Math.max(w/iw,h/ih);const c0=Math.min(1,1600/Math.max(iw*s,ih*s));s*=c0;
+    /* v3.118.101 · ảnh đã mờ không cần độ phân giải cao: vẽ nhỏ lại theo độ mờ → vẽ + nén nhanh gấp nhiều lần */
+    let s=Math.max(w/iw,h/ih);const c0=Math.min(1,1280/Math.max(iw*s,ih*s),Math.max(.25,5/px));s*=c0;
     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(iw*s));cv.height=Math.max(1,Math.round(ih*s));
     const x=cv.getContext("2d");if(!x||!("filter" in x))return fail();
     x.filter="blur("+(px*c0).toFixed(2)+"px)";if(x.filter==="none")return fail();
-    x.drawImage(im,0,0,cv.width,cv.height);
-    const d=cv.toDataURL("image/webp",.86);if(!/^data:image\/(webp|png)/.test(d))return fail();
-    r.u='url("'+d+'")';const cbs=r.cbs;r.cbs=null;
-    for(const f of cbs||[])try{f()}catch(e){}
+    /* v3.118.101 · thu nhỏ ảnh gốc ngoài luồng chính (createImageBitmap) rồi mới làm mờ ảnh nhỏ */
+    const draw=src=>{x.drawImage(src,0,0,cv.width,cv.height);try{src.close&&src.close()}catch(e){}
+    /* v3.118.101 · nén ảnh bất đồng bộ (toBlob) thay cho toDataURL → không khóa màn hình lúc áp mã / đổi nền */
+    const done=u=>{if(!u)return fail();r.u='url("'+u+'")';const cbs=r.cbs;r.cbs=null;for(const f of cbs||[])try{f()}catch(e){}};
+    if(cv.toBlob&&window.FileReader)cv.toBlob(bl=>{try{if(!bl||!bl.size)return fail();const fr=new FileReader();fr.onload=()=>done(/^data:image\/(webp|png)/.test(fr.result||"")?fr.result:"");fr.onerror=fail;fr.readAsDataURL(bl)}catch(e){fail()}},"image/webp",.86);
+    else{const d=cv.toDataURL("image/webp",.86);done(/^data:image\/(webp|png)/.test(d)?d:"")}
+    };
+    if(window.createImageBitmap&&(iw>cv.width*1.5||ih>cv.height*1.5))createImageBitmap(im,{resizeWidth:cv.width,resizeHeight:cv.height,resizeQuality:"medium"}).then(bm=>{try{draw(bm)}catch(e){fail()}},()=>{try{draw(im)}catch(e){fail()}});
+    else draw(im);
    }catch(e){fail()}
   };
   im.onerror=fail;
@@ -8383,7 +8390,7 @@ function paintLayer(el,cfg,round){
  if(wi.style.backgroundColor!==col)wi.style.backgroundColor=col;
  if(!css){if(wi.style.backgroundImage)wi.style.backgroundImage="";wi.dataset.s="c:"+col}
  else{
-  const ip=cfg.blur?Math.ceil(cfg.blur*2.5):0,bk=cfg.blur?blurBaked(css,cfg.blur,Math.max(innerWidth,innerHeight)+2*ip,Math.max(innerWidth,innerHeight)+2*ip,()=>{try{paintLayer(el,cfg,round)}catch(e){}}):null,img=bk||css;
+  const ip=cfg.blur?Math.ceil(cfg.blur*2.5):0,bk=cfg.blur?blurBaked(css,cfg.blur,Math.max(lookVW||innerWidth,lookVH||innerHeight)+2*ip,Math.max(lookVW||innerWidth,lookVH||innerHeight)+2*ip,()=>{try{paintLayer(el,cfg,round)}catch(e){}}):null,img=bk||css;
   if(wi.dataset.s!==img||!wi.style.backgroundImage){if(!bk)wallProbe(el===wallEl?"wall":"hist",css);wi.dataset.s=img;wi.style.backgroundImage=img}
   wi.dataset.bk=bk?"1":"";
  }
@@ -8523,6 +8530,13 @@ function dcWatch(t){
  dcIO=dcIO||new IntersectionObserver(es=>zt(()=>{for(const e of es){if(!e.target.isConnected){dcIO.unobserve(e.target);continue}const d=e.target.querySelector(":scope>.lmp-dc");d&&d.classList.toggle("lmp-live",e.isIntersecting)}}),{rootMargin:"80px 0px"});
  dcIO.unobserve(t);dcIO.observe(t);
 }
+/* v3.118.101 · trang trí mọi tin: đo (skClean) cho tất cả trước, rồi mới thêm phần tử → không ép tính lại bố cục sau từng tin */
+let skCleanSkip=false;
+function decoAll(){
+ const T=[...document.querySelectorAll("ms-chat-turn")];
+ for(const t of T)try{skClean(t)}catch(e){}
+ skCleanSkip=true;try{for(const t of T)ensureDeco(t)}finally{skCleanSkip=false}
+}
 function ensureDeco(t){
  if(!t)return;
  skDeco(t);
@@ -8574,7 +8588,13 @@ function fbApply(){
 }
 globalThis.__lmpFbQa=open=>fbQaNode(open);
 globalThis.__lmpFbFab=()=>fbNode(look.fb.fab,22,"menu");
-function applyLook(){
+/* chạy sau khi khung hình vừa vẽ xong (bố cục đã tính) → đo không ép tính lại cả trang; gộp các lần gọi trùng */
+const afterPaintQ=new Map();
+function afterPaint(k,fn){if(afterPaintQ.has(k)){afterPaintQ.set(k,fn);return}afterPaintQ.set(k,fn);requestAnimationFrame(()=>setTimeout(()=>{const f=afterPaintQ.get(k);afterPaintQ.delete(k);try{f&&f()}catch(e){Rt(e)}},0))}
+/* v3.118.101 · kích thước màn hình đọc một lần ở đầu applyLook (đọc innerWidth sau khi đổi CSS sẽ ép tính lại cả trang) */
+let lookVW=0,lookVH=0;
+function applyLook(){lookVW=innerWidth;lookVH=innerHeight;try{applyLook0()}finally{lookVW=lookVH=0}}
+function applyLook0(){
  rafLook=0;
  if(!ensureLayers())return;
  const root=document.documentElement;
@@ -8594,13 +8614,18 @@ function applyLook(){
  try{styApply()}catch(e){Rt(e)}
  try{avSync()}catch(e){Rt(e)}
  try{fbApply()}catch(e){Rt(e)}
- pfLater(()=>{try{decoSync()}catch(e){Rt(e)}},60);
- pfLater(()=>{try{wingSync()}catch(e){Rt(e)}},140);
- pfLater(()=>{try{skSync()}catch(e){Rt(e)}},220);
- pfLater(()=>{try{lfSync()}catch(e){Rt(e)}},260);
+ /* v3.118.101 · các bước phụ chạy nối tiếp, mỗi bước sau một khung hình: đo bố cục lúc trang đã tính xong → không ép tính lại cả trang nhiều lần trong một lượt */
+ if(Date.now()-PF_T0<5000){
+  pfLater(()=>{try{decoSync()}catch(e){Rt(e)}},60);
+  pfLater(()=>{try{wingSync()}catch(e){Rt(e)}},140);
+  pfLater(()=>{try{skSync()}catch(e){Rt(e)}},220);
+  pfLater(()=>{try{lfSync()}catch(e){Rt(e)}},260);
+ }else{
+  const st=[decoSync,wingSync,skSync,lfSync],run=i=>afterPaint("look"+i,()=>{try{st[i]()}catch(e){Rt(e)}if(i+1<st.length)run(i+1)});run(0);
+ }
  setTimeout(()=>{try{wallClear(true)}catch(e){}},400); /* v3.118.95 · không đo bố cục ngay lúc vừa đổi CSS (ép tính lại cả trang thêm một lần) */
  try{pvSoon()}catch(e){}
- if(hasDeco())pfLater(()=>{for(const t of document.querySelectorAll("ms-chat-turn"))ensureDeco(t)},320);
+ if(hasDeco())pfLater(()=>afterPaint("decoAll",decoAll),320);
 }
 /* v3.118.95 · máy yếu + chat dài: mỗi lần đổi CSS cả trang phải tính lại kiểu (có thể vài giây).
    Vẽ phản hồi của nút bấm trước rồi mới áp dụng; lần áp dụng trước càng nặng thì kéo thanh trượt càng gộp nhiều bước. */
@@ -16364,11 +16389,10 @@ function wingFillCard(){
 }
 function wingCollapse(nav){
  if(!wingCard||!nav)return;
- const w=nav.getBoundingClientRect().width;
+ const w=wingPre&&wingPre.nav===nav?wingPre.navW:nav.getBoundingClientRect().width;
  wingCard.classList.toggle("is-off",w<150);
  wingCard.style.setProperty("--lmp-k",String(+clamp((w-90)/90,0,1).toFixed(3)));
- try{qaShift()}catch(e){}
- try{wingMvAll()}catch(e){}
+ if(wingPre)afterPaint("qa",()=>{qaShift();wingMvAll()});else{try{qaShift()}catch(e){}try{wingMvAll()}catch(e){}}
  if(wingROel!==nav){
   try{wingRO&&wingRO.disconnect();wingRO=new ResizeObserver(()=>{try{wingCollapse(nav)}catch(e){}});wingRO.observe(nav);wingROel=nav}catch(e){}
  }
@@ -16383,7 +16407,10 @@ function wingSide(){
  wingFillCard();wingCollapse(nav);
 }
 /* ---------- nền độc lập 2 cánh ---------- */
+/* v3.118.101 · trong một lượt wingSync: đo trước (một lần tính lại bố cục) rồi mới ghi, tránh ép trình duyệt tính lại cả trang nhiều lần */
+let wingPre=null;
 function wingHosts(side){
+ if(wingPre&&side in wingPre.H)return wingPre.H[side];
  if(side==="l"){
   const nav=document.querySelector("nav:has(ms-nav-items-v2)");if(!nav)return null;
   const nb=nav.closest("ms-navbar");
@@ -16419,7 +16446,7 @@ function wingBg(side){ const cfg=side==="l"?look.wingL:look.wingR,k=side==="l"?"
  const img=!!css,tune=!img&&(cfg.blur!=null||cfg.dim!=null||cfg.tone!=="theme");
  const ov=cfg.tone==="dark"?"#0b1020":cfg.tone==="light"?"#ffffff":"var(--bg-panel)";
  const dim=cfg.dim!=null?cfg.dim:(img?35:82),blur=cfg.blur!=null?cfg.blur:(img?0:20);
- root.style.setProperty("--"+k+"-ov",ov);root.style.setProperty("--"+k+"-a",dim+"%");root.style.setProperty("--"+k+"-blur",blur+"px");
+ for(const[n,v]of[["-ov",ov],["-a",dim+"%"],["-blur",blur+"px"]])if(root.style.getPropertyValue("--"+k+n)!==v)root.style.setProperty("--"+k+n,v);
  wingSet(root,"data-lmp-"+k,img?"img":tune?"tune":null);
  const H=wingHosts(side);
  for(const e of document.querySelectorAll('[data-lmp-wing-host="'+side+'"],[data-lmp-wing-in="'+side+'"]')){
@@ -16433,7 +16460,7 @@ function wingBg(side){ const cfg=side==="l"?look.wingL:look.wingR,k=side==="l"?"
   return;
  }
  wingSet(H.host,"data-lmp-wing-host",side);
- if(!H.host.hasAttribute("data-lmp-wing-static")&&getComputedStyle(H.host).position==="static")H.host.setAttribute("data-lmp-wing-static","1");
+ if(!H.host.hasAttribute("data-lmp-wing-static")&&(wingPre&&wingPre.pos.has(H.host)?wingPre.pos.get(H.host):getComputedStyle(H.host).position)==="static")H.host.setAttribute("data-lmp-wing-static","1");
  wingSet(H.inner,"data-lmp-wing-in",side);
  wingSet(H.host,"data-lmp-tone",cfg.tone==="theme"?null:cfg.tone);
  if(!img){if(el){el.remove();if(side==="l")wingBgL=null;else wingBgR=null}return}
@@ -16443,10 +16470,10 @@ function wingBg(side){ const cfg=side==="l"?look.wingL:look.wingR,k=side==="l"?"
   H.host.prepend(el);
   if(side==="l")wingBgL=el;else wingBgR=el;
  }
- wingScrollFit(el,H.host);
+ if(wingPre)afterPaint("fit"+side,()=>{el.isConnected&&wingScrollFit(el,H.host)});else wingScrollFit(el,H.host);
  const wi=el.firstChild;
  let bk=null;
- if(blur){const ip=Math.ceil(blur*2.5),hr=H.host.getBoundingClientRect(),hh=el.hasAttribute("data-sc")?Math.max(H.host.scrollHeight,hr.height):hr.height;bk=blurBaked(css,blur,(hr.width+2*ip)*((cfg.iz||100)/100),(hh+2*ip)*((cfg.iz||100)/100),()=>{try{wingBg(side)}catch(e){}})}
+ if(blur){const ip=Math.ceil(blur*2.5),pz=wingPre&&wingPre.sz.get(H.host),hr=pz?{width:pz.w,height:pz.h}:H.host.getBoundingClientRect(),hh=el.hasAttribute("data-sc")?Math.max(pz?pz.sh:H.host.scrollHeight,hr.height):hr.height;bk=blurBaked(css,blur,(hr.width+2*ip)*((cfg.iz||100)/100),(hh+2*ip)*((cfg.iz||100)/100),()=>{try{wingBg(side)}catch(e){}})}
  const wimg=bk||css;
  if(wi.dataset.s!==wimg){wi.dataset.s=wimg;wi.style.backgroundImage=wimg} el.style.setProperty("--wb",(bk?0:blur)+"px");
  el.style.setProperty("--wi",blur?"-"+Math.ceil(blur*2.5)+"px":"0px");
@@ -16520,14 +16547,22 @@ function wingScan(force){
 }
 function wingSync(){
  if(!document.body)return;
+ try{
+  const nav=document.querySelector("nav:has(ms-nav-items-v2)"),pre={H:{},pos:new Map(),sz:new Map(),nav,navW:nav?nav.getBoundingClientRect().width:0};
+  for(const sd of["l","r"]){const H=wingHosts(sd);pre.H[sd]=H;if(H&&!pre.pos.has(H.host)){pre.pos.set(H.host,getComputedStyle(H.host).position);const r=H.host.getBoundingClientRect();pre.sz.set(H.host,{w:r.width,h:r.height,sh:H.host.scrollHeight})}}
+  wingPre=pre;
+ }catch(e){wingPre=null}
+ try{wingSync0()}finally{wingPre=null}
+}
+function wingSync0(){
  wingEnsureStyle();
  const root=document.documentElement;
  wingSet(root,"data-lmp-side",look.side.on?"":null);
  wingNameApply();wingSet(root,"data-lmp-slim",look.side.on?"":null);
  wingSide();wingFx();wingBg("l");wingBg("r");
  try{rcvSync()}catch(e){Rt(e)}
- if(look.side.on)wingScan(true);else wingUnmark();
- try{barsSync()}catch(e){Rt(e)}
+ if(look.side.on)afterPaint("wscan",()=>{look.side.on&&wingScan(true)});else wingUnmark();
+ afterPaint("bars",barsSync);
 }
 function wingMaint(){
  if(!document.body)return;
