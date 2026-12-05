@@ -2,6 +2,9 @@
 /* Sinh BẢN NGƯỜI DÙNG từ file gốc "Ver 3 (final)".
    - bật cờ LITE (bảng Giao diện chỉ giữ phần chỉnh cơ bản)
    - đổi @updateURL / @downloadURL trỏ về chính file bản người dùng, để người dùng không bị cập nhật sang bản đầy đủ
+   Ghi ra 2 file giống hệt nhau:
+     "Ver 3 (user)"                 — bản để xem / gửi tay (cùng kiểu tên với "Ver 3 (final)")
+     celestial-post-user.user.js    — bản cài đặt (link .user.js để Tampermonkey tự mở trang cài và tự cập nhật)
    Chạy:  node tools/build-user.js            (từ thư mục gốc của repo) */
 "use strict";
 const fs = require("fs");
@@ -29,5 +32,6 @@ swap(/^\/\/ @downloadURL .*$/m, "// @downloadURL  " + RAW, "@downloadURL");
 new Function(s);
 
 fs.writeFileSync(OUT, s, "utf8");
+fs.writeFileSync(path.join(ROOT, "Ver 3 (user)"), s, "utf8");
 const ver = (s.match(/^\/\/ @version\s+(\S+)/m) || [])[1];
-console.log("Đã tạo " + OUT_NAME + " · v" + ver + " · " + (s.length / 1024 / 1024).toFixed(2) + " MB");
+console.log("Đã tạo \"Ver 3 (user)\" và " + OUT_NAME + " · v" + ver + " · " + (s.length / 1024 / 1024).toFixed(2) + " MB");
