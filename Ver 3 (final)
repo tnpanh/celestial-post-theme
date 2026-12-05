@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.111
+// @version      3.118.112
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -20,6 +20,7 @@
 // @connect      script.google.com
 // @connect      script.googleusercontent.com
 // @connect      raw.githubusercontent.com
+// @connect      gstatic.com
 // @connect      *
 // ==/UserScript==
 
@@ -1350,6 +1351,11 @@ function lmpLdSheet(sh,out){
  }
  const u=sh.href;if(!u)return;
  if(lmpLd.href.has(u)){out.push(lmpLd.href.get(u));return}
+ /* v3.118.112 · chỉ tải lại tờ CSS của chính AI Studio (gstatic.com, đã khai báo @connect). Tờ font Google Fonts / link do script thêm không có light-dark,
+    mà tải bằng GM_xmlhttpRequest thì Tampermonkey mở tab hỏi quyền cho từng link (điện thoại chế độ tối: trang cứ nhảy sang tab hỏi quyền). */
+ {let hn="";try{hn=new URL(u,location.href).hostname}catch(e){}
+  const own=sh.ownerNode&&sh.ownerNode.getAttribute&&sh.ownerNode.getAttribute("data-lmp")!=null;
+  if(own||!/(^|\.)gstatic\.com$/i.test(hn)||/^fonts\./i.test(hn)){lmpLd.href.set(u,"");return}}
  lmpLd.href.set(u,"");
  try{GM_xmlhttpRequest({method:"GET",url:u,onload:x=>{try{const cs=new CSSStyleSheet();cs.replaceSync(String(x.responseText||"").replace(/@import[^;]*;/g,""));const o=[];lmpLdRules(cs.cssRules,o);lmpLd.href.set(u,o.join("\n"));lmpLdSoon()}catch(e){}}})}catch(e){}
 }
