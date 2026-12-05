@@ -22,6 +22,9 @@
 
 
 (function(){"use strict";
+/* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
+   bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
+const LITE=false;
 /* v3.118.45 · cổng "trang có đổi không": các vòng quét định kỳ nặng chỉ chạy khi DOM, cuộn, cỡ màn hình hoặc thao tác vừa thay đổi
    (sau mỗi thay đổi vẫn quét đủ nhịp 2,5 giây; trang đứng yên thì cứ 4 giây vẫn quét lại một lần cho chắc). */
 const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()=>performance.now(),bump=()=>{D.g++;D.hot=P()+2500};D.bump=bump;
@@ -1563,7 +1566,7 @@ o=t.getBoundingClientRect().top,a=n.style.overflowAnchor;let r=!1,s=!0,i=0;const
 if(!s||r||!t.isConnected)return;const f=t.getBoundingClientRect().top-o;if(Math.abs(f)>.5)try{n.scrollTo({top:Math.max(0,n.scrollTop+f),behavior:"instant"})}catch(b){n.scrollTop=Math.max(0,n.scrollTop+f)}},d=E(),u=()=>{s&&(c(),E()-d<e?i=requestAnimationFrame(
 u):h())},h=()=>{s=!1,cancelAnimationFrame(i),n.removeEventListener("wheel",m,l),n.removeEventListener("touchmove",m,l),n.style.overflowAnchor=a};return u(),{fix:c,stop:h}}function Lr(t){const e=t.offsetHeight;return t.classList.add("lmp-syn\
 cing"),t.style.minHeight=e+"px",()=>{t.classList.remove("lmp-syncing"),t.style.minHeight=""}}const qt=new WeakMap,tn=new WeakSet,ke=new WeakSet;let Pr=0,Gn=null;function fl(){const t=(m,c,d,u)=>p("button",{class:"lmp-ib"+(u?" "+u:""),type:"\
-button","data-act":m,title:d,"aria-label":d},it(c,15)),e=t("prev","prev","Bản trước"),n=t("next","next","Bản sau"),o=p("span",{class:"lmp-count"}),a=p("div",{class:"lmp-swipe"},e,o,n),r=t("stk","sticker","Sticker","lmp-stkbtn");r.setAttribute(
+button","data-act":m,title:d,"aria-label":d},it(c,15)),e=t("prev","prev","Bản trước"),n=t("next","next","Bản sau"),o=p("span",{class:"lmp-count"}),a=p("div",{class:"lmp-swipe"},e,o,n),r=t("stk","sticker","Sticker","lmp-stkbtn");LITE&&(r.style.display="none");r.setAttribute(
 "aria-haspopup","dialog"),r.setAttribute("aria-expanded","false");const s=t("fav","heart","Thả tim — cất vào phong bì","lmp-favbtn");s.setAttribute("aria-pressed","false");const i=t("img","image","Xuất khung này thành ảnh","lm\
 p-imgbtn");return{row:p("div",{class:"lmp-root lmp-ctl","data-lmp":"",role:"toolbar","aria-label":"Các bản trả lời"},p("div",{class:"lmp-ctl-l"},a,r,s,i,t("tts","speaker","Đọc to tin nhắn","lmp-ttsbtn"))),nodes:{swipe:a,prev:e,next:n,count:o,stk:r,fav:s,img:i}}}function Ya(t){const e=qt.
 get(t);e&&(e.row.remove(),qt.delete(t),t.classList.remove("lmp-has-ctl"))}function He(t,e,n){let o=qt.get(t);if(!o||o.row.parentNode!==t){o&&o.row.remove();const d=fl();o={row:d.row,nodes:d.nodes,sig:""},qt.set(t,o),zt(()=>{t.append(o.row);t.classList.add("lmp-has-ctl")})}const a=Oa(t,e),r=a?a.v.length:1,s=a?
@@ -1616,7 +1619,7 @@ break}return!0}As.story=[M("M7 4.5v15"),M("M5.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 
  cp_book:[M("M12 6.8c-2.2-1.4-4.8-1.8-7.4-1.2v12.6c2.6-.6 5.2-.2 7.4 1.2c2.2-1.4 4.8-1.8 7.4-1.2V5.6C16.8 5 14.2 5.4 12 6.8z"),M("M12 6.8v12.6")]
 });
 const we=46,Dr=8,Al=6,Ll=[["settings","cp_set","cài đặt","Cài đặt"],["palette","cp_pal","giao diện","Tùy chỉnh giao diện"],["ooc","cp_bolt","quick OOC","Bật / tắt bảng Quick OOC"],["top","cp_top","lên đầu",
-"Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],["sticker","cp_stk","sticker","Sticker dán lên màn hình"],["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
+"Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],...(LITE?[]:[["sticker","cp_stk","sticker","Sticker dán lên màn hình"]]),["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
  đã thả tim"],["feedback","cp_fb","góp ý","Hòm thư góp ý"],["studio","cp_std","studio","Studio — tùy biến giao diện sâu, preset"],["vault","cp_ph","khám phá","Khám phá — soi điện thoại, túi đồ, quà, nhật ký của nhân vật"],["cmds","cp_cmd","lệnh","Command Hub — kho lệnh, ghim lên Quick OOC"],["music","cp_mus","nhạc","Trình phát nhạc YouTube / MP3"],["fs","cp_exp","toàn màn","Tràn màn hình — ẩn thanh địa chỉ trình duyệt"],["recap","cp_mem","ký ức","Ký ức & Chuyển sinh — mốc truyện tự cập nhật, tóm tắt và sang phiên mới"],["chars","cp_gau","chỉ số","Bảng đo chỉ số nhân vật: sức khỏe, thân mật, hảo cảm, tin tưởng…"],["book","cp_book","xuất sách","Xuất truyện thành sách lật trang"]];let K=null,bt=null,Ut=!1,Ce=null,Xn=null,ei=0;const Me=(()=>{const t=R.get("lmp:fab",null);return t&&(t.s==="l"||t.s==="r")&&typeof t.y=="number"?{s:t.s,y:T(t.y,
 0,1)}:{s:"r",y:.56}})(),zo=()=>10,Ir=()=>Math.max(zo(),innerHeight-we-10),ni=t=>t==="l"?Dr:Math.max(Dr,innerWidth-we-Dr);function Yn(t,e,n){K&&(K.classList.toggle("is-snap",!!n),K.style.setProperty("left",Math.round(t)+"px"),K.style.setProperty(
 "top",Math.round(e)+"px"),Ce={left:Math.round(t),top:Math.round(e)},n&&setTimeout(()=>K&&K.classList.remove("is-snap"),360))}function oi(t){Yn(ni(Me.s),T(Me.y*innerHeight-we/2,zo(),Ir()),t),ei=innerWidth}function zr(){const t=Ce.left+we/2,e=t<
@@ -2847,9 +2850,6 @@ const __ST=(function(){
 "use strict";
 const h=p,ico=it,toast=H;
 const ST_VER=__VER;
-/* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
-   bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
-const LITE=false;
 const MISS={};
 const skey=k=>"lmp:st:"+k;
 function sget(k,def){let v=Yt.get(skey(k),MISS);if(v===MISS||v==null)v=R.get(skey(k),MISS);return v===MISS||v==null?def:v}
@@ -3264,7 +3264,7 @@ function normDc(x){
  const org=normSrc(x.org,false);
  return{
   src:normSrc(x.src,true),pos:DCP9.includes(x.pos)?x.pos:"br",lay:DC_LAY.includes(x.lay)?x.lay:"in",ad:x.ad===true,
-  size:mnum(x.size,16,140,44),dx:mnum(x.dx,-150,150,0),dy:mnum(x.dy,-150,150,0),rot:mnum(x.rot,-180,180,0),
+  size:mnum(x.size,16,140,44),dx:mnum(x.dx,-600,600,0),dy:mnum(x.dy,-600,600,0),rot:mnum(x.rot,-180,180,0),
   bd:x.bd===true,bc:isHex(x.bc)?x.bc:"#ffffff",bw:mnum(x.bw,.5,10,2),
   org,ctd:!!org&&x.ctd===true,cm:DC_CM.includes(x.cm)?x.cm:"auto",cs:mnum(x.cs,0,100,50),cc:isHex(x.cc)?x.cc:"#ffffff",
   ce:mnum(x.ce,0,6,1),cg:mnum(x.cg,-4,4,0),ck:x.ck!==false,ch:x.ch===true,
@@ -10119,6 +10119,121 @@ async function decoProcess(dataUrl,cut,border){
  let out=cv.toDataURL("image/webp",.9);if(!/^data:image\/webp/.test(out))out=cv.toDataURL("image/png");
  return{data:out,note};
 }
+/* v3.118.84 · sticker góc: kéo / phóng to / xoay trực tiếp trên khung chat.
+   1 ngón (hoặc chuột) kéo = dời chỗ (Dịch X/Y) · 2 ngón = phóng to + xoay · máy tính: lăn chuột = cỡ, Shift + lăn = xoay.
+   Trong lúc kéo chỉ đặt transform tạm lên phần tử (nhanh), thả tay mới ghi vào look và dựng lại CSS. */
+let dcMv=null;
+const DC_US=':is(.lmp-user,[data-turn-role="User"],:has(.chat-turn-container.user))';
+const dcRoleOf=el=>{const t=el.parentElement;try{return t&&t.matches(DC_US)?"user":"ai"}catch(e){return"ai"}};
+const dcEls=(role,i)=>[...document.querySelectorAll('.lmp-st-deco[data-i="'+i+'"]')].filter(e=>dcRoleOf(e)===role);
+const dcNormRot=r=>{r=((r+180)%360+360)%360-180;return Math.round(r)};
+function dcLive(d){
+ const c=d.c,k=c.size/d.size0,tf=["translate3d("+c.dx+"px,"+c.dy+"px,0)"];
+ if(c.rot)tf.push("rotate("+c.rot+"deg)");
+ if(k!==1)tf.push("scale("+k.toFixed(3)+")");
+ if(c.fh||c.fv)tf.push("scale("+(c.fh?-1:1)+","+(c.fv?-1:1)+")");
+ for(const e of d.els){e.style.setProperty("transform",tf.join(" "),"important");e.style.setProperty("animation","none","important")}
+}
+function dcCommit(d){
+ for(const e of d.els){e.style.removeProperty("transform");e.style.removeProperty("animation");e.classList.remove("is-grab")}
+ touchLook();
+}
+function dcPt(e){return{x:e.clientX,y:e.clientY}}
+function dcPinch(m){const a=[...m.values()];return{dist:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)||1,ang:Math.atan2(a[1].y-a[0].y,a[1].x-a[0].x)*180/Math.PI}}
+function dcBase(d){
+ const c=d.c,a=[...d.pts.values()];
+ d.b={dx:c.dx,dy:c.dy,size:c.size,rot:c.rot,x:a[0].x,y:a[0].y};
+ if(a.length>1)Object.assign(d.b,dcPinch(d.pts));
+}
+function dcDown(e){
+ if(!dcMv)return;
+ const d=dcMv.drag;
+ if(d){/* ngón thứ hai (chạm ở đâu cũng được) */
+  if(e.pointerType!=="touch"||d.pts.size>=2)return;
+  e.preventDefault();e.stopPropagation();
+  d.pts.set(e.pointerId,dcPt(e));dcBase(d);return;
+ }
+ const el=e.target&&e.target.closest&&e.target.closest(".lmp-st-deco");
+ if(!el)return;
+ const role=dcRoleOf(el),i=+el.dataset.i,c=look[role]&&look[role].decos[i];
+ if(!c)return;
+ e.preventDefault();e.stopPropagation();
+ const nd={role,i,c,size0:c.size,els:dcEls(role,i),pts:new Map([[e.pointerId,dcPt(e)]])};
+ nd.els.forEach(x=>x.classList.add("is-grab"));
+ dcBase(nd);dcMv.drag=nd;
+ document.documentElement.setAttribute("data-lmp-dcgrab","");
+}
+function dcMoveEv(e){
+ const d=dcMv&&dcMv.drag;if(!d||!d.pts.has(e.pointerId))return;
+ e.preventDefault();
+ d.pts.set(e.pointerId,dcPt(e));
+ const c=d.c,b=d.b;
+ if(d.pts.size>1){
+  const p=dcPinch(d.pts);
+  c.size=clamp(Math.round(b.size*p.dist/b.dist),16,140);
+  c.rot=dcNormRot(b.rot+p.ang-b.ang);
+ }else{
+  const a=[...d.pts.values()][0];
+  c.dx=clamp(Math.round(b.dx+a.x-b.x),-600,600);
+  c.dy=clamp(Math.round(b.dy+a.y-b.y),-600,600);
+ }
+ dcLive(d);
+}
+function dcUp(e){
+ const d=dcMv&&dcMv.drag;if(!d||!d.pts.has(e.pointerId))return;
+ d.pts.delete(e.pointerId);
+ if(d.pts.size){dcBase(d);return}
+ dcMv.drag=null;document.documentElement.removeAttribute("data-lmp-dcgrab");
+ dcCommit(d);
+}
+function dcWheel(e){
+ if(!dcMv)return;
+ const el=e.target&&e.target.closest&&e.target.closest(".lmp-st-deco");if(!el)return;
+ const role=dcRoleOf(el),c=look[role]&&look[role].decos[+el.dataset.i];if(!c)return;
+ e.preventDefault();e.stopPropagation();
+ const s=e.deltaY>0?-1:1;
+ if(e.shiftKey)c.rot=dcNormRot(c.rot+s*5);else c.size=clamp(c.size+s*2,16,140);
+ touchLook();
+}
+function dcKey(e){if(e.key==="Escape"){e.stopPropagation();dcMoveSet(false)}}
+const DC_MV_CSS=`html[data-lmp-dcmv] body .lmp-st-deco:not(#lmp-x){pointer-events:auto!important;cursor:grab;touch-action:none!important;outline:1.5px dashed var(--pop-deep,#e0728f);outline-offset:3px;border-radius:6px}
+html[data-lmp-dcmv] body .lmp-st-deco.is-grab:not(#lmp-x){cursor:grabbing;outline-style:solid;z-index:9!important}
+html[data-lmp-dcgrab] body,html[data-lmp-dcgrab] body *{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}`;
+function dcMoveSet(on){
+ on=!!on;if(on===!!dcMv)return;
+ const root=document.documentElement;
+ if(on){
+  if(!document.querySelector(".lmp-st-deco")){toast("Chưa thấy sticker nào trên khung chat đang mở — thêm sticker rồi mở một đoạn chat có tin nhắn.");return}
+  try{closeDrawer()}catch(x){}
+  if(!document.getElementById("lmp-dcmv-css")){const st=h("style",{id:"lmp-dcmv-css","data-lmp":""});st.textContent=DC_MV_CSS;(document.head||root).append(st)}
+  root.setAttribute("data-lmp-dcmv","");
+  const mk=(t,fn,pri)=>{const b=h("button",{type:"button",class:"lmp-mvbar-b"+(pri?" is-pri":"")},t);b.addEventListener("click",fn);return b};
+  const bar=h("div",{class:"lmp-mvbar","data-lmp":"dc-mv",role:"region","aria-label":"Di chuyển sticker"},
+   h("span",{class:"lmp-mvbar-t"},"Kéo sticker để dời chỗ · hai ngón để phóng to / xoay (máy tính: lăn chuột = cỡ, Shift + lăn = xoay)"),
+   mk("Xong",()=>dcMoveSet(false),true));
+  document.body.append(bar);
+  dcMv={bar,drag:null};
+  document.addEventListener("pointerdown",dcDown,true);
+  document.addEventListener("pointermove",dcMoveEv,{capture:true,passive:false});
+  document.addEventListener("pointerup",dcUp,true);
+  document.addEventListener("pointercancel",dcUp,true);
+  document.addEventListener("wheel",dcWheel,{capture:true,passive:false});
+  document.addEventListener("keydown",dcKey,true);
+ }else{
+  const d=dcMv.drag;if(d)dcCommit(d);
+  try{dcMv.bar.remove()}catch(x){}
+  dcMv=null;
+  root.removeAttribute("data-lmp-dcmv");root.removeAttribute("data-lmp-dcgrab");
+  document.removeEventListener("pointerdown",dcDown,true);
+  document.removeEventListener("pointermove",dcMoveEv,true);
+  document.removeEventListener("pointerup",dcUp,true);
+  document.removeEventListener("pointercancel",dcUp,true);
+  document.removeEventListener("wheel",dcWheel,true);
+  document.removeEventListener("keydown",dcKey,true);
+  saveLook(true);
+  try{openDrawer("look")}catch(x){}
+ }
+}
 let decoSel={ai:0,user:0};
 const dcOpen=new Set();let dcCutT=0;
 function decoBlock(role,repaint){
@@ -10185,7 +10300,7 @@ function decoBlock(role,repaint){
  const head=[
   h("span",{class:"lmp-lb",style:"display:block;margin-top:14px"},"Sticker / hình trang trí ở góc (tối đa "+DC_MAX+" hình)"),
   chips,strip,
-  h("div",{class:"lmp-acts"},j("thêm hình","is-sm",()=>pick(true)),j("dán link","is-sm",()=>link(true))),
+  h("div",{class:"lmp-acts"},j("thêm hình","is-sm",()=>pick(true)),j("dán link","is-sm",()=>link(true)),L().length?j("kéo · xoay trên chat","primary is-sm",()=>dcMoveSet(true)):null),
   rowSwitch("Tự tách nền khi tải ảnh","Xóa nền ảnh JPG / ảnh chụp, kể cả nền không đơn sắc hoặc ít tương phản (chỉnh kỹ hơn ở mục “Tách nền kỹ” bên dưới). PNG/WebP nền trong suốt giữ nguyên",()=>c.dcut,v=>{c.dcut=v;touchLook()})
  ];
  if(!k)return head.concat([h("p",{class:"lmp-hint2"},"Chưa có sticker nào. Bấm “thêm hình” (chọn được nhiều ảnh một lúc) hoặc chọn một hình mẫu ở trên. Mỗi sticker chỉnh riêng vị trí, lớp, cỡ, viền, xoay, phủ màu và hiệu ứng.")]);
@@ -10202,8 +10317,8 @@ function decoBlock(role,repaint){
   h("p",{class:"lmp-hint2"},"Lớp “Đè lên tab tên / No.”: sticker neo vào tab — cột Trái/Giữa = tab tên, cột Phải = tab No.; hàng Trên / Giữa / Dưới = mép trên / giữa / mép dưới của tab. Dùng Dịch X/Y để chỉnh tinh."),
   sw("Tự né tên / số tin","Bật: sticker đầu tiên tự dời sang góc trống nếu chạm tên hoặc số tin (chỉ khi lớp “Trong khung”). Tắt: nằm đúng ô đã chọn","ad"),
   rg("Cỡ sticker","size",16,140,1,44,v=>v+"px"),
-  rg("Dịch ngang (X)","dx",-150,150,1,0,v=>sg(v)+"px"),
-  rg("Dịch dọc (Y)","dy",-150,150,1,0,v=>sg(v)+"px"),
+  rg("Dịch ngang (X)","dx",-400,400,1,0,v=>sg(v)+"px"),
+  rg("Dịch dọc (Y)","dy",-400,400,1,0,v=>sg(v)+"px"),
   rg("Xoay sticker","rot",-180,180,1,0,v=>v+"°"),
   sub("cut","Tách nền kỹ",
    h("div",{class:"lmp-acts"},j("tách nền ảnh này","is-sm",()=>recut(false)),k.org?j("khôi phục ảnh gốc","is-sm",restore):null),
@@ -10461,11 +10576,11 @@ const roleCols=role=>{
   h("p",{class:"lmp-hint2"},"Màu, chuyển sắc, nét viền, bóng và sticker ở góc bong bóng — riêng cho User và AI. Đổi “Chỉnh cho” để chỉnh bên còn lại, hoặc chọn “Cả hai” để chỉnh cùng lúc."));
  const walls=sec("Hình nền & khung chat","image",
   wallBlock("Hình nền toàn bộ","wall","Một ảnh nền chung cho cả trang chat (phía sau tin nhắn của AI và của bạn, thanh trên, ô nhập). Ảnh giữ chất lượng gốc (tối đa 3072px) và mặc định rõ nét; muốn dịu hơn thì kéo hai thanh phía trên."),
-  h("p",{class:"lmp-hint2",style:"margin-top:16px"},"Độ rõ của nền phía sau chat"),
+  LITE?null:h("p",{class:"lmp-hint2",style:"margin-top:16px"},"Độ rõ của nền phía sau chat"),
   LITE?null:h("div",{class:"lmp-acts lmp-ux-link"},j("chỉnh độ đặc & độ mờ của khung chat","is-sm",()=>uxOpenSec("Khung & bong bóng"))),
   
-  rowRange({label:"Làm mờ sau thanh trên, ô nhập & menu",min:0,max:30,def:0,nullable:false,get:()=>look.barBlur,set:v=>{look.barBlur=v==null?0:v;touchLook()},fmt:v=>v+"px"}),
-  h("p",{class:"lmp-hint2"},"Muốn ảnh rõ hơn thì kéo độ đặc xuống, muốn chữ dễ đọc hơn thì kéo lên. Làm mờ chỉ bật khi bạn kéo; chế độ Tiết kiệm bỏ mờ sau khung chat, Siêu mượt bỏ mọi lớp mờ kính."));
+  LITE?null:rowRange({label:"Làm mờ sau thanh trên, ô nhập & menu",min:0,max:30,def:0,nullable:false,get:()=>look.barBlur,set:v=>{look.barBlur=v==null?0:v;touchLook()},fmt:v=>v+"px"}),
+  LITE?null:h("p",{class:"lmp-hint2"},"Muốn ảnh rõ hơn thì kéo độ đặc xuống, muốn chữ dễ đọc hơn thì kéo lên. Làm mờ chỉ bật khi bạn kéo; chế độ Tiết kiệm bỏ mờ sau khung chat, Siêu mượt bỏ mọi lớp mờ kính."));
  const sideSec=sideSecBuild(),wingSec=wingSecBuild(),barsSec=barsSecBuild();
  const fb=fontBlock();
  const fontSel=h("select",{class:"lmp-in","aria-label":"Font chữ"});
@@ -17927,7 +18042,10 @@ function barsSecBuild(){
     barsImgUi("hdr",rng,clr,det),
     barsImgUi("dock",rng,clr,det),
     C("Chữ gợi ý trong khung nhập (thay “Start typing a prompt”)",ph),
-    clr("Màu chữ gợi ý",()=>B().dock.phc,v=>{B().dock.phc=v},"--text-muted"));
+    clr("Màu chữ gợi ý",()=>B().dock.phc,v=>{B().dock.phc=v},"--text-muted"),
+    C("Chữ trên nút Run (để trống = giữ “Run”)",labIn("Run",()=>B().dock.run.lb,v=>{B().dock.run.lb=v})),
+    C("Chữ khi AI đang trả lời (để trống = giữ “Stop”)",labIn("Stop",()=>B().dock.run.ls,v=>{B().dock.run.ls=v})),
+    h("p",{class:"lmp-hint2"},"Tối đa 14 ký tự, dùng được emoji, vd “Gửi ➤”."));
    return;
   }
   const quick=h("div",{class:"lmp-bkits"});
