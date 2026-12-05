@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.84
+// @version      3.118.85
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -1281,6 +1281,35 @@ function lmpModeRestore(){
   }
  }catch(e){}
 }
+/* v3.118.85 · trình duyệt di động (Quetta, Samsung…) có chế độ "ép tối trang web" bỏ qua color-scheme trên <html>.
+   Khi chọn Sáng / Tối: thêm thẻ meta color-scheme + darkreader-lock, đặt color-scheme cho cả body. Tự động: trả lại như cũ. */
+let lmpCsNat=null;
+function lmpSchemeLock(dark){
+ try{
+  const hd=document.head,bd=document.body,m=B.mode;if(!hd)return;
+  let el=document.getElementById("lmp-cs-meta"),lk=document.getElementById("lmp-dr-lock");
+  if(m!=="light"&&m!=="dark"){
+   if(el)el.remove();if(lk)lk.remove();
+   if(lmpCsNat){for(const[e,c]of lmpCsNat)e.setAttribute("content",c);lmpCsNat=null}
+   if(bd&&bd.style.getPropertyValue("color-scheme"))bd.style.removeProperty("color-scheme");
+   for(const e of[document.documentElement,bd])if(e&&e.style.getPropertyValue("filter")==="none")e.style.removeProperty("filter");
+   return;
+  }
+  const v=dark?"dark":"only light";
+  for(const e of hd.querySelectorAll('meta[name="color-scheme"]')){
+   if(e===el)continue;
+   if(!lmpCsNat)lmpCsNat=[];
+   if(!lmpCsNat.some(x=>x[0]===e))lmpCsNat.push([e,e.getAttribute("content")||""]);
+   if(e.getAttribute("content")!==v)e.setAttribute("content",v);
+  }
+  if(!el){el=document.createElement("meta");el.id="lmp-cs-meta";el.setAttribute("name","color-scheme");hd.prepend(el)}
+  if(el.getAttribute("content")!==v)el.setAttribute("content",v);
+  if(!lk){lk=document.createElement("meta");lk.id="lmp-dr-lock";lk.setAttribute("name","darkreader-lock");hd.append(lk)}
+  if(bd&&bd.style.getPropertyValue("color-scheme")!==v)bd.style.setProperty("color-scheme",v,"important");
+  /* kiểu ép tối bằng bộ lọc đảo màu phủ lên cả trang */
+  for(const e of[document.documentElement,bd])if(e&&/invert/.test(getComputedStyle(e).filter||""))e.style.setProperty("filter","none","important");
+ }catch(e){}
+}
 function lmpModeSet(m){
  if(!["auto","light","dark"].includes(m))return;
  if(B.mode===m)return;
@@ -1330,7 +1359,7 @@ function XFONT(){
   mk("ubuntu-mono","Ubuntu Mono","","Ubuntu+Mono:wght@400;700",MO),
   mk("overpass-mono","Overpass Mono","","Overpass+Mono:wght@400;600;700",MO)]);
 }
-function Qe(){const t=document.documentElement;if(!t)return;lmpModeSync();lmpPhoneSync();const e=zn(B.palette),n=lmpWant(),o=Ds(va(e,n),n),a=t.style;for(const l in o)a.setProperty(l,o[l],"important");a.setProperty("color-scheme",n?"dark":"only light","important")/* v3.118.30 · chặn trình duyệt ép tối trang sáng */;const r=sr("body",B.body),s=sr("head",B.head),i=sr("code",B.code);a.setProperty("--font-ui",r.stack,"important"),a.setProperty("--font-display",s.stack,"important"),a.setProperty("--font-code",i.stack,"importan\
+function Qe(){const t=document.documentElement;if(!t)return;lmpModeSync();lmpPhoneSync();const e=zn(B.palette),n=lmpWant(),o=Ds(va(e,n),n),a=t.style;for(const l in o)a.setProperty(l,o[l],"important");a.setProperty("color-scheme",n?"dark":"only light","important")/* v3.118.30 · chặn trình duyệt ép tối trang sáng */;lmpSchemeLock(n);const r=sr("body",B.body),s=sr("head",B.head),i=sr("code",B.code);a.setProperty("--font-ui",r.stack,"important"),a.setProperty("--font-display",s.stack,"important"),a.setProperty("--font-code",i.stack,"importan\
 t"),ne(a),t.setAttribute("data-lmp-theme",e.id),t.setAttribute("data-lmp-mode",n?"dark":"light"),So(),avApply(),La=n,hn(r),hn(s),hn(i)}function Hs(){const t=()=>{lmpModeSync();const o=Ca();if(B.mode==="auto"){try{Yt.set("lmp:mode",o?"dark":"light")}catch(a){}}lmpWant()!==La&&
 Qe()},e=new MutationObserver(t),n={attributes:!0,attributeFilter:["class"]};e.observe(document.documentElement,n),document.body&&e.observe(document.body,n),St(()=>e.disconnect()),t()}const Eo=[];function Ws(t){if(typeof GM_addStyle=="functi\
 on")try{const n=GM_addStyle(t);n&&Eo.push(n);return}catch(n){}try{const n=new CSSStyleSheet;n.replaceSync(t),document.adoptedStyleSheets=[...document.adoptedStyleSheets,n],Eo.push(n);return}catch(n){}const e=()=>{const n=document.createElement(
@@ -5910,7 +5939,7 @@ function styPlan(L,role){
   notes.push("Dáng “"+(STY_SIL_NAME[sil]||sil)+"” đã có chi tiết đúng chỗ đặt tên → tên được đặt trong khung.");head="";
  }
  let no="";
- if(noOn)no=head===""?"in":head==="edge"?(hit("tr")?"in":"tr"):/^(center|ribbon|medal)$/.test(head)?(!hit("bl")?"bl":!hit("br")?"br":"in"):head==="above"||head==="side"?"out":head==="inline"?"line":(hit("br")?"in":"br");
+ if(noOn)no=head===""?"in":head==="edge"?(hit("tr")?"in":"tr"):head==="medal"?(!hit("tr")?"tr":!hit("bl")?"bl":!hit("br")?"br":"in"):/^(center|ribbon)$/.test(head)?(!hit("bl")?"bl":!hit("br")?"br":"in"):head==="above"||head==="side"?"out":head==="inline"?"line":(hit("br")?"in":"br");
  const vec=skOn(L)&&!skFrameOn(L);
  /* đỉnh khung đứng bên phải thì số tin xuống mép dưới */
  if(no==="tr"&&vec&&L.skin.mix.top&&L.skin.mix.top!=="none"&&!L.skin.tpos)no=hit("br")?"in":"br";
@@ -5958,6 +5987,7 @@ function styPlan(L,role){
  if(no==="bl")occ.push([22,H-h2/2,22+NW,H+h2/2]);
  if(no==="br")occ.push([W-22-NW,H-h2/2,W-22,H+h2/2]);
  if(no==="in"&&head==="medal"){const y=31*ts+h1+8+padT;occ.push([(W-NW)/2,y,(W+NW)/2,y+h2])}
+ else if(no==="tr"&&head==="medal")occ.push([W-14-NW,6+padT,W-14,6+padT+h2]); /* v3.118.85 · Avatar giữa: số tin ở góc trên phải */
  else if(no==="in"&&head!==""){const y=(head==="edge"?h1/2:head==="ribbon"?18*ts:head==="foot"?0:h1/2)+6+padT;occ.push([W-14-NW,y,W-14,y+h2])}
  const nameN=occ.length;
  for(const p of parts)occ.push(p[1]);
@@ -6269,7 +6299,7 @@ function styHeadCss(L,S,plan,role,sel,hex,out,imp,tx){
   if(!nameOn&&no==="in")put(q,{"padding-top":"calc(31px * "+A+" + 29px * "+Z+" + "+(10+pT)+"px)"});
   const avb=skAvBot(L,user,54);const o=Object.assign({},clip,{"position":"relative","align-self":"center","margin":"calc(31px * "+A+" + "+(2+avb)+"px) 12px "+(no==="in"?"calc(29px * "+Z+" + 10px)":"4px"),"max-width":"calc(100% - 28px)","width":"fit-content","text-align":"center","z-index":"4"});
   if(!STY_TABV.includes(tb.shape))Object.assign(o,{"background-image":"none,var(--lmp-tabface,linear-gradient(transparent,transparent))","padding-left":a(20),"padding-right":a(20)});  put(B,o);
-  if(no==="in")noAt({"top":"calc("+(pT+8+avb)+"px + 61px * "+A+")","bottom":"auto","left":"50%","right":"auto","translate":"-50% 0"});else noLow();
+  if(no==="in")noAt({"top":"calc("+(pT+8+avb)+"px + 61px * "+A+")","bottom":"auto","left":"50%","right":"auto","translate":"-50% 0"});else if(no==="tr")noIn("0px");else noLow();
   put(AV,{"display":"block","width":a(54),"height":a(54),"top":a(-27),"left":"calc(50% - 27px * "+A+")","background-image":"var(--heart)","background-size":"52% 52%"});
   out.push(sel.replace(/^html/,'html[data-lmp-av~="'+(user?"u":"a")+'"]')+":not(#lmp-h)>.lmp-av{"+imp({"background-image":"var(--lmp-av-"+(user?"user":"ai")+")","background-size":"cover"})+"}");
  }else if(head==="foot"){
@@ -7265,6 +7295,9 @@ function styleSecBuild(){
    hint("Chọn “Chỉ AI” hoặc “Chỉ bạn” để đặt viền riêng cho từng bên. Tab No. để trống độ dày / màu = theo viền tab tên. “Cả hai” là giá trị chung, bên nào có đặt riêng thì ưu tiên bên đó."),   lb("Dáng avatar"),avShape(),...(document.documentElement.getAttribute("data-lmp-av")?[]:[hint("Chưa có ảnh avatar: xem trước dùng ảnh mẫu. Trên chat, dáng và khung hiện khi đã tải ảnh ở phần ảnh avatar phía trên.")]),lb("Khung avatar"),ui.grid("ring",{def:"Mặc định"}),ui.art("ring","Kiểu vẽ khung avatar"));
   /* bản người dùng: chỉ cỡ tab tên / tab No., cỡ chữ tên, phông chữ tên, viền tab tên & No. */
   const liteNaming=()=>flat(
+   ...(vec?[rs("Vị trí thẻ tên",[["row","Trong khung"],["bar","Thanh đầu"],["float","Trên viền"],["center","Ở giữa"]],()=>K().head||"row",v=>ui.set({head:v}))]
+    :[rs("Kiểu đặt tên",STY_HEAD_UI,()=>S().head,v=>S().head=v),
+     h("p",{class:"lmp-hint2"},"Ảnh avatar tải ở mục avatar. Chưa có ảnh thì kiểu Avatar giữa / bên cạnh hiện trái tim. Dòng tên gọn và Ngoài khung không dùng hình tab.")]),
    ...(vec?[]:[lb("Cỡ tab"),
     rg("Cỡ tab tên",50,160,100,()=>S().tab.sz,v=>S().tab.sz=v,pc),
     rg("Cỡ tab No.",50,160,100,()=>S().tab.nsz,v=>S().tab.nsz=v,pc)]),
