@@ -1618,7 +1618,7 @@ break}return!0}As.story=[M("M7 4.5v15"),M("M5.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 
  cp_gau:[M("M4.4 16.4a7.6 7.6 0 0 1 15.2 0"),M("M12 16.4l3-4"),M("M10.8 16.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0"),M("M6.9 11.3l1 .7"),M("M12 8.8v1.2")],
  cp_book:[M("M12 6.8c-2.2-1.4-4.8-1.8-7.4-1.2v12.6c2.6-.6 5.2-.2 7.4 1.2c2.2-1.4 4.8-1.8 7.4-1.2V5.6C16.8 5 14.2 5.4 12 6.8z"),M("M12 6.8v12.6")]
 });
-const we=46,Dr=8,Al=6,Ll=[["settings","cp_set","cài đặt","Cài đặt"],["palette","cp_pal","giao diện","Tùy chỉnh giao diện"],["ooc","cp_bolt","quick OOC","Bật / tắt bảng Quick OOC"],["top","cp_top","lên đầu",
+const we=46,Dr=8,Al=6,Ll=[["settings","cp_set","cài đặt","Cài đặt"],["palette","cp_pal",LITE?"tên & avatar":"giao diện",LITE?"Tên & avatar":"Tùy chỉnh giao diện"],["ooc","cp_bolt","quick OOC","Bật / tắt bảng Quick OOC"],["top","cp_top","lên đầu",
 "Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],...(LITE?[]:[["sticker","cp_stk","sticker","Sticker dán lên màn hình"]]),["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
  đã thả tim"],["feedback","cp_fb","góp ý","Hòm thư góp ý"],["studio","cp_std","studio","Studio — tùy biến giao diện sâu, preset"],["vault","cp_ph","khám phá","Khám phá — soi điện thoại, túi đồ, quà, nhật ký của nhân vật"],["cmds","cp_cmd","lệnh","Command Hub — kho lệnh, ghim lên Quick OOC"],["music","cp_mus","nhạc","Trình phát nhạc YouTube / MP3"],["fs","cp_exp","toàn màn","Tràn màn hình — ẩn thanh địa chỉ trình duyệt"],["recap","cp_mem","ký ức","Ký ức & Chuyển sinh — mốc truyện tự cập nhật, tóm tắt và sang phiên mới"],["chars","cp_gau","chỉ số","Bảng đo chỉ số nhân vật: sức khỏe, thân mật, hảo cảm, tin tưởng…"],["book","cp_book","xuất sách","Xuất truyện thành sách lật trang"]];let K=null,bt=null,Ut=!1,Ce=null,Xn=null,ei=0;const Me=(()=>{const t=R.get("lmp:fab",null);return t&&(t.s==="l"||t.s==="r")&&typeof t.y=="number"?{s:t.s,y:T(t.y,
 0,1)}:{s:"r",y:.56}})(),zo=()=>10,Ir=()=>Math.max(zo(),innerHeight-we-10),ni=t=>t==="l"?Dr:Math.max(Dr,innerWidth-we-Dr);function Yn(t,e,n){K&&(K.classList.toggle("is-snap",!!n),K.style.setProperty("left",Math.round(t)+"px"),K.style.setProperty(
@@ -2134,7 +2134,7 @@ j("đóng","",ct)])}function Fp(){const t=(a,r)=>p("span",{class:"lmp-bt-ic"+(r?
 bt-tx"},p("b",{class:"lmp-bt-tt"},s),i&&p("small",{class:"lmp-bt-cap"},i))),n=(a,r,s,i)=>{const l=p("input",{type:"checkbox",checked:Zt[a]?!0:null,role:"switch","aria-label":s,onchange:m=>{Zt[a]=m.target.checked,Pi()}});return p("label",{class:"\
 lmp-bt lmp-bt-tg"},l,t(r),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},s),p("small",{class:"lmp-bt-cap"},i)),p("span",{class:"lmp-bt-sw","aria-hidden":"true"}))},o=[["start","Đầu ô chat"],["end","Cuối ô chat"]].map(([a,r])=>j(
 r,Zt.pos===a?"is-sel":"",()=>{Zt.pos=a,Pi(),o.forEach((s,i)=>{const l=["start","end"][i]===a;s.classList.toggle("is-sel",l),s.setAttribute("aria-pressed",String(l))})}));const sg=(key,ttl,cap,opts)=>{const bs=opts.map(([v,lb])=>j(lb,Zt[key]===v?"is-sel":"",()=>{Zt[key]=v,Pi(),bs.forEach((b,i)=>{const on=opts[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));bs.forEach((b,i)=>b.setAttribute("aria-pressed",String(opts[i][0]===Zt[key])));return p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},ttl),cap&&p("small",{class:"lmp-bt-cap"},cap),p("div",{class:"lmp-seg",role:"group","aria-label":ttl},bs)))};o.forEach((a,r)=>a.setAttribute("aria-pressed",String(["start","end"][r]===
-Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter","Tùy chỉnh giao diện","bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token ngữ cảnh",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
+Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter",LITE?"Tên & avatar":"Tùy chỉnh giao diện",LITE?"tên tab · ảnh nhân vật":"bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token ngữ cảnh",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
 {class:"lmp-bt-btns"},j("xóa swipe của chat này","danger sm",Mp),j("chẩn đoán","sm",Ep)))))],[p("span",{class:"lmp-credit"},"@Tn Panh"),p("span",{class:"lmp-sp"}),j("đóng","primary",ct)]).firstChild.classList.add("lmp-set-modal")}
 function po(t,e){const n=()=>{const o=p("textarea",{readonly:!0,style:"position:fixed;left:-9999px;top:0;opacity:0"});o.value=t,document.body.append(o),o.select();let a=!1;try{a=document.execCommand("copy")}catch(r){}o.remove(),H(a?e:"Không\
  chép được — hãy chọn và chép thủ công.")};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>H(e),n):n()}const Ap=[[10,"siêu nhỏ"],[13,"nhỏ"],[15,"vừa"],[17,"lớn"],[20,"rất \
@@ -2185,10 +2185,10 @@ Tt[w].placeholder=oe[w].trim()||Nn[w];Ct.checked=Mo()},Ct=p("input",{type:"check
 return}hr(fe())}else hr(null);yt()});const pe=p("label",{class:"lmp-row"},Ct,p("span",{},"Dùng tên này làm mặc định",p("small",{},"cho mọi chat chưa đặt tên riêng."))),NMp=p("div",{class:"lmp-tabpanel",role:"tabpanel","data-tab":"name",hidden:!0}),Mt={color:g,type:ot,name:NMp},A={},at=w=>{zi=w,dt.style.setProperty(
 "--i",String(Object.keys(Mt).indexOf(w)));for(const I in Mt){const P=I===w;A[I].classList.toggle("is-sel",P),A[I].setAttribute("aria-selected",String(P)),Mt[I].hidden=!P,P&&(Mt[I].classList.remove("lmp-tabpanel"),Mt[I].offsetWidth,Mt[I].classList.
 add("lmp-tabpanel"))}},dt=p("div",{class:"lmp-tabs",role:"tablist","aria-label":"Nhóm tùy chỉnh"});for(const[w,I]of[["color","Màu sắc"],["type","Kiểu chữ"],["name","Tên & avatar"]])A[w]=p("button",{class:"lmp-tabbtn",type:"button",role:"tab","aria-selec\
-ted":"false",onclick:()=>at(w)},I),dt.append(A[w]);const ce=()=>{Object.assign(B,_n,{custom:Object.assign({},pr)}),It(),Qe(),ct(),Ur(),H("Đã đặt lại giao diện về mặc định.")};De("Tùy chỉnh giao diện",[p("div",{class:"lm\
+ted":"false",onclick:()=>at(w)},I),dt.append(A[w]);const ce=()=>{Object.assign(B,_n,{custom:Object.assign({},pr)}),It(),Qe(),ct(),Ur(),H("Đã đặt lại giao diện về mặc định.")};De(LITE?"Tên & avatar":"Tùy chỉnh giao diện",[p("div",{class:"lm\
 p-sec lmp-sec-first"},"tên hiển thị trên tab ",p("small",{},"riêng cuộc trò chuyện này")),p("div",{class:"lmp-names"},V("tên người dùng","u"),V("tên nhân vật","a")),p("p",{class:"lmp-hint"},wt(ee())?"Chat này chưa được\
  AI Studio lưu — tên sẽ được giữ khi nó có mã. Để trống = tên mặc định.":"Mỗi chat lưu tên riêng. Để trống = tên mặc định."),pe,vaultBlock(yt),giSec(),dt,g,ot,p("p",{class:"lmp-hint"},"Mọi thay đổi áp dụng ngay và tự lưu.\
-")],[j("đặt lại mặc định","",ce),p("span",{class:"lmp-sp"}),j("xong","primary",ct)],!0),r(),i(),_(),(par=>{if(!par)return;while(par.firstChild&&par.firstChild!==dt)NMp.append(par.firstChild);par.insertBefore(NMp,dt.nextSibling)})(dt.parentElement),at(zi)}let tt=null,se=null,Kr=null,Tn=null,QF=null;const Ni=t=>!!(t.offsetParent||t.getClientRects().
+")],[LITE?null:j("đặt lại mặc định","",ce),p("span",{class:"lmp-sp"}),j("xong","primary",ct)],!0),r(),i(),_(),(par=>{if(!par)return;while(par.firstChild&&par.firstChild!==dt)NMp.append(par.firstChild);par.insertBefore(NMp,dt.nextSibling)})(dt.parentElement),LITE&&(dt.style.display="none"),at(LITE?"name":zi)}let tt=null,se=null,Kr=null,Tn=null,QF=null;const Ni=t=>!!(t.offsetParent||t.getClientRects().
 length);function Tp(){const t=o=>Ni(o)&&!o.closest(C.turn)&&!o.closest("[data-lmp]"),e=F(C.inputs).filter(t);return e.length?e[e.length-1]:F("textarea").filter(t).sort((o,a)=>a.getBoundingClientRect().bottom-o.getBoundingClientRect().bottom)[0]||
 null}function sn(){return Tn&&Tn.isConnected&&Ni(Tn)||(Tn=Tp()),Tn}const Qo=t=>(t.value!==void 0?t.value:t.textContent)||"";function Bp(t,e){if(t.tagName==="TEXTAREA"||t.tagName==="INPUT"?Fr(t,e):(t.focus(),document.execCommand("selectAll"),
 document.execCommand("insertText",!1,e)),t.focus({preventScroll:!0}),t.setSelectionRange)try{t.setSelectionRange(e.length,e.length)}catch(n){}}function Dp(t){let e=0,n=!0;for(;n;){n=!1;for(const o of pt)if(o.text&&t.startsWith(o.text,e)){e+=
@@ -4755,7 +4755,7 @@ function skEff(L){
  if(!skFrameOn(L))return L;
  const X=skParts(L.skin),dark=document.documentElement.getAttribute("data-lmp-mode")==="dark",a=skRole(X.P,false,dark),S=SK_SHAPES[X.p.shape],s=L.sty;
  const sty=Object.assign(normSty(null),{pg:s.pg,pgf:s.pgf,orn:s.orn,hl:s.hl,hd:s.hd,hr:s.hr,bq:s.bq,ls:s.ls,lk:s.lk,cd:s.cd,em:s.em,dc:s.dc,pl:s.pl,dens:s.dens,tape:s.tape});
- const role=r=>Object.assign(ROLE_DEF(),{img:r.img});
+ const role=r=>Object.assign(ROLE_DEF(),{img:r.img,decos:r.decos,dcut:r.dcut}); /* v3.118.85 · giữ sticker góc trên khung vector */
  const o={bubble:"modern",border:"default",radius:null,glass:null,blur:null,ai:role(L.ai),user:role(L.user),motif:Object.assign({},L.motif,{stripe:false,stitch:false}),sty};
  /* chọn bảng màu riêng thì khung suy nghĩ đi theo; để "Theo theme" thì giữ thiết lập của bạn */
  if(X.p.pal!=="theme"){const d={bg:a.bg,bg2:a.cb,ang:160,op:96,text:a.tx,head:a.hd,icon:a.ac,bc:a.bc,bs:"solid",bw:1,rad:Math.min(24,S.poly?4:parseInt(S.r,10)||0),sh:"soft",sc:a.ac},u=L.th,t=Object.assign({},u);for(const k of Object.keys(d))if(u[k]==null||u[k]==="")t[k]=d[k];if(u.bg&&!u.bg2)t.bg2="";o.th=t}
@@ -4814,7 +4814,7 @@ function skCss(L,out){
  }
  skBaseCss(out,H+TAIL);
  /* trang trí của hệ khung cơ bản tạm ẩn (đã được vẽ lại trên khung vector) */
- out.push(H+TAIL+">:is(.lmp-dc,.lmp-st-deco){display:none!important}");
+ out.push(H+TAIL+">.lmp-dc{display:none!important}");
  out.push(H+" body [data-lmp-clr]:not(#k#k#k#k){background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}");
  skTintCss(L,out,rad);
 }
@@ -14997,6 +14997,7 @@ function rcvMv(){
  c.setAttribute("data-lmp-mv","1");
 }
 function rcvPan(on){
+ if(LITE&&on)return;
  const c=rcvCard;if(!c||!c._q)return;
  if(on&&!rcvRaw()){toast("Hãy thêm ảnh bìa trước khi căn vị trí.");return}
  c._q.cover.classList.toggle("is-pan",!!on);
@@ -15049,6 +15050,7 @@ function rcvMoveBind(card){
  card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
 }
 function rcvMoveSet(on){
+ if(LITE&&on)return;
  on=!!on&&!!rcvCard;
  if(on===rcvMoveOn)return;
  rcvMoveOn=on;
@@ -15068,6 +15070,7 @@ function rcvMoveSet(on){
  }
 }
 function rcvMenu(anchor){
+ if(LITE)return; /* bản người dùng: khóa */
  if(wingPopEl&&wingPopEl._k==="rcover"&&wingPopEl._a===anchor){wingPopClose();return}
  const item=(icon,t,fn,cls)=>{
   const b=h("button",{type:"button",role:"menuitem",class:"lmp-sm-i"+(cls?" "+cls:"")},ico(icon,16),h("span",{},t));
@@ -15113,7 +15116,7 @@ function rcvBuild(){
  cm.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();rcvMenu(cm)});
  const done=h("button",{type:"button",class:"lmp-rcv-done"},"Xong");
  done.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();rcvPan(false);saveLook(true)});
- const cover=h("div",{class:"lmp-rcv-cover",role:"img","aria-label":"Ảnh bìa Run settings"},cv,cm,done);
+ const cover=h("div",{class:"lmp-rcv-cover",role:"img","aria-label":"Ảnh bìa Run settings"},cv,LITE?null:cm,done);
  cover.addEventListener("click",e=>{if(cover.classList.contains("is-empty")&&!rcvMoveOn&&!e.target.closest(".lmp-rcv-cm"))rcvUpload()});
  const stks=stkMk();
  const card=h("div",{class:"lmp-rcv","data-lmp":"rcv-card"},cover,stks._bl,stks);
@@ -15568,6 +15571,7 @@ function wingTxPanel(getTx,o){
  return root;
 }
 function wingStylePop(anchor,tab){
+ if(LITE)return; /* bản người dùng: khóa */
  if(wingPopEl&&wingPopEl._k==="style"&&wingPopEl._a===anchor){wingPopClose();return}
  for(const g of FONT_GALLERY)hn({q:g.q});
  let cur=tab||"name";
@@ -15661,6 +15665,7 @@ function wingPos(){
  if(q.py&&document.activeElement!==q.py){q.py.value=String(S.y);q.pyo.textContent=S.y+"%"}
 }
 function wingPanSet(on){
+ if(LITE&&on)return;
  const c=wingCard;if(!c||!c._q)return;
  const q=c._q;
  if(on&&!wingCoverRaw()){toast("Hãy thêm ảnh bìa trước khi chỉnh vị trí.");return}
@@ -15733,6 +15738,7 @@ function wingPosReset(k){
 }
 /* gắn kéo-thả: chuột kéo >5px; cảm ứng giữ ~0,4 giây rồi kéo (để vẫn cuộn menu bình thường); chế độ "Di chuyển" kéo ngay */
 function wingBind(el,k,o){
+ if(LITE)return; /* bản người dùng: khóa */
  if(el._lmpMv)return;
  o=o||{};
  let st=null,lp=0,grabbed=false;
@@ -15807,6 +15813,7 @@ function wingBind(el,k,o){
  };
 }
 function wingMoveSet(on){
+ if(LITE&&on)return;
  on=!!on&&look.side.on&&!!wingCard;
  if(on===wingMoveOn)return;
  wingMoveOn=on;
@@ -15986,6 +15993,7 @@ function wingBrandSync(){
  wingMvApply("nm");
 }
 function wingCoverMenu(anchor){
+ if(LITE)return; /* bản người dùng: khóa */
  if(wingPopEl&&wingPopEl._k==="cover"&&wingPopEl._a===anchor){wingPopClose();return}
  const item=(icon,t,fn,cls)=>{
   const b=h("button",{type:"button",role:"menuitem",class:"lmp-sm-i"+(cls?" "+cls:"")},ico(icon,16),h("span",{},t));
@@ -16039,7 +16047,7 @@ function wingBuildCard(){
  const ph=h("span",{class:"lmp-side-ph","aria-hidden":"true"},h("i",{},"+"),"Ảnh bìa");
  const cm=h("button",{type:"button",class:"lmp-side-cm",title:"Tùy chọn ảnh bìa","aria-label":"Tùy chọn ảnh bìa","aria-haspopup":"menu"},ico("sMore",16));
  cm.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();wingCoverMenu(cm)});
- const cover=h("div",{class:"lmp-side-cover",role:"img","aria-label":"Ảnh bìa"},cv,ph,cm);
+ const cover=h("div",{class:"lmp-side-cover",role:"img","aria-label":"Ảnh bìa"},cv,ph,LITE?null:cm);
  cover.addEventListener("click",e=>{if(cover.classList.contains("is-empty")&&!e.target.closest(".lmp-side-cm"))wingCoverUpload()});
  wingPanDrag(cover);
  const mkR=(ax,t)=>{
@@ -16068,7 +16076,7 @@ function wingBuildCard(){
  const styB=tb("Aa","Font, màu & hiệu ứng",b=>wingStylePop(b,"quote"));styB.classList.add("is-txt");
  const mvB=tb("sPan","Di chuyển quote",()=>{edit(false);wingMoveSet(true)});
  const okB=tb("sOk","Xong",()=>edit(false));okB.classList.add("is-ok");
- const tools=h("div",{class:"lmp-side-tools",role:"toolbar","aria-label":"Công cụ quote"},...aligns,itB,styB,mvB,h("span",{class:"lmp-side-tsp"}),okB);
+ const tools=h("div",{class:"lmp-side-tools",role:"toolbar","aria-label":"Công cụ quote"},...(LITE?[]:[...aligns,itB,styB,mvB]),h("span",{class:"lmp-side-tsp"}),okB);
  const q=h("div",{class:"lmp-side-q"},qv,note,tools);
  function edit(on){
   if(on===q.classList.contains("is-edit"))return;
