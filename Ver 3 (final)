@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.95
+// @version      3.118.96
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -8348,9 +8348,10 @@ function wallDiag(){
 const BAKE=new Map();
 function blurBaked(css,px,w,h,cb){
  try{
-  if(!px||!matchMedia("(hover:hover) and (pointer:fine)").matches)return null;
+  if(!px)return null;
   const m=/^url\(["']?(.*?)["']?\)$/.exec(css||"");if(!m)return null;
-  w=Math.max(40,Math.round(w/40)*40);h=Math.max(40,Math.round(h/40)*40);
+  /* v3.118.96 · cả điện thoại; cỡ làm tròn thô để xoay máy / vào toàn màn hình không phải làm mờ lại */
+  w=Math.max(200,Math.ceil(w/200)*200);h=Math.max(200,Math.ceil(h/200)*200);
   const k=px+"|"+w+"x"+h+"|"+css;let r=BAKE.get(k);
   if(r){if(r.u)return r.u;if(cb&&r.cbs)r.cbs.push(cb);return null}
   if(BAKE.size>=6)BAKE.delete(BAKE.keys().next().value);
@@ -8382,7 +8383,7 @@ function paintLayer(el,cfg,round){
  if(wi.style.backgroundColor!==col)wi.style.backgroundColor=col;
  if(!css){if(wi.style.backgroundImage)wi.style.backgroundImage="";wi.dataset.s="c:"+col}
  else{
-  const ip=cfg.blur?Math.ceil(cfg.blur*2.5):0,bk=cfg.blur?blurBaked(css,cfg.blur,innerWidth+2*ip,innerHeight+2*ip,()=>{try{paintLayer(el,cfg,round)}catch(e){}}):null,img=bk||css;
+  const ip=cfg.blur?Math.ceil(cfg.blur*2.5):0,bk=cfg.blur?blurBaked(css,cfg.blur,Math.max(innerWidth,innerHeight)+2*ip,Math.max(innerWidth,innerHeight)+2*ip,()=>{try{paintLayer(el,cfg,round)}catch(e){}}):null,img=bk||css;
   if(wi.dataset.s!==img||!wi.style.backgroundImage){if(!bk)wallProbe(el===wallEl?"wall":"hist",css);wi.dataset.s=img;wi.style.backgroundImage=img}
   wi.dataset.bk=bk?"1":"";
  }
@@ -10646,9 +10647,17 @@ function fbSecBuild(){
 /* ---------- v3.39 · tràn màn hình: ẩn thanh địa chỉ / thanh điều hướng của trình duyệt ---------- */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
 const fsOk=()=>{const r=document.documentElement;return!!(r.requestFullscreen||r.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};
+/* v3.118.96 · Quetta/Android: lúc vào/ra toàn màn hình cả trang phải vẽ lại ở kích thước mới — trong lúc chờ, trình duyệt tô đen.
+   Tạm tắt hiệu ứng nặng (kính mờ, lọc, chuyển động) để khung hình đầu vẽ nhanh, nền chờ dùng màu theme thay vì đen. */
+let fswT=0;
+function fsSwitching(){
+ const r=document.documentElement;r.setAttribute("data-lmp-fsw","");
+ clearTimeout(fswT);fswT=setTimeout(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>r.removeAttribute("data-lmp-fsw")))},1400);
+}
 async function fsToggle(on){
  const d=document,r=d.documentElement;
  if(on==null)on=!fsEl();
+ if(on!==!!fsEl())fsSwitching();
  try{
   if(on&&!fsEl()){
    if(!fsOk()){toast("Trình duyệt này không hỗ trợ chế độ tràn màn hình.");return false}
@@ -10663,6 +10672,7 @@ async function fsToggle(on){
  return!!fsEl();
 }
 function fsSync(){document.documentElement.toggleAttribute("data-lmp-fs",!!fsEl())}
+document.addEventListener("fullscreenchange",()=>{fsSwitching()},true);document.addEventListener("webkitfullscreenchange",()=>{fsSwitching()},true);
 for(const ev of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(ev,fsSync);
 /* “nhớ lựa chọn”: trình duyệt bắt buộc có thao tác chạm mới được vào toàn màn hình → chờ lần chạm đầu tiên */
 let fsArmed=false;
@@ -21314,6 +21324,11 @@ html body .lmp-rail:hover .lmp-rail-th,html body .lmp-rail.is-drag .lmp-rail-th{
 html[data-lmp-st] body :is(ms-autoscroll-container,ms-nav-items-v2):not(#lmp-x):not(#lmp-y):not(#lmp-z){-webkit-mask-image:none!important;mask-image:none!important}
 html[data-lmp-st] body ms-autoscroll-container:not([data-lmp-rlsc]):not(#lmp-x):not(#lmp-y){scrollbar-width:auto!important;scrollbar-color:color-mix(in srgb,var(--pop-deep,#b04a6e) 72%,transparent) color-mix(in srgb,var(--bg-panel,#fff) 45%,transparent)!important}
 }
+/* v3.118.96 · toàn màn hình: nền chờ theo theme (không đen), lúc chuyển tạm bỏ hiệu ứng nặng */
+html:fullscreen,html:-webkit-full-screen{background-color:var(--bg-main,#fffefa)!important}
+html::backdrop,:root::backdrop{background:var(--bg-main,#fffefa)!important}
+html[data-lmp-fsw]:not(#lmp-a):not(#lmp-b):not(#lmp-c):not(#lmp-d):not(#lmp-e):not(#lmp-f) :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:none!important;animation-play-state:paused!important}
+html[data-lmp-fsw]:not(#lmp-a):not(#lmp-b):not(#lmp-c):not(#lmp-d):not(#lmp-e):not(#lmp-f) :is(.lmp-st-wi,.lmp-wing-img,lmp-o){filter:none!important}
 /* v3.118.91 · logo đã thay bằng tên riêng: bỏ biểu tượng gốc và dải ánh kim chạy nền (vệt màu đậm cạnh tên) */
 html body :has(>.lmp-side-n2:not(.is-hide))>:is(.ms-custom-icon,ms-custom-icon):not(#lmp-x){display:none!important}
 html body [data-lmp-lg]:has(>.lmp-side-n2:not(.is-hide)):not(#lmp-x){background-image:none!important;animation:none!important;-webkit-text-stroke:0!important;filter:none!important}
