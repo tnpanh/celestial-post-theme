@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.108
+// @version      3.118.109
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -14,8 +14,11 @@
 // @grant        GM_deleteValue
 // @grant        GM_addStyle
 // @grant        GM_xmlhttpRequest
+// @grant        GM.xmlHttpRequest
 // @grant        GM_notification
 // @connect      docs.google.com
+// @connect      script.google.com
+// @connect      script.googleusercontent.com
 // @connect      raw.githubusercontent.com
 // @connect      *
 // ==/UserScript==
@@ -9163,24 +9166,29 @@ function storeCall(url,body){
    else if(j)end(false,new Error(j.err||"Kho báo lỗi."));
    else end(false,new Error("Địa chỉ này chưa phải kho mã Celestial — kiểm tra đã triển khai với quyền “Bất kỳ ai” chưa (HTTP "+st+")."));
   };
+  /* v3.118.109 · gửi mã (POST) cũng có đường dự phòng bằng fetch — nhưng chỉ khi đường 1 đã thất bại hẳn, để không đưa một mã lên kho hai lần */
   const startFb=()=>{
-   if(post||fb!=="idle"||fin)return;
+   if(fb!=="idle"||fin)return;
    if(typeof fetch!=="function"){fb="fail";return}
    fb="run";
    try{ac=typeof AbortController==="function"?new AbortController():null}catch(e){ac=null}
    t2=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},30000);
    const lose=()=>{fb="fail";if(gm==="fail"&&gmErr)end(false,gmErr)};
-   fetch(url,{credentials:"omit",redirect:"follow",signal:ac?ac.signal:undefined}).then(r=>r.text().then(t=>parse(t,r.status))).catch(lose);
+   const fo={credentials:"omit",redirect:"follow",signal:ac?ac.signal:undefined};
+   if(post){fo.method="POST";fo.body=body;fo.headers={"Content-Type":"text/plain;charset=utf-8"};clearTimeout(t2);t2=setTimeout(()=>{try{if(ac)ac.abort()}catch(e){}},90000)}
+   fetch(url,fo).then(r=>r.text().then(t=>parse(t,r.status))).catch(lose);
   };
-  const gmFail=e=>{gm="fail";gmErr=e;if(!post)startFb();if(post||fb==="fail")end(false,e)};
-  if(typeof GM_xmlhttpRequest!=="function"){gmFail(new Error("Cần Tampermonkey hoặc Violentmonkey để dùng kho mã."));return}
+  const gmFail=e=>{gm="fail";gmErr=e;startFb();if(fb==="fail")end(false,e)};
+  /* Tampermonkey/Violentmonkey: GM_xmlhttpRequest · app Userscripts (iOS) và vài trình khác chỉ có GM.xmlHttpRequest */
+  const X=typeof GM_xmlhttpRequest==="function"?GM_xmlhttpRequest:(typeof GM!=="undefined"&&GM&&typeof GM.xmlHttpRequest==="function"?GM.xmlHttpRequest.bind(GM):null);
+  if(!X){gmFail(new Error("Trình quản lý script này không cho kết nối ra ngoài — hãy dùng Tampermonkey, Violentmonkey hoặc Stay."));return}
   const o={method:post?"POST":"GET",url,responseType:"text",anonymous:true,timeout:(post?90:30)*1000,
    onload:r=>parse(r.responseText,r.status),
    onerror:()=>gmFail(new Error("Không kết nối được kho mã.")),
    ontimeout:()=>gmFail(new Error("Kho mã không phản hồi sau "+(post?90:30)+" giây. Nếu Tampermonkey/Violentmonkey đang hiện hộp hỏi quyền kết nối, hãy bấm Cho phép (nên chọn “luôn cho phép”) rồi thử lại.")),
    onabort:()=>gmFail(new Error("Đã hủy kết nối kho mã."))};
   if(post){o.data=body;o.headers={"Content-Type":"text/plain;charset=utf-8"}}
-  try{GM_xmlhttpRequest(o);if(!post)t1=setTimeout(startFb,6000)}catch(e){gmFail(e)}
+  try{const r=X(o);if(r&&typeof r.catch==="function")r.catch(e=>gmFail(e instanceof Error?e:new Error("Không kết nối được kho mã.")));if(!post)t1=setTimeout(startFb,6000)}catch(e){gmFail(e)}
  });
 }
 const shortCache=new Map();
@@ -9189,7 +9197,13 @@ async function storePut(long,key0){
  const u=storeUrl();if(!u)throw new Error("Chưa cài kho mã.");
  const key=key0||"s|"+ar(u)+"|"+ar(long),m=sget("codeshort",{});
  if(m&&m[key])return m[key];
- const j=await storeCall(u,JSON.stringify({op:"put",data:long})),c=shortOf(j.code);
+ /* v3.118.109 · kho bận (nhiều người gửi cùng lúc → hết lượt chờ khóa) hoặc rớt mạng thoáng qua: tự thử lại tối đa 2 lần */
+ let j=null;
+ for(let k=0;;k++){
+  try{j=await storeCall(u,JSON.stringify({op:"put",data:long}));break}
+  catch(e){const m=String(e&&e.message||e);if(k>=2||!/lock|khóa|too many|simultaneous|service invoked|kết nối|HTTP 5|HTTP 0|try again|thử lại sau/i.test(m)||/giới hạn|quá nặng|định dạng/i.test(m))throw e;await new Promise(r=>setTimeout(r,2500*(k+1)))}
+ }
+ const c=shortOf(j.code);
  if(!c)throw new Error("Kho trả về mã lạ.");
  const mm=Object.assign({},m);mm[key]=c;const ks=Object.keys(mm);while(ks.length>40)delete mm[ks.shift()];sset("codeshort",mm);
  shortCache.set(c,long);
