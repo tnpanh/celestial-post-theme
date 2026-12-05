@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.104
+// @version      3.118.105
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -8434,6 +8434,22 @@ const hwOn=L=>!!(L.hist&&L.hist.wall&&(L.hist.wall.src||L.hist.wall.color));
 const wallCfg=()=>isLib()&&hwOn(look)?look.hist.wall:look.wall;
 const wallActive=()=>!!(look.wall.src||(isLib()&&hwOn(look)));
 window.__lmpPg=()=>{try{applyLookSoon()}catch(e){}};
+/* v3.118.105 · AI Studio dựng lại khung trang (đổi chat, tải lại menu / vùng chat / panel phải) mà script không hay → nền trang, nền cánh, sticker tiêu đề mất.
+   Trước v3.118.103 một lỗi làm cả giao diện được áp lại mỗi giây nên vô tình vá được; nay chỉ áp lại khi các khung chính thật sự bị thay. */
+const lkSigId=new WeakMap();let lkSigN=0,lkSig="";
+function lkSigOf(){
+ const id=e=>{if(!e)return"0";let v=lkSigId.get(e);if(!v){v=++lkSigN;lkSigId.set(e,v)}return v};
+ const q=x=>document.querySelector(x);
+ return[location.pathname,id(q("nav:has(ms-nav-items-v2)")),id(q(".nav-content")),id(q("ms-navbar")||q("ms-navbar-v2")),id(q("section.chunk-editor-main")),id(q("ms-chunk-editor")),id(q("ms-autoscroll-container")),id(q("ms-right-side-panel")),id(q("ms-run-settings")),id(q("ms-toolbar")||q("[data-lmp-hdr]")),id(document.body),
+  /* phần của script bị AI Studio gỡ mất */
+  look.side.on&&!q(".lmp-side")?"s":"",(look.wingL.mode==="img")&&!q("[data-lmp-wing-host]")?"w":"",look.bars.on&&!q("[data-lmp-hdr]")?"h":"",wallActive()&&!(wallEl&&wallEl.isConnected)?"p":""].join(".");
+}
+clearInterval(window.__LMP_IV_SIG__);window.__LMP_IV_SIG__=setInterval(()=>{try{
+ if(document.hidden||!document.body)return;
+ const g=lkSigOf();if(g===lkSig)return;const first=!lkSig;lkSig=g;
+ if(!first)applyLookSoon();
+}catch(e){}},1500);
+
 function wallMark(el,vw,vh,force){
  if(!el||el.nodeType!==1||el===document.documentElement||el.hasAttribute("data-lmp"))return;
  const now=E(),last=wchk.get(el)||0;
