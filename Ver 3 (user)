@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.92
+// @version      3.118.93
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -21259,8 +21259,11 @@ html body nav:has(ms-nav-items-v2):not(#lmp-x):not(#lmp-y){scrollbar-width:thin;
 @media (hover:hover) and (pointer:fine){
 html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):has(>nav ms-nav-items-v2):not(#lmp-x):not(#lmp-y){display:flex!important;flex-direction:column!important;overflow:hidden!important}
 html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>.navbar-header{flex:0 0 auto!important;position:relative;z-index:3}
-html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav:has(ms-nav-items-v2){flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
-html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav .bottom-actions{position:static!important;inset:auto!important;transform:none!important}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav:has(ms-nav-items-v2){flex:1 1 auto!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav>:not(ms-nav-items-v2){flex:0 0 auto!important}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav>ms-nav-items-v2{flex:1 1 auto!important;min-height:60px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-width:thin}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav>.empty-space{display:none!important}
+html[data-lmp-theme]:not([data-lmp-navopen]) body .nav-content:has(>.navbar-header):not(#lmp-x):not(#lmp-y)>nav>.bottom-actions{position:static!important;inset:auto!important;transform:none!important;margin-top:6px!important}
 html body .lmp-rail .lmp-rail-tr{width:2px;margin-left:-1px;background:color-mix(in srgb,var(--rl-a) 60%,transparent)}
 html body .lmp-rail .lmp-rail-th{width:10px;margin-left:-5px;background:color-mix(in srgb,var(--rl-a) 78%,transparent);box-shadow:0 0 0 1.5px rgb(255 255 255 / .8),0 1px 5px rgb(0 0 0 / .28)}
 html body .lmp-rail:hover .lmp-rail-th,html body .lmp-rail.is-drag .lmp-rail-th{width:12px;margin-left:-6px;background:var(--rl-a)}
