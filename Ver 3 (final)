@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.118
+// @version      3.118.119
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.118";
+const __VER="3.118.119";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -10765,8 +10765,12 @@ function fbSecBuild(){
   h("p",{class:"lmp-hint2"},"Nút ⚡ khi đang mở luôn hiện dấu ✕ để đóng. Ảnh nên là PNG/WebP nền trong suốt, vuông."));
 }
 /* ---------- v3.39 · tràn màn hình: ẩn thanh địa chỉ / thanh điều hướng của trình duyệt ---------- */
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
-const fsOk=()=>{const r=document.documentElement;return!!(r.requestFullscreen||r.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement||null;
+const fsOk=()=>{const d=document,r=d.documentElement;return!!(r.requestFullscreen||r.webkitRequestFullscreen)&&d.fullscreenEnabled!==false&&d.webkitFullscreenEnabled!==false};
+/* v3.118.119 · iPhone (Safari, Stay và mọi trình duyệt iOS): Apple KHÔNG cho trang web tràn màn hình — chỉ video mới được.
+   Không có cách nào từ script; chỉ dẫn người dùng dùng "Ẩn thanh công cụ" có sẵn của Safari. iPad thì có Fullscreen API (tiền tố webkit). */
+const FS_IOS=(()=>{try{const u=navigator.userAgent||"";return/iP(hone|od|ad)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}catch(e){return false}})();
+const FS_IOS_TIP="iPhone không cho trang web tự tràn màn hình (Apple chỉ cho video). Cách gần nhất: trong Safari chạm nút “aA” (hoặc “⋯”) ở thanh địa chỉ → “Ẩn thanh công cụ”. Chạm mép trên hoặc dưới màn hình để hiện lại.";
 /* v3.118.96 · Quetta/Android: lúc vào/ra toàn màn hình cả trang phải vẽ lại ở kích thước mới — trong lúc chờ, trình duyệt tô đen.
    Tạm tắt hiệu ứng nặng (kính mờ, lọc, chuyển động) để khung hình đầu vẽ nhanh, nền chờ dùng màu theme thay vì đen. */
 let fswT=0;
@@ -10780,11 +10784,11 @@ async function fsToggle(on){
  if(on!==!!fsEl())fsSwitching();
  try{
   if(on&&!fsEl()){
-   if(!fsOk()){toast("Trình duyệt này không hỗ trợ chế độ tràn màn hình.");return false}
-   const f=r.requestFullscreen||r.webkitRequestFullscreen,q=f.call(r,{navigationUI:"hide"});
+   if(!fsOk()){toast(FS_IOS?FS_IOS_TIP:"Trình duyệt này không hỗ trợ chế độ tràn màn hình.");return false}
+   const q=r.requestFullscreen?r.requestFullscreen({navigationUI:"hide"}):r.webkitRequestFullscreen();
    if(q&&q.then)await q;
   }else if(!on&&fsEl()){
-   const f=d.exitFullscreen||d.webkitExitFullscreen,q=f.call(d);
+   const f=d.exitFullscreen||d.webkitExitFullscreen||d.webkitCancelFullScreen,q=f.call(d);
    if(q&&q.then)await q;
   }
  }catch(e){toast("Không bật được tràn màn hình — "+String(e&&e.message||e).slice(0,80))}
@@ -10809,6 +10813,7 @@ function fsArm(){
 try{fsArm()}catch(e){}
 function fsSecBuild(){
  SEC_SUB["Tràn màn hình"]="Ẩn thanh địa chỉ của trình duyệt";
+ if(FS_IOS&&!fsOk())return sec("Tràn màn hình","expand",h("p",{class:"lmp-hint2"},FS_IOS_TIP),h("p",{class:"lmp-hint2"},"Trên iPad thì công tắc tràn màn hình dùng được bình thường."));
  const sw=rowSwitch("Tràn màn hình","Ẩn thanh địa chỉ và thanh điều hướng — vuốt từ mép màn hình hoặc tắt công tắc để trở về như cũ",()=>!!fsEl(),v=>{fsToggle(v).then(upd)});
  const b=sw.querySelector(".lmp-sw");
  let seen=false;
