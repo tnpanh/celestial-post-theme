@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.136
+// @version      3.118.137
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.136";
+const __VER="3.118.137";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -15772,12 +15772,6 @@ ${TXCSS(elAt("html[data-lmp-side] [data-lmp-brand-a]>.lmp-side-n2"),"lmp-n2")}
 html[data-lmp-side] [data-lmp-brand-a]>.lmp-side-n2.is-grab{scale:1.04;z-index:9;cursor:grabbing}
 html[data-lmp-side][data-lmp-mv] [data-lmp-brand-a]>.lmp-side-n2{outline:1.5px dashed var(--lmp-bn-acc,#6f8fc9);outline-offset:3px;cursor:grab!important;touch-action:none}
 html[data-lmp-side] .lmp-side[data-lmp="side-card"]:not(.is-off){margin-top:calc(var(--lmp-n2-push,0px) + var(--lmp-cd-y,0px))!important;transition:margin-top .25s ease}
-/* v3.118.132 · thẻ tiêu đề (tên, ảnh bìa, quote) đứng yên ở đầu cánh trái khi cuộn menu; đã cuộn thì nền đặc lại để chữ trôi bên dưới không lộ qua */
-html[data-lmp-side] .lmp-side[data-lmp="side-card"]:not(.is-off){position:sticky!important;top:var(--lmp-stk-top,0px);z-index:6!important}
-/* v3.118.136 · điện thoại: cả khung menu cuộn chung với đầu cánh (logo) → đầu cánh cũng đứng yên và thẻ ghim đúng chỗ gốc, kéo xuống không xê dịch gì */
-html[data-lmp-side] body [data-lmp-stkh]:not(#lmp-x):not(#lmp-y):not(#lmp-z){position:sticky!important;top:0!important;z-index:70!important}
-html[data-lmp-side] body [data-lmp-stkh="2"]:not(#lmp-x):not(#lmp-y){background-color:color-mix(in srgb,var(--bg-card,#fff) 94%,var(--bg-panel,#f5f8fd))!important;box-shadow:0 var(--lmp-stk-gap,0px) 0 0 color-mix(in srgb,var(--bg-card,#fff) 94%,var(--bg-panel,#f5f8fd))!important}
-html body .lmp-side.is-stuck[data-lmp="side-card"]:not(#lmp-x):not(#lmp-y){background-color:color-mix(in srgb,var(--bg-card,#fff) 94%,var(--bg-panel,#f5f8fd))!important;box-shadow:0 8px 18px -10px rgb(0 0 0 / .22)}
 html[data-lmp-side][data-lmp-cdo] .lmp-side[data-lmp="side-card"]:not(.is-off){translate:var(--lmp-cd-x,0px) 0}
 html[data-lmp-side][data-lmp-nvo] body nav:has(ms-nav-items-v2):not(#lmp-x):not(#lmp-y) ms-nav-items-main-v2{translate:var(--lmp-nv-x,0px) var(--lmp-nv-y,0px);margin-bottom:calc(12px + var(--lmp-nv-y,0px))!important;transition:translate .25s ease,margin-bottom .25s ease,border-color .2s ease,box-shadow .2s ease}
 ${STKCSS(WSD)}
@@ -16606,44 +16600,14 @@ function wingCollapse(nav){
   try{wingRO&&wingRO.disconnect();wingRO=new ResizeObserver(()=>{try{wingCollapse(nav)}catch(e){}});wingRO.observe(nav);wingROel=nav}catch(e){}
  }
 }
-let wingStickSc=null,wingStickHd=null;
-/* đầu cánh (logo) nằm cùng khung cuộn với nav, đứng trước nav → ghim cả nó; thẻ ghim ngay vị trí gốc (đo khi tạm bỏ ghim) */
-function wingStickTop(){
- const sc=wingStickSc,c=wingCard;if(!sc||!c||!c.isConnected)return;
- let hd=null;
- try{if(sc.scrollHeight>sc.clientHeight+4){for(const e of sc.children)if(e.classList.contains("navbar-header")&&!e.contains(c)&&(e.compareDocumentPosition(c)&4)){hd=e;break}}}catch(e){}
- if(wingStickHd&&wingStickHd!==hd){wingStickHd.removeAttribute("data-lmp-stkh");wingStickHd.style.removeProperty("--lmp-stk-gap")}
- wingStickHd=hd;
- if(!hd){c.style.removeProperty("--lmp-stk-top");return}
- if(!hd.hasAttribute("data-lmp-stkh"))hd.setAttribute("data-lmp-stkh","1");
- c.style.setProperty("--lmp-stk-top","-100000px");
- const sr=sc.getBoundingClientRect(),cr=c.getBoundingClientRect(),hr=hd.getBoundingClientRect();
- const top=Math.max(0,Math.round(cr.top-sr.top-sc.clientTop+sc.scrollTop)),hb=Math.round(hr.height);
- if(top>hb+60){hd.removeAttribute("data-lmp-stkh");wingStickHd=null;c.style.removeProperty("--lmp-stk-top");return}
- c.style.setProperty("--lmp-stk-top",top+"px");
- hd.style.setProperty("--lmp-stk-gap",Math.max(0,top-hb)+"px");
-}
-function wingStick(nav){
- if(!(wingStickSc&&wingStickSc.isConnected&&wingStickSc.contains(nav))){
-  let sc=nav;while(sc&&sc!==document.body&&!/(auto|scroll)/.test(getComputedStyle(sc).overflowY))sc=sc.parentElement;
-  if(!sc||sc===document.body||sc===document.documentElement)return;
-  wingStickSc=sc;
-  const f=()=>{if(!wingCard)return;const on=sc.scrollTop>2;if(on!==wingCard.classList.contains("is-stuck"))wingCard.classList.toggle("is-stuck",on);
-   const hd=wingStickHd;if(hd&&hd.isConnected){const v=on?"2":"1";if(hd.getAttribute("data-lmp-stkh")!==v)hd.setAttribute("data-lmp-stkh",v)}};
-  sc.addEventListener("scroll",f,{passive:true});f();
- }
- try{wingStickTop()}catch(e){}
- clearTimeout(wingStick._t);wingStick._t=setTimeout(()=>{try{wingStickTop()}catch(e){}},320);
-}
 function wingSide(){
  const nav=document.querySelector("nav:has(ms-nav-items-v2)");
- if(!look.side.on||!nav){if(wingStickHd){wingStickHd.removeAttribute("data-lmp-stkh");wingStickHd=null}if(!wingPopEl||wingPopEl._k!=="rcover")wingPopClose();wingMoveSet(false);if(wingCard){try{wingCard._q&&(wingCard._q.n2.remove(),wingHiDrop())}catch(x){}wingCard.remove();wingCard=null;{const r=document.documentElement;for(const v of["--lmp-n2-push","--lmp-cd-x","--lmp-cd-y","--lmp-nv-x","--lmp-nv-y"])r.style.removeProperty(v);r.removeAttribute("data-lmp-cdo");r.removeAttribute("data-lmp-nvo")}}return}
+ if(!look.side.on||!nav){if(!wingPopEl||wingPopEl._k!=="rcover")wingPopClose();wingMoveSet(false);if(wingCard){try{wingCard._q&&(wingCard._q.n2.remove(),wingHiDrop())}catch(x){}wingCard.remove();wingCard=null;{const r=document.documentElement;for(const v of["--lmp-n2-push","--lmp-cd-x","--lmp-cd-y","--lmp-nv-x","--lmp-nv-y"])r.style.removeProperty(v);r.removeAttribute("data-lmp-cdo");r.removeAttribute("data-lmp-nvo")}}return}
  if(!wingCard||!wingCard.isConnected||wingCard.parentElement!==nav){
   if(wingCard){try{wingCard._q&&(wingCard._q.n2.remove(),wingHiDrop())}catch(x){}wingCard.remove()}
   wingCard=wingBuildCard();nav.prepend(wingCard);
  }
  wingFillCard();wingCollapse(nav);
- try{wingStick(nav);if(wingStickSc&&wingCard)wingCard.classList.toggle("is-stuck",wingStickSc.scrollTop>2)}catch(e){}
 }
 /* ---------- nền độc lập 2 cánh ---------- */
 /* v3.118.101 · trong một lượt wingSync: đo trước (một lần tính lại bố cục) rồi mới ghi, tránh ép trình duyệt tính lại cả trang nhiều lần */
