@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.116
+// @version      3.118.117
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.116";
+const __VER="3.118.117";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -9607,40 +9607,56 @@ function syncTtsUi(){
  }
  readerSync();
 }
-/* v3.118.115 · Safari iOS (Stay) chỉ cho phát giọng nói khi lệnh speak() chạy NGAY trong lúc chạm nút; các lệnh gọi sau đó
-   từ bộ hẹn giờ / onend bị bỏ qua → trước đây chỉ đọc đoạn đầu rồi dừng. Nay xếp HẾT các đoạn vào hàng đợi của trình duyệt
-   ngay trong lần chạm (bắt đầu, đọc tiếp, đổi tốc độ đều là thao tác chạm), máy tự đọc lần lượt; onstart chỉ để cập nhật số đoạn.
-   Lính canh: chưa đoạn nào bắt đầu sau ~1,5 giây thì xếp lại một lần (Chrome hay nuốt lệnh ngay sau cancel);
-   máy đã im hẳn mà không báo onend ở đoạn cuối thì tự kết thúc. */
+/* v3.118.117 · đọc giọng nói trên iPhone / iPad (Stay, Safari, mọi trình duyệt iOS) và Safari máy Mac:
+   - Safari chỉ cho bắt đầu đọc NGAY trong lúc chạm, và không đáng tin khi nối nhiều câu (onend / onstart / speaking có thể
+     không báo) → đọc CẢ PHẦN CÒN LẠI của tin bằng MỘT câu đọc duy nhất, gọi ngay trong lần chạm; iOS đọc câu dài bình thường.
+     Vị trí đang đọc lấy từ onboundary (nếu có) để cập nhật "x/y".
+   - Trình duyệt khác: vẫn chia đoạn (Chrome hay ngắt câu quá dài) và xếp hết vào hàng đợi.
+   - KHÔNG BAO GIỜ tự hủy (cancel) khi đoán máy đã im: trước đây "lính canh" hủy để đọc lại → cắt ngang ngay đoạn đầu trên Stay.
+     Hết giờ ước tính / máy im hẳn chỉ đóng thanh "Đang đọc", không đụng tới giọng đọc. */
+const TTS_ONE=(()=>{try{const u=navigator.userAgent||"";return/iP(hone|ad|od)/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Safari\//.test(u)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(u))}catch(e){return false}})();
+function ttsSoftEnd(gen){if(gen!==TS.gen)return;clearInterval(TS.wd);ttsStop(false,true)}
 function speakChunk(i,gen){
  if(gen!==TS.gen||!TS.on||TS.paused)return;
  if(i>=TS.chunks.length){ttsStop();return}
  TS.i=i;
- const us=[];
- for(let k=i;k<TS.chunks.length;k++){
-  const c=TS.chunks[k],u=new SpeechSynthesisUtterance(c.t);
-  u.lang=BCP[c.lang]||"en-US";u.rate=voice.rate;u.pitch=voice.pitch;
-  const vo=pickVoice(c.lang);if(vo){u.voice=vo;u.lang=vo.lang||u.lang}
-  u.onstart=()=>{if(gen!==TS.gen)return;TS.seen=true;TS.os=true;TS.i=k;readerSync()};
-  if(k===TS.chunks.length-1)u.onend=()=>{if(gen===TS.gen)ttsStop()};
+ const last=TS.chunks.length-1,us=[];
+ const mk=(t,lang)=>{const u=new SpeechSynthesisUtterance(t);u.lang=BCP[lang]||"en-US";u.rate=voice.rate;u.pitch=voice.pitch;const vo=pickVoice(lang);if(vo){u.voice=vo;u.lang=vo.lang||u.lang}return u};
+ if(TTS_ONE){
+  const offs=[];let txt="";
+  for(let k=i;k<=last;k++){offs.push([txt.length,k]);txt+=(txt?" ":"")+TS.chunks[k].t}
+  const u=mk(txt,TS.doc);
+  u.onstart=()=>{if(gen===TS.gen){TS.seen=true;TS.os=true}};
+  u.onboundary=ev=>{if(gen!==TS.gen||!ev)return;const ci=ev.charIndex|0;let k=i;for(const[o,kk]of offs){if(o<=ci)k=kk;else break}if(k!==TS.i){TS.i=k;readerSync()}};
+  u.onend=()=>ttsSoftEnd(gen);
+  u.onerror=ev=>{if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;ttsSoftEnd(gen)};
   us.push(u);
+ }else{
+  for(let k=i;k<=last;k++){
+   const u=mk(TS.chunks[k].t,TS.chunks[k].lang);
+   u.onstart=()=>{if(gen!==TS.gen)return;TS.seen=true;TS.os=true;TS.i=k;readerSync()};
+   if(k===last)u.onend=()=>ttsSoftEnd(gen);
+   us.push(u);
+  }
  }
  TS.u=us;TS.seen=false;TS.os=false;readerSync();
  try{for(const u of us)synth.speak(u)}catch(e){Rt(e);ttsStop();return}
- clearInterval(TS.wd);const t0=Date.now(),last=TS.chunks.length-1;let retried=false,quiet=0;
- let est=0;for(let k=i;k<=last;k++)est+=TS.chunks[k].t.length;est=est/(12*Math.max(.5,voice.rate))*1000+3000;
+ /* lính canh chỉ để đóng thanh "Đang đọc" khi máy không báo kết thúc — không hủy giọng đọc */
+ clearInterval(TS.wd);const t0=Date.now();let quiet=0;
+ let est=0;for(let k=i;k<=last;k++)est+=TS.chunks[k].t.length;est=est/(9*Math.max(.5,voice.rate))*1000+8000;
  TS.wd=setInterval(()=>{
   if(gen!==TS.gen){clearInterval(TS.wd);return}
   let sp=false;try{sp=!!(synth.speaking||synth.pending)}catch(e){}
   if(sp){TS.seen=true;quiet=0;return}
-  if(TS.seen){if(++quiet>=3&&(TS.i===last||!TS.os||Date.now()-t0>est)){clearInterval(TS.wd);ttsStop()}return}
-  if(!retried&&Date.now()-t0>1500){retried=true;try{synth.cancel()}catch(e){}try{for(const u of us)synth.speak(u)}catch(e){}}
-  else if(retried&&Date.now()-t0>6000){clearInterval(TS.wd);ttsStop();toast("Trình duyệt chưa chịu đọc — bấm loa thêm lần nữa.")}
+  const dt=Date.now()-t0;
+  if(TS.seen&&++quiet>=4&&(TS.i===last||TTS_ONE||!TS.os)){ttsSoftEnd(gen);return}
+  if(dt>est)ttsSoftEnd(gen);
  },500);
 }
 function speakSoon(i){
  clearTimeout(ttsSpeakT);
- speakChunk(i,TS.gen);
+ if(TTS_ONE){speakChunk(i,TS.gen);return}
+ const g=TS.gen;ttsSpeakT=setTimeout(()=>speakChunk(i,g),90);
 }
 function ttsToggleTurn(turn){
  if(!synth||typeof SpeechSynthesisUtterance==="undefined"){toast("Trình duyệt này không hỗ trợ đọc giọng nói (Web Speech API).");return}
@@ -9657,10 +9673,10 @@ function ttsToggleTurn(turn){
 }
 function ttsPause(){if(!TS.on||TS.paused)return;TS.paused=true;TS.gen++;clearTimeout(ttsSpeakT);try{synth.cancel()}catch(e){}syncTtsUi()}
 function ttsResume(){if(!TS.on||!TS.paused)return;TS.paused=false;TS.gen++;syncTtsUi();speakSoon(TS.i)}
-function ttsStop(silent){
+function ttsStop(silent,keep){
  TS.gen++;clearTimeout(ttsSpeakT);clearInterval(TS.wd);TS.u=null;
  const was=TS.on;TS.on=false;TS.paused=false;
- try{if(synth)synth.cancel()}catch(e){}
+ if(!keep)try{if(synth)synth.cancel()}catch(e){}
  const el=TS.el;TS.el=null;TS.key="";TS.chunks=[];TS.i=0;
  if(el&&el.classList)el.classList.remove("lmp-reading");
  if(was||!silent){showReader(false);syncTtsUi()}
@@ -9676,7 +9692,7 @@ function ttsTick(){
  if(!TS.el||!TS.el.isConnected){
   const again=TS.key&&F(C.turn).find(x=>x.dataset.lmpKey===TS.key);
   if(again){TS.el=again;TS.missing=0}
-  else if(++TS.missing>6){ttsStop();return}
+  else if(++TS.missing>6){TS.el=null;TS.key="";TS.missing=0}  /* tin bị AI Studio gỡ khỏi màn hình (cuộn) → vẫn đọc tiếp, chỉ bỏ đánh dấu */
  }
  syncTtsUi();
 }
