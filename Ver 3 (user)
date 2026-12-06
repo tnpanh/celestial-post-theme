@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.132
+// @version      3.118.133
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.132";
+const __VER="3.118.133";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -12290,7 +12290,7 @@ let stCfg=sget("storycfg",null);
 (function(){
  const c=stCfg&&typeof stCfg==="object"&&!Array.isArray(stCfg)?stCfg:{};
  stCfg={auto:c.auto!==false,every:[0,1,5,10,15].includes(c.every)?c.every:(c.every===2||c.every===3?5:1),n:Number.isFinite(c.n)?c.n:0,
-  mode:c.mode==="ai"?"ai":"local",rm:c.rm===true,rmEvery:[5,10,20].includes(c.rmEvery)?c.rmEvery:10,rmN:Number.isFinite(c.rmN)?c.rmN:0,tlNew:c.tlNew!==false,tlFull:c.tlFull===true,clamp:c.clamp!==false,
+  mode:c.mode==="ai"?"ai":"local",rm:c.rm===true,rmEvery:[5,10,20].includes(c.rmEvery)?c.rmEvery:10,rmN:Number.isFinite(c.rmN)?c.rmN:0,tlNew:c.tlNew!==false,tlFull:c.tlFull===true,clamp:c.clamp!==false,stop:c.stop===1||(c.stop===undefined&&c.mode==="ai"&&c.every===0)?1:0,
   on:Array.isArray(c.on)?c.on.filter(k=>ST_DEF.some(d=>d.k===k)):ST_ON.slice(),
   custom:Array.isArray(c.custom)?c.custom.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,16)).slice(0,4):[],
   names:c.names&&typeof c.names==="object"&&!Array.isArray(c.names)?c.names:{}};
@@ -12455,16 +12455,20 @@ function stDirective(cid){
  const le=evs.length?" Sự kiện đã ghi: "+evs.join("; ")+" — đừng ghi lại.":"";
  return '(OOC — [LMP] Cuối câu trả lời, sau phần nhập vai, thêm đúng một khối ```json (không giải thích ngoài khối) để cập nhật Bảng Chỉ Số Trạng Thái. Trước khi chốt số, làm đúng QUY TRÌNH 2 BƯỚC CHỐNG ẢO CHỈ SỐ — BƯỚC 1: (1) Gốc tính cách là bất biến: đối chiếu với thiết lập cốt lõi, xuất thân, vết thương tâm lý và mục đích ban đầu của nhân vật (theo hồ sơ/system instructions); nhân vật đa nghi, mưu mô hoặc lạnh lùng không dễ tăng Tin tưởng hay Hảo cảm chỉ sau vài câu nói ngọt. (2) Biên độ mỗi lượt: mỗi chỉ số chỉ đổi tối đa từ -3 đến +3; chỉ khi có biến cố sinh tử, phản bội trực diện hoặc bước ngoặt lớn mới được ±5 đến ±15 và khi đó đặt "big":true. (3) Không có tác động thực chất (chỉ xã giao, chưa chạm tới tâm lý) thì giữ nguyên +0 — tuyệt đối không cộng điểm cho đẹp bảng. BƯỚC 2: phân tích đa tầng — "mask": điều nhân vật cố tình bộc lộ ra mặt (thái độ, lời nói, cử chỉ, ánh mắt); "inner": tâm lý ngầm thật sự sau lớp mặt nạ (có giả vờ, che giấu tổn thương/sát ý, thao túng hay không); "impact": hành động vừa rồi của tôi khiến nhân vật thấy an toàn hơn, bị đe dọa, bị xúc phạm hay bị nhìn thấu. Định dạng: {"_lmp":"state","time":"mốc thời gian trong truyện, ngắn","place":"địa điểm","chapter":"chặng truyện","mood":"không khí","who":"tên nhân vật bạn đang nhập vai","mask":"1-2 câu","inner":"1-2 câu","impact":"1 câu","delta":{'+L.map(s=>'"'+s.n+'":0').join(",")+'},"stats":{'+fmt+'},"notes":{'+L.map(s=>'"'+s.n+'":"2-3 câu: tình trạng hiện tại và vì sao giữ/đổi"').join(",")+'},"big":false,"why":"tóm tắt lý do, tối đa 12 từ","event":null}. "delta" là mức đổi so với lượt trước (phải khớp với "stats"); "stats" là tình trạng HIỆN TẠI của nhân vật đó đối với tôi, thang 0-100. Thay "event" null bằng {"title":"tối đa 8 từ","text":"1 câu","emoji":"1 emoji","key":true nếu là bước ngoặt} chỉ khi vừa có việc đáng nhớ. Ý nghĩa chỉ số: '+gl+'.'+cur+nw+le+' Khối này không thuộc lời thoại, đừng nhắc đến nó.)';
 }
+/* v3.118.133 · tần suất "Tắt" (Nhờ AI chấm): AI vẫn quen viết khối chỉ số theo các lượt cũ → dặn AI dừng một lần, và theme không hiện chip nữa */
+const stOff=()=>stCfg.mode==="ai"&&stCfg.every===0;
+const ST_STOP='(OOC — [LMP] Từ lượt này KHÔNG thêm khối ```json "_lmp" (Bảng Chỉ Số Trạng Thái) vào cuối câu trả lời nữa; chỉ viết phần nhập vai. Không cần nhắc lại lời dặn này.)';
 function stBeforeSend(){
  if(window.__lmpRbSkip)return;
  const ai=stCfg.auto&&stCfg.mode==="ai";
- if(!ai&&!stCfg.rm)return;
+ if(!ai&&!stCfg.rm&&!(stCfg.stop&&stOff()))return;
  const inp=sn();if(!inp)return;
  const cur=Qo(inp);
  if(!cur.trim()||/"_lmp"|\[LMP\]|ghi nhớ cốt truyện|BẢN TÓM TẮT CHUYỂN SINH/.test(cur))return;
  const cid=barsId(),add=[];
  if(stCfg.rm){const b=stBoard(cid);if(b.ev.length||b.sum){stCfg.rmN=(stCfg.rmN||0)+1;if((stCfg.rmN-1)%stCfg.rmEvery===0)add.push(stRemind(b).replace(/^\(OOC — /,"(OOC — [LMP] "))}}
  if(ai&&stCfg.every>0){stCfg.n=(stCfg.n||0)+1;if((stCfg.n-1)%stCfg.every===0)add.push(stDirective(cid))}
+ if(stCfg.stop&&stOff()){add.push(ST_STOP);stCfg.stop=0}
  stCfgSave();
  if(add.length)Bp(inp,cur.replace(/\s+$/,"")+"\n\n"+add.join("\n\n"));
 }
@@ -12568,7 +12572,7 @@ function stScan(){
    el.setAttribute("data-lmp-sth","1");
    const txt=el.textContent||"";let rec=stRec.get(el);
    const sig=txt.length+"|"+txt.slice(-40);
-   if(rec&&rec.sig===sig&&rec.w&&rec.w.isConnected&&rec.done)continue;
+   if(rec&&rec.sig===sig&&rec.done&&(stOff()?!rec.w:rec.w&&rec.w.isConnected))continue;
    if(!rec){rec={};stRec.set(el,rec)}
    rec.sig=sig;
    const o=stParse(txt);
@@ -12576,13 +12580,16 @@ function stScan(){
     let n=null;try{n=stIngestTime(cid,o)}catch(e){Rt(e)}
     if(n!=null){stNotify();if(rec.w)try{rec.w.remove()}catch(e){}rec.w=stTimeChip(n);el.after(rec.w)}
     rec.done=true;
+   }else if(o&&stOff()){
+    if(rec.w){try{rec.w.remove()}catch(e){}rec.w=null}
+    rec.done=true;
    }else if(o){
     const id=ar(JSON.stringify(o));
     try{stIngestState(cid,o,id,tn)}catch(e){Rt(e)}
     const w=stChip(stBoard(cid),id);
     if(w){if(rec.w)try{rec.w.remove()}catch(e){}rec.w=w;el.after(w)}
     rec.done=true;
-   }else if(!busy&&E()-stGenEnd()>2500){
+   }else if(!busy&&E()-stGenEnd()>2500&&!stOff()){
     if(!rec.w||!rec.w.isConnected){rec.w=h("div",{class:"lmp-stc is-err","data-lmp":"xp"},xc("span","lmp-stc-i",/timeline/.test(txt)?"⚠ Bảng thời gian AI trả về bị lỗi — hãy bấm tính lại":"⚠ Khối chỉ số bị lỗi nên bỏ qua lượt này"));el.after(rec.w)}
     rec.done=true;
    }else{rec.done=false}
@@ -13448,7 +13455,7 @@ function stModeCard(onChange){
   rowSwitch("Tự cập nhật","Đọc câu trả lời mới ngay khi AI viết xong",()=>stCfg.auto,v=>{stCfg.auto=v;stCfgSave();onChange()}),
   rowSeg("Cách đo",[["local","Trên máy"],["ai","Nhờ AI chấm"]],()=>stCfg.mode,v=>{stCfg.mode=v;stCfgSave();onChange()}),
   h("p",{class:"lmp-hint2"},ai?"Gắn chỉ thị ẩn vào tin bạn gửi (khoảng 250 token mỗi lần). AI hiểu ngữ cảnh nên chấm sát hơn. Nên bật “Tự xóa OOC” trong Cài đặt.":"Không gửi lệnh, không tốn token. Đọc mốc ngày giờ, địa điểm và bảng trạng thái có sẵn trong truyện; chỉ số truyện không ghi thì ước lượng từ lời văn (dấu ≈, chỉ mang tính tham khảo)."),
-  ai&&stCfg.auto?rowSeg("Tần suất",[[0,"Tắt"],[1,"Mỗi lượt"],[5,"5 lượt"],[10,"10 lượt"],[15,"15 lượt"]],()=>stCfg.every,v=>{stCfg.every=v;stCfgSave()}):null);
+  ai&&stCfg.auto?rowSeg("Tần suất",[[0,"Tắt"],[1,"Mỗi lượt"],[5,"5 lượt"],[10,"10 lượt"],[15,"15 lượt"]],()=>stCfg.every,v=>{stCfg.stop=v===0&&stCfg.every!==0?1:v===0?stCfg.stop:0;stCfg.every=v;stCfgSave()}):null);
 }
 function stRemindCard(b,onChange){
  return h("div",{class:"lmp-au"},
