@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.121
+// @version      3.118.122
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.121";
+const __VER="3.118.122";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -557,7 +557,7 @@ s(ms-text-chunk,ms-cmark-node,.cmark-node,p,li,td,th):not(ms-thought-chunk *,blo
 ons,mat-icon,[class*="material-" i],[class*="icon" i],code,code *,pre,pre *,svg,svg *,h1,h1 *,h2,h2 *,h3,h3 *,h4,h4 *,h5,h5 *,h6,h6 *,ms-thought-chunk,ms-thought-chunk *,[data-lmp]:not(.lmp-variant),[data-lmp]:not(.lmp-variant) *,.author-la\
 bel,.turn-information,[class*="timestamp" i],[class*="branch" i],[class*="branch" i] *){font-family:var(--font-ui)!important}',".lmp-preview,.lmp-preview p{font-family:var(--font-ui)!important}ms-chat-turn p{margin-block:0 var(--lmp-pg,.55e\
 m)!important;text-wrap:pretty}ms-chat-turn :is(ms-text-chunk,ms-cmark-node,.cmark-node,p,li,td,th):not(ms-thought-chunk *,blockquote *,[data-lmp]:not(.lmp-variant) *){letter-spacing:var(--lmp-ls,0em)!important;line-height:inherit!important}",
-"ms-chat-turn pre,ms-chat-turn code,ms-chat-turn ms-code-block *{letter-spacing:0!important}ms-chat-turn strong,ms-chat-turn b{--lmp-bhl:linear-gradient(transparent 58%,var(--hl-sky) 58% 92%,transparent 92%);color:inherit!important;font-weight:600!important;background-color:transparent!important;background-image:var(--lmp-bhl)!important;padding:0 3px!important;border-radius:2px!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}ms-chat-turn :is(strong,b) :is(ms-cmark-node,ms-text-chunk){color:inherit!important}","ms-chat-turn em,ms-chat-turn i:not(.lmp-thx-i){color:var(--text-action)!important;font-style:ital\
+"ms-chat-turn pre,ms-chat-turn code,ms-chat-turn ms-code-block *{letter-spacing:0!important}ms-chat-turn strong,ms-chat-turn b,ms-chat-turn [data-lmp-b]{--lmp-bhl:linear-gradient(transparent 58%,var(--hl-sky) 58% 92%,transparent 92%);color:inherit!important;font-weight:600!important;background-color:transparent!important;background-image:var(--lmp-bhl)!important;padding:0 3px!important;border-radius:2px!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}ms-chat-turn :is(strong,b,[data-lmp-b]) :is(ms-cmark-node,ms-text-chunk){color:inherit!important}","ms-chat-turn em,ms-chat-turn i:not(.lmp-thx-i),ms-chat-turn [data-lmp-em]{color:var(--text-action)!important;font-style:ital\
 ic!important;background:linear-gradient(transparent 58%,var(--hl-butter) 58% 92%,transparent 92%)!important;padding:0 3px!important;border-radius:2px!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}","ms-chat-turn h1\
 ,ms-chat-turn h2,ms-chat-turn h3,ms-chat-turn h4{font-family:var(--font-display)!important;font-style:normal!important;font-weight:600!important;color:var(--ink)!important;line-height:1.22!important;letter-spacing:-0.005em!important;margin:\
 .9em 0 .35em!important}","ms-chat-turn h1{font-size:1.7em!important}ms-chat-turn h2{font-size:1.4em!important}ms-chat-turn h3{font-size:1.18em!important}ms-chat-turn h4{font-family:var(--font-mono)!important;font-size:.8em!important;letter-\
@@ -7080,7 +7080,7 @@ function styCss(L,T,out,k){
   if(plan.stk){const o={"top":"auto","bottom":"auto","left":"auto","right":"auto","width":plan.stk.size+"px","height":plan.stk.size+"px"};o[plan.stk.pos[0]==="t"?"top":"bottom"]="4px";o[plan.stk.pos[1]==="l"?"left":"right"]="4px";out.push(sel+":not(#lmp-h)>.lmp-st-deco[data-i=\"0\"]{"+imp(o)+"}")}
   /* nhấn mạnh chữ đậm · v3.118.8: chữ đậm LUÔN theo màu chữ nội dung (kể cả chuyển sắc); người dùng chỉ đổi được màu nền nhấn.
      Nền nhấn đi qua biến --lmp-bhl (không đụng tới màu/ tô chữ) để chữ đậm trong đoạn chuyển sắc vẫn xếp được: [nền nhấn, chữ chuyển sắc] */
-  const c=S.hl.c||hex,B=sel+" :is(strong,b):not(ms-thought-chunk *)",hl=S.hl.t;
+  const c=S.hl.c||hex,B=sel+" :is(strong,b,[data-lmp-b]):not(ms-thought-chunk *)",hl=S.hl.t;
   const BHV="--lmp-bhl";
   if(hl==="marker")out.push(B+"{"+imp({[BHV]:"linear-gradient(transparent 56%,"+styMx(c,Math.round(hlA(c,.48,role,L)*100))+" 56% 92%,transparent 92%)","padding":"0 .12em","-webkit-box-decoration-break":"clone","box-decoration-break":"clone"})+"}");
   else if(hl==="under"||hl==="wave")out.push(B+"{"+imp({[BHV]:"none","text-decoration":"underline "+(hl==="wave"?"wavy":"solid"),"text-decoration-color":styMx(c,85),"text-decoration-thickness":hl==="wave"?"1.5px":"2px","text-underline-offset":".2em"})+"}");
@@ -7112,7 +7112,7 @@ function styCss(L,T,out,k){
   else if(S.cd==="outline")out.push(CD+"{"+imp({"background":"transparent","border":"1.5px dashed "+styMx(c,70),"border-radius":"6px"})+"}");
   else if(S.cd==="marker")out.push(CD+"{"+imp({"background":"linear-gradient(transparent 45%,"+styMx(c,45)+" 45%)","border":"0","border-radius":"3px","padding":"0 .28em"})+"}");
   if(S.em.t){
-   const ec=S.em.c||hex,EM=MN+" :is(em,i):not(code *,.lmp-thx-i)";   if(S.em.t==="tint")out.push(EM+"{"+imp({"color":ec,"font-style":"italic"})+"}");
+   const ec=S.em.c||hex,EM=MN+" :is(em,i,[data-lmp-em]):not(code *,.lmp-thx-i)";   if(S.em.t==="tint")out.push(EM+"{"+imp({"color":ec,"font-style":"italic"})+"}");
    else if(S.em.t==="glow")out.push(EM+"{"+imp({"color":ec,"font-style":"italic","text-shadow":"0 0 9px "+styMx(ec,62)})+"}");
    else out.push(EM+"{"+imp({"font-style":"italic","text-decoration":"underline dotted","text-decoration-color":ec,"text-underline-offset":".22em"})+"}");
   }
@@ -7750,9 +7750,9 @@ function gdCss(L,out){
   if(!x||!x.c2)return;
   out.push(sel+"{background-image:"+gdImg(c1,x.c2,x.a,x.g,x.t)+"!important;background-color:transparent!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:"+c1+"!important}");
   /* v3.118.2 · chữ có nền đánh dấu riêng (đậm, nghiêng, gạch chân, code…) phải tự tô chữ, nếu không nền đè lên chữ chuyển sắc của đoạn văn */
-  out.push(gdSplit(sel).map(s=>s+" :is(code,pre,a,mark,kbd,img,svg,button,em,i,u,s,del,ins,q,sup,sub,[class*=\"code\" i],[data-lmp],[data-lmp-emo])").join(",")+"{-webkit-text-fill-color:currentcolor!important}");
+  out.push(gdSplit(sel).map(s=>s+" :is(code,pre,a,mark,kbd,img,svg,button,em,i,[data-lmp-em],u,s,del,ins,q,sup,sub,[class*=\"code\" i],[data-lmp],[data-lmp-emo])").join(",")+"{-webkit-text-fill-color:currentcolor!important}");
   /* v3.118.12 · chữ đậm: lớp TRÊN = chuyển sắc cắt theo chữ, lớp DƯỚI = nền nhấn (--lmp-bhl). Trong CSS lớp viết trước nằm trên → chữ luôn nổi lên trên nền nhấn; màu nền (hộp/viên thuốc) theo lớp dưới cùng nên vẫn hiện */
-  out.push(gdSplit(sel).map(s=>s+" :is(strong,b)").join(",")+"{background-image:"+gdImg(c1,x.c2,x.a,x.g,x.t)+",var(--lmp-bhl,none)!important;-webkit-background-clip:text,border-box!important;background-clip:text,border-box!important;-webkit-text-fill-color:transparent!important;color:"+c1+"!important}");
+  out.push(gdSplit(sel).map(s=>s+" :is(strong,b,[data-lmp-b])").join(",")+"{background-image:"+gdImg(c1,x.c2,x.a,x.g,x.t)+",var(--lmp-bhl,none)!important;-webkit-background-clip:text,border-box!important;background-clip:text,border-box!important;-webkit-text-fill-color:transparent!important;color:"+c1+"!important}");
  };
  const tx=(x,fb)=>x&&x.c1?x.c1:fb;
  txt(AI+" "+GD_TXT+":not([data-lmp-thk] *)",L.ai.text||look.ai.text||"var(--text-normal)",G["ai.tx"]);
@@ -23074,10 +23074,33 @@ function wallTick(){
  if(wallHot>0)wallHot--;else if(++wallN%4)return;
  wallClear(false);
 }
+/* v3.118.122 · AI Studio bản mới có thể vẽ chữ in đậm / nghiêng bằng <span> (kiểu chữ qua class) thay cho <strong>/<em>
+   → luật tô màu nhấn của theme (vệt bút dạ, màu chữ nghiêng, kiểu "Chữ in đậm" trong Studio) không bắt được: xem trước có, chat không.
+   Dò theo kiểu chữ thật: span nghiêng / đậm hơn khối cha thì gắn data-lmp-em / data-lmp-b để cùng luật với em/strong.
+   Chỉ quét lượt đang hiện, và chỉ khi nội dung lượt đổi. */
+const embSig=new WeakMap();let embLast=0;
+const EMB_SKIP="code,pre,h1,h2,h3,h4,h5,h6,ms-thought-chunk,[data-lmp],em,i,strong,b,a,button,svg,mat-icon,.material-symbols-outlined,.material-symbols-rounded,ms-code-block,table";
+function embScan(){
+ const n=E();if(n-embLast<1200)return;embLast=n;
+ for(const t of document.querySelectorAll("ms-chat-turn:not([data-lmp-old])")){
+  if(t.closest("[data-lmp]"))continue;
+  const sig=(t.textContent||"").length+"|"+t.getElementsByTagName("span").length;
+  if(embSig.get(t)===sig)continue;embSig.set(t,sig);
+  for(const el of t.querySelectorAll(":is(ms-cmark-node,ms-text-chunk) span")){
+   if(el.closest(EMB_SKIP)||!el.firstChild)continue;
+   const p=el.parentElement;if(!p)continue;
+   const cs=getComputedStyle(el),pc=getComputedStyle(p);
+   const it=cs.fontStyle!=="normal"&&pc.fontStyle==="normal",bd=(parseInt(cs.fontWeight)||400)>=600&&(parseInt(pc.fontWeight)||400)<600;
+   if(it!==el.hasAttribute("data-lmp-em"))it?el.setAttribute("data-lmp-em",""):el.removeAttribute("data-lmp-em");
+   if(bd!==el.hasAttribute("data-lmp-b"))bd?el.setAttribute("data-lmp-b",""):el.removeAttribute("data-lmp-b");
+  }
+ }
+}
 function maintenance(){
  if(!inited||document.hidden||!document.body)return;
  const q=DG.idle("mt");
  if(!q)try{thScan()}catch(e){}
+ try{embScan()}catch(e){}
  const root=document.documentElement;
  if(!wallEl||!wallEl.isConnected||!dynEl||!dynEl.isConnected||root.getAttribute("data-lmp-st")==null)applyLookSoon();
  else{
