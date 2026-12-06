@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.129
+// @version      3.118.130
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.129";
+const __VER="3.118.130";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -12290,7 +12290,7 @@ let stCfg=sget("storycfg",null);
 (function(){
  const c=stCfg&&typeof stCfg==="object"&&!Array.isArray(stCfg)?stCfg:{};
  stCfg={auto:c.auto!==false,every:[0,1,5,10,15].includes(c.every)?c.every:(c.every===2||c.every===3?5:1),n:Number.isFinite(c.n)?c.n:0,
-  mode:c.mode==="ai"?"ai":"local",rm:c.rm===true,rmEvery:[5,10,20].includes(c.rmEvery)?c.rmEvery:10,rmN:Number.isFinite(c.rmN)?c.rmN:0,tlNew:c.tlNew!==false,tlFull:c.tlFull===true,
+  mode:c.mode==="ai"?"ai":"local",rm:c.rm===true,rmEvery:[5,10,20].includes(c.rmEvery)?c.rmEvery:10,rmN:Number.isFinite(c.rmN)?c.rmN:0,tlNew:c.tlNew!==false,tlFull:c.tlFull===true,clamp:c.clamp!==false,
   on:Array.isArray(c.on)?c.on.filter(k=>ST_DEF.some(d=>d.k===k)):ST_ON.slice(),
   custom:Array.isArray(c.custom)?c.custom.filter(x=>typeof x==="string"&&x.trim()).map(x=>x.trim().slice(0,16)).slice(0,4):[],
   names:c.names&&typeof c.names==="object"&&!Array.isArray(c.names)?c.names:{}};
@@ -12449,7 +12449,7 @@ function stDirective(cid){
  const fmt=L.map(s=>'"'+s.n+'":0-100').join(",");
  const gl=L.filter(s=>s.t).map(s=>s.n+" = "+s.t).join("; ");
  const last=c&&c.snaps.length?c.snaps[c.snaps.length-1]:null;
- const cur=last?" Số hiện tại của "+c.name+": "+L.filter(s=>last.s[s.k]!=null).map(s=>s.n+" "+Math.round(last.s[s.k])).join(", ")+".":"";
+ const cur=last?" Số hiện tại của "+c.name+": "+L.filter(s=>last.s[s.k]!=null).map(s=>s.n+" "+Math.round(last.s[s.k])).join(", ")+"."+(stCfg.clamp!==false?" Đây là số đã được bảng chốt (có thể khác số trong các khối JSON cũ) — lấy ĐÚNG các số này làm gốc để cộng/trừ, và lời giải thích trong notes phải nói theo số mới bạn ghi.":""):"";
  const nw=b.now.time?" Mốc truyện lần trước: "+b.now.time+(b.now.place?" · "+b.now.place:"")+".":"";
  const evs=stSorted(b).filter(x=>x.src!=="me").slice(-2).map(x=>x.title).filter(Boolean);
  const le=evs.length?" Sự kiện đã ghi: "+evs.join("; ")+" — đừng ghi lại.":"";
@@ -13435,9 +13435,16 @@ function stAutoScan(body,b,paintScan,paintAll){
  if(b.scan&&b.scan.tv===2||lcJob.on||!stCfg.auto||!barsId())return;
  setTimeout(()=>{if(body.isConnected&&!lcJob.on&&!Wt()&&F(C.turn).length>1)stRunScan(body,paintScan,paintAll)},500);
 }
+/* v3.118.130 · bật/tắt chặn biên độ → tính lại mọi lần đo đã lưu (số AI gốc vẫn còn trong raw) */
+function stClampSet(v){
+ stCfg.clamp=!!v;stCfgSave();
+ for(const id in stStore){const b=stStore[id];if(!b||typeof b!=="object"||!b.chars)continue;for(const k in b.chars){const c=b.chars[k];if(c&&Array.isArray(c.snaps)&&c.snaps.some(x=>x&&x.raw))try{stReclamp(c)}catch(e){}}}
+ stSave();stNotify();
+}
 function stModeCard(onChange){
  const ai=stCfg.mode==="ai";
  return h("div",{class:"lmp-au"},
+  rowSwitch("Chặn biên độ (chống ảo chỉ số)","Mỗi lượt chỉ cho đổi tối đa ±3 (±15 khi có biến cố lớn). Tắt = bảng hiện đúng số AI ghi, khớp với lời mô tả.",()=>stCfg.clamp!==false,v=>{stClampSet(v);onChange()}),
   rowSwitch("Tự cập nhật","Đọc câu trả lời mới ngay khi AI viết xong",()=>stCfg.auto,v=>{stCfg.auto=v;stCfgSave();onChange()}),
   rowSeg("Cách đo",[["local","Trên máy"],["ai","Nhờ AI chấm"]],()=>stCfg.mode,v=>{stCfg.mode=v;stCfgSave();onChange()}),
   h("p",{class:"lmp-hint2"},ai?"Gắn chỉ thị ẩn vào tin bạn gửi (khoảng 250 token mỗi lần). AI hiểu ngữ cảnh nên chấm sát hơn. Nên bật “Tự xóa OOC” trong Cài đặt.":"Không gửi lệnh, không tốn token. Đọc mốc ngày giờ, địa điểm và bảng trạng thái có sẵn trong truyện; chỉ số truyện không ghi thì ước lượng từ lời văn (dấu ≈, chỉ mang tính tham khảo)."),
@@ -13682,8 +13689,13 @@ function stOpenStats(){
  const send=run=>{xpSend("char",run);if(run)ct()};
  const paintScan=()=>scanSlot.replaceChildren(stScanBox(b,()=>stRunScan(body,paintScan,paint)));
  const nowPane=(c,last,items,col)=>{
-  items.forEach(x=>{x.note=(last&&last.notes&&last.notes[x.d.k])||stAutoNote(c,x,b)});
-  const out=[];if(last&&last.psy)out.push(stPsyCard(last,c));out.push(stGauges(items,{sel:focus,pick:k=>{focus=focus===k?"":k;paint()}}));if(last&&last.cut)out.push(h("p",{class:"lmp-hint2 lmp-cut-n"},"Đã chặn biên độ: "+Object.keys(last.cut).map(k=>stDefOf(k).n+" (AI ghi "+Math.round(last.cut[k])+")").join(", ")+(last.big?" — vượt mức tối đa ±15 kể cả khi có bước ngoặt.":" — vượt mức ±3 mỗi lượt mà không có biến cố lớn.")));
+  /* v3.118.130 · lời mô tả do AI viết theo số của AI; bảng có thể đã chặn biên độ → nói rõ ngay trong dòng để không bị "lệch" khó hiểu */
+  items.forEach(x=>{const n=(last&&last.notes&&last.notes[x.d.k])||"",cv=last&&last.cut&&last.cut[x.d.k]!=null?Math.round(last.cut[x.d.k]):null;
+   x.note=n?(cv!=null&&cv!==Math.round(x.v)?"[AI chấm "+cv+" · bảng giữ "+Math.round(x.v)+"] ":"")+n:stAutoNote(c,x,b)});
+  const out=[];
+  if(last&&last.cut&&Object.keys(last.cut).length)out.push(h("div",{class:"lmp-hint2 lmp-cut-n"},"Bảng đang chặn biên độ: "+Object.keys(last.cut).map(k=>stDefOf(k).n+" (AI ghi "+Math.round(last.cut[k])+")").join(", ")+(last.big?" — vượt mức tối đa ±15 kể cả khi có bước ngoặt":" — mỗi lượt chỉ cho đổi ±3 khi không có biến cố lớn")+", nên số trên bảng khác số trong lời mô tả. ",
+   j("Dùng đúng số AI ghi","is-sm",()=>{stClampSet(false);paint()})));
+  if(last&&last.psy)out.push(stPsyCard(last,c));out.push(stGauges(items,{sel:focus,pick:k=>{focus=focus===k?"":k;paint()}}));
   if(items.some(x=>x.est))out.push(h("p",{class:"lmp-hint2 lmp-est-n"},"≈ là số ước lượng từ lời văn. Muốn số chính xác: để truyện tự ghi bảng trạng thái, hoặc đổi “Cách đo” sang “Nhờ AI chấm”."));
   if(focus){const it=items.find(x=>x.d.k===focus);if(it){
    const hist=c.snaps.filter(x=>x.s[focus]!=null),first=hist[0];
@@ -20065,7 +20077,7 @@ function bkSay(ln,lines,i){if(!/[:：]\s*$/.test(ln.trim()))return false;for(let
 /* v3.92 · chỉ số chống ảo: chặn biên độ mỗi lượt + phân tích tâm lý đa tầng */
 const ST_BIG=/(phản bội|chết|tử vong|sinh tử|cứu mạng|liều mạng|tỏ tình|cầu hôn|trọng thương|bị thương nặng|giết|ám sát|lộ thân phận|thú nhận|chia tay|bỏ rơi|cưỡng ép|bắt cóc)/i;
 function stLimit(big,gap){const g=Math.max(1,Math.min(6,gap||1));return big?Math.min(15,5+3*(g-1)+10):Math.min(15,3*g)}
-function stClampMap(prev,next,big,gap){const lim=stLimit(big,gap),cut={};for(const k in next){if(prev[k]==null||next[k]==null)continue;const dv=next[k]-prev[k];if(Math.abs(dv)>lim){cut[k]=next[k];next[k]=Math.round(prev[k]+Math.sign(dv)*lim)}}return cut}
+function stClampMap(prev,next,big,gap){if(stCfg.clamp===false)return{};const lim=stLimit(big,gap),cut={};for(const k in next){if(prev[k]==null||next[k]==null)continue;const dv=next[k]-prev[k];if(Math.abs(dv)>lim){cut[k]=next[k];next[k]=Math.round(prev[k]+Math.sign(dv)*lim)}}return cut}
 function stNotesMap(src){const out={};if(!src||typeof src!=="object")return out;for(const n in src){const v=xpS(src[n],420);if(!v)continue;const m=stMapStats({[n]:1},true);const k=Object.keys(m)[0];if(k)out[k]=v}return out}
 function stPsyCard(last,c){
  const P=last.psy||{},row=(t,v,cls)=>v?h("div",{class:"lmp-psy-r "+cls},h("b",{},t),h("span",{},v)):null;
