@@ -24,6 +24,11 @@ function swap(re, to, what) {
   s = s.replace(re, to);
 }
 
+{
+  /* số phiên bản trong code (__VER) phải trùng dòng @version, để Studio luôn hiện đúng bản đang chạy */
+  const hv = (s.match(/^\/\/ @version\s+(\S+)/m) || [])[1], cv = (s.match(/^const __VER="([^"]+)";$/m) || [])[1];
+  if (!hv || hv !== cv) throw new Error("@version (" + hv + ") khác __VER trong code (" + cv + ") — sửa cho trùng rồi chạy lại");
+}
 swap(/^const LITE=false;$/m, "const LITE=true;", "cờ LITE");
 swap(/^\/\/ @updateURL .*$/m, "// @updateURL    " + RAW, "@updateURL");
 swap(/^\/\/ @downloadURL .*$/m, "// @downloadURL  " + RAW, "@downloadURL");
