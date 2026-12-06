@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.124
+// @version      3.118.125
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.124";
+const __VER="3.118.125";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -556,7 +556,7 @@ s(ms-text-chunk,ms-cmark-node,.cmark-node,p,li,td,th):not(ms-thought-chunk *,blo
 -turn code{font-size:.92em!important}html[data-lmp-theme] ms-chat-turn{font-family:var(--font-ui)!important}",'html[data-lmp-theme] ms-chat-turn *:not(.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp,.material-ic\
 ons,mat-icon,[class*="material-" i],[class*="icon" i],code,code *,pre,pre *,svg,svg *,h1,h1 *,h2,h2 *,h3,h3 *,h4,h4 *,h5,h5 *,h6,h6 *,ms-thought-chunk,ms-thought-chunk *,[data-lmp]:not(.lmp-variant),[data-lmp]:not(.lmp-variant) *,.author-la\
 bel,.turn-information,[class*="timestamp" i],[class*="branch" i],[class*="branch" i] *){font-family:var(--font-ui)!important}',".lmp-preview,.lmp-preview p{font-family:var(--font-ui)!important}ms-chat-turn p{margin-block:0 var(--lmp-pg,.55e\
-m)!important;text-wrap:pretty}ms-chat-turn :is(ms-text-chunk,ms-cmark-node,.cmark-node,p,li,td,th):not(ms-thought-chunk *,blockquote *,[data-lmp]:not(.lmp-variant) *){letter-spacing:var(--lmp-ls,0em)!important;line-height:inherit!important}",
+m)!important;text-wrap:pretty}ms-chat-turn :is(ms-text-chunk,ms-cmark-node,.cmark-node,p,li,td,th):not(ms-thought-chunk *,blockquote *,[data-lmp]:not(.lmp-variant) *){letter-spacing:var(--lmp-ls,0em)!important;line-height:var(--lmp-lhr,1.55)!important}ms-chat-turn :is(ms-text-chunk,ms-cmark-node,.cmark-node) :is(span,strong,b,em,i,a,u,s,mark,sup,sub):not(ms-thought-chunk *,blockquote *,code *,pre *,[data-lmp] *,.material-symbols-outlined,.material-symbols-rounded,mat-icon){line-height:inherit!important}",
 "ms-chat-turn pre,ms-chat-turn code,ms-chat-turn ms-code-block *{letter-spacing:0!important}ms-chat-turn strong,ms-chat-turn b,ms-chat-turn [data-lmp-b]{--lmp-bhl:linear-gradient(transparent 58%,var(--hl-sky) 58% 92%,transparent 92%);color:inherit!important;font-weight:600!important;background-color:transparent!important;background-image:var(--lmp-bhl)!important;padding:0 3px!important;border-radius:2px!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}ms-chat-turn :is(strong,b,[data-lmp-b]) :is(ms-cmark-node,ms-text-chunk){color:inherit!important}","ms-chat-turn em,ms-chat-turn i:not(.lmp-thx-i),ms-chat-turn [data-lmp-em]{color:var(--text-action)!important;font-style:ital\
 ic!important;background:linear-gradient(transparent 58%,var(--hl-butter) 58% 92%,transparent 92%)!important;padding:0 3px!important;border-radius:2px!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}","ms-chat-turn h1\
 ,ms-chat-turn h2,ms-chat-turn h3,ms-chat-turn h4{font-family:var(--font-display)!important;font-style:normal!important;font-weight:600!important;color:var(--ink)!important;line-height:1.22!important;letter-spacing:-0.005em!important;margin:\
@@ -8118,7 +8118,7 @@ function buildCss(L,T){
   out.push(TURN+X+" :is(.chat-turn-container,.turn-content,.lmp-fv-wrap){background:none!important;box-shadow:none!important;border:0!important;outline:0!important;min-height:0!important}");
   out.push(TURN+X+"::before{position:static!important;display:block!important;width:auto!important;max-width:100%!important;height:auto!important;margin:0 auto 12px!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;text-align:center!important;font-family:var(--font-ui)!important;font-size:10.5px!important;font-weight:600!important;letter-spacing:.2em!important;text-transform:uppercase!important;color:color-mix(in srgb,var(--ink) 55%,transparent)!important;transform:none!important;clip-path:none!important;-webkit-mask:none!important;mask:none!important}");
   out.push(TURN+X+" .lmp-av{display:none!important}");
-  out.push(AIs+X+" :is(ms-cmark-node,.turn-content) p{text-align:justify!important;-webkit-hyphens:auto;hyphens:auto;text-indent:1.4em!important;margin:0 0 .5em!important}");
+  out.push(AIs+X+" :is(ms-cmark-node,.turn-content) p{text-align:justify!important;-webkit-hyphens:auto;hyphens:auto;text-indent:1.4em!important;margin:0 0 var(--lmp-pg,.5em)!important}");
   out.push(AIs+X+" :is(ms-cmark-node,.turn-content) p:first-child,"+AIs+X+" :is(ms-cmark-node,.turn-content) :is(h1,h2,h3,h4,hr,blockquote,li)+p{text-indent:0!important}");
   out.push(USs+X+"{max-width:32rem!important}");
   /* v3.118.124 · tin của bạn cũng dàn đều hai bên như tin AI (trước đây căn giữa) — vẫn nghiêng để phân biệt */
