@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.120
+// @version      3.118.121
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.120";
+const __VER="3.118.121";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -18175,7 +18175,12 @@ function barsFx(){
  if(D.phs)root.style.setProperty("--lmp-dphs",D.phs+"px");else root.style.removeProperty("--lmp-dphs");
 }
 /* ---------- bàn phím ảo: khung nhập nảy lên trên bàn phím ---------- */
-function barsKbFn(){
+/* v3.118.121 · trước đây MỖI sự kiện cuộn của khung nhìn (vuốt đọc khi bàn phím đang mở) đều gọi scrollIntoView khung nhập
+   → trang bị kéo tuột xuống cuối, không vuốt lên đọc được; lại đo + đổi biến CSS liên tục nên gõ phím bị trễ.
+   Giờ: gom về 1 lần mỗi khung hình, chỉ ghi khi giá trị đổi, và chỉ tự cuộn tới khung nhập đúng lúc bàn phím VỪA mở. */
+let barsKbRaf=0,barsKbWas=false,barsKbLast="";
+function barsKbFn(){if(barsKbRaf)return;barsKbRaf=requestAnimationFrame(()=>{barsKbRaf=0;try{barsKbRun()}catch(e){}})}
+function barsKbRun(){
  const vv=window.visualViewport;if(!vv)return;
  const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
  const root=document.documentElement,on=kb>80;
@@ -18187,9 +18192,12 @@ function barsKbFn(){
   cov=barsDockEl.getBoundingClientRect().bottom+(lifted?kb:0)>vv.offsetTop+vv.height-2;
  }
  wingSet(root,"data-lmp-kbx",cov?"":null);
- if(on)root.style.setProperty("--lmp-kb",kb+"px");else root.style.removeProperty("--lmp-kb");
- if(on&&look.bars.dock.lift&&barsDockEl&&barsDockEl.contains(document.activeElement)){
-  try{barsDockEl.scrollIntoView({block:"end",behavior:"smooth"})}catch(e){}
+ const kv=on?kb+"px":"";
+ if(kv!==barsKbLast){barsKbLast=kv;if(on)root.style.setProperty("--lmp-kb",kv);else root.style.removeProperty("--lmp-kb")}
+ const opened=on&&!barsKbWas;barsKbWas=on;
+ if(opened&&look.bars.dock.lift&&barsDockEl&&barsDockEl.contains(document.activeElement)){
+  const r=barsDockEl.getBoundingClientRect();
+  if(r.bottom>vv.offsetTop+vv.height-2||r.top<vv.offsetTop)try{barsDockEl.scrollIntoView({block:"end",behavior:"smooth"})}catch(e){}
  }
 }
 function barsFocus(e){
@@ -18208,6 +18216,7 @@ function barsKbBind(){
 }
 function barsKbUnbind(){
  if(!barsKbOn)return;barsKbOn=false;
+ barsKbWas=false;barsKbLast="";if(barsKbRaf){cancelAnimationFrame(barsKbRaf);barsKbRaf=0}
  const vv=window.visualViewport;
  if(vv){vv.removeEventListener("resize",barsKbFn);vv.removeEventListener("scroll",barsKbFn)}
  document.removeEventListener("focusin",barsFocus);document.removeEventListener("focusout",barsFocus);
