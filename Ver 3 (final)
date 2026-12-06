@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.113
+// @version      3.118.114
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -9554,7 +9554,7 @@ function splitChunks(text){
  for(const c of out){for(const piece of(c.t.length<=220?[c.t]:splitLong(c.t)))if(/[\p{L}\p{N}]/u.test(piece))res.push({t:piece,lang:c.lang})}
  return res;
 }
-const TS={on:false,paused:false,key:"",el:null,chunks:[],i:0,gen:0,doc:"vi",missing:0};
+const TS={on:false,paused:false,key:"",el:null,chunks:[],i:0,gen:0,doc:"vi",missing:0,u:null,wd:0,fail:0};
 let readerEl=null,rdRef=null,warnedNoVi=false,ttsSpeakT=0;
 function turnText(turn){const v=ti(turn);return v?v.md:_a(qn(turn))}
 
@@ -9613,10 +9613,27 @@ function speakChunk(i,gen){
  const c=TS.chunks[i],u=new SpeechSynthesisUtterance(c.t);
  u.lang=BCP[c.lang]||"en-US";u.rate=voice.rate;u.pitch=voice.pitch;
  const vo=pickVoice(c.lang);if(vo){u.voice=vo;u.lang=vo.lang||u.lang}
- u.onend=()=>{if(gen===TS.gen)speakChunk(i+1,gen)};
- u.onerror=ev=>{if(gen!==TS.gen)return;if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;speakChunk(i+1,gen)};
- readerSync();
- try{synth.speak(u)}catch(e){Rt(e);ttsStop()}
+ /* v3.118.114 · Safari iOS (Stay): hay KHÔNG gọi onend — nhất là khi đối tượng câu đọc bị dọn khỏi bộ nhớ — nên trước đây đọc vài dòng rồi đứng.
+    Giữ tham chiếu câu đang đọc, sang câu sau qua một nhịp hẹn giờ, và thêm "lính canh": máy đã đọc xong (speaking = false) mà chưa có onend thì tự sang câu sau.
+    Câu nào máy không chịu đọc (không bao giờ thấy speaking) thì đọc lại một lần rồi mới bỏ qua; 2 câu liền không đọc được thì dừng hẳn. */
+ let done=false,seen=false;const t0=Date.now();
+ const next=()=>{if(done||gen!==TS.gen)return;done=true;clearInterval(TS.wd);TS.fail=seen?0:(TS.fail||0)+1;
+  if(TS.fail>=2){ttsStop();toast("Trình duyệt ngừng đọc giữa chừng — bấm loa để đọc lại.");return}
+  setTimeout(()=>speakChunk(i+1,gen),40)};
+ u.onstart=()=>{seen=true};
+ u.onend=next;
+ u.onerror=ev=>{if(gen!==TS.gen)return;if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;next()};
+ TS.u=u;readerSync();
+ try{synth.speak(u)}catch(e){Rt(e);ttsStop();return}
+ clearInterval(TS.wd);let retried=false;
+ TS.wd=setInterval(()=>{
+  if(gen!==TS.gen||done){clearInterval(TS.wd);return}
+  let sp=false;try{sp=!!(synth.speaking||synth.pending)}catch(e){}
+  if(sp){seen=true;return}
+  const dt=Date.now()-t0;
+  if(seen){if(dt>500)next();return}
+  if(dt>4000){if(!retried){retried=true;try{synth.cancel()}catch(e){}try{synth.speak(u)}catch(e){}return}if(dt>8000)next()}
+ },400);
 }
 function speakSoon(i){
  clearTimeout(ttsSpeakT);const g=TS.gen;
@@ -9631,14 +9648,14 @@ function ttsToggleTurn(turn){
  TS.doc=docLangOf(text);
  TS.chunks=splitChunks(text);
  if(!TS.chunks.length){toast("Tin này chưa có chữ để đọc.");return}
- TS.on=true;TS.paused=false;TS.el=turn;TS.key=turn.dataset.lmpKey||"";TS.i=0;TS.missing=0;TS.gen++;
+ TS.on=true;TS.paused=false;TS.el=turn;TS.key=turn.dataset.lmpKey||"";TS.i=0;TS.missing=0;TS.fail=0;TS.gen++;
  if(TS.doc==="vi"&&!warnedNoVi&&synth.getVoices().length&&!pickVoice("vi")){warnedNoVi=true;toast("Máy chưa có giọng Tiếng Việt — hãy cài giọng vi-VN trong cài đặt hệ thống (Text-to-speech) để đọc chuẩn hơn.")}
  showReader(true);syncTtsUi();speakSoon(0);
 }
 function ttsPause(){if(!TS.on||TS.paused)return;TS.paused=true;TS.gen++;clearTimeout(ttsSpeakT);try{synth.cancel()}catch(e){}syncTtsUi()}
 function ttsResume(){if(!TS.on||!TS.paused)return;TS.paused=false;TS.gen++;syncTtsUi();speakSoon(TS.i)}
 function ttsStop(silent){
- TS.gen++;clearTimeout(ttsSpeakT);
+ TS.gen++;clearTimeout(ttsSpeakT);clearInterval(TS.wd);TS.u=null;
  const was=TS.on;TS.on=false;TS.paused=false;
  try{if(synth)synth.cancel()}catch(e){}
  const el=TS.el;TS.el=null;TS.key="";TS.chunks=[];TS.i=0;
