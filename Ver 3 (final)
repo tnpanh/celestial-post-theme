@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.112
+// @version      3.118.113
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -3007,9 +3007,11 @@ function sset(k,v){
  if(ok)quotaWarned=false;
  return ok;
 }
-const timers={};
-function later(k,fn,ms){clearTimeout(timers[k]);timers[k]=setTimeout(()=>{delete timers[k];try{fn()}catch(e){Rt(e)}},ms==null?260:ms)}
-function flushAll(){for(const k of Object.keys(timers)){clearTimeout(timers[k]);delete timers[k]}try{saveLook(true);saveVault(true);saveHub(true);saveMusic(true);saveVoice(true);savePresets(true);saveMeta(true)}catch(e){}}
+/* v3.118.113 · khi rời / đóng tab chỉ ghi những phần CÒN CHỜ LƯU của chính tab này. Trước đây ghi lại mọi thứ đang giữ trong bộ nhớ,
+   nên một tab AI Studio mở từ trước (chưa đổi gì) khi bị ẩn / đóng sẽ ghi đè thay đổi vừa làm ở tab khác. */
+const timers={},pendSave={};
+function later(k,fn,ms){clearTimeout(timers[k]);pendSave[k]=fn;timers[k]=setTimeout(()=>{delete timers[k];delete pendSave[k];try{fn()}catch(e){Rt(e)}},ms==null?260:ms)}
+function flushAll(){for(const k of Object.keys(timers)){clearTimeout(timers[k]);delete timers[k];const f=pendSave[k];delete pendSave[k];try{f&&f()}catch(e){}}}
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 const isNum=v=>typeof v==="number"&&isFinite(v);
@@ -7727,7 +7729,8 @@ function normGd(r){
  r=r&&typeof r==="object"?r:{};const o={};
  for(const k of GD_KEYS){const x=r[k];if(!x||typeof x!=="object")continue;
   const c1=isHex(x.c1)?x.c1:"",c2=isHex(x.c2)?x.c2:"";
-  if(c1||c2)o[k]={c1,c2,a:mnum(x.a,0,360,135),g:mnum(x.g,0,100,100),t:x.t==="r"?"r":""}}
+  const a=mnum(x.a,0,360,135),g=mnum(x.g,0,100,100),t=x.t==="r"?"r":"";
+  if(c1||c2||a!==135||g!==100||t)o[k]={c1,c2,a,g,t}}
  return o;
 }
 const gdGet=k=>look.gd[k]||(look.gd[k]={c1:"",c2:"",a:135,g:100,t:""});
@@ -10781,7 +10784,7 @@ function fsSecBuild(){
  else kids.push(h("p",{class:"lmp-hint2"},"Cũng bật/tắt nhanh được ở nút ◎ → “toàn màn hình”. Thanh địa chỉ tự quay lại khi bạn thoát bằng cử chỉ của trình duyệt."));
  return sec("Tràn màn hình","expand",...kids);
 }
-let avLinkOn=false;
+let avLinkOn=!!sget("avLink",false);
 function avSecSt(){
  const pc=v=>v+"%";
  const rowsAv={};
@@ -10798,7 +10801,7 @@ function avSecSt(){
  const d=sec("Tên & avatar","person",
   rowAv("u","Cỡ avatar của bạn"),
   rowAv("a","Cỡ avatar nhân vật"),
-  rowSwitch("Chỉnh cả hai cỡ avatar cùng lúc","Kéo một thanh thì thanh kia đi theo",()=>avLinkOn,v=>{avLinkOn=v}),
+  rowSwitch("Chỉnh cả hai cỡ avatar cùng lúc","Kéo một thanh thì thanh kia đi theo",()=>avLinkOn,v=>{avLinkOn=v;sset("avLink",!!v)}),
   h("p",{class:"lmp-hint2"},"Nhãn tên, lề khung và khoảng cách giữa các tin tự giãn theo cỡ ảnh, ở mọi kiểu đặt tên."),
   LITE?null:rowSwitch("Hình tròn trái tim","Huy hiệu tim ở góc avatar và ô tim trước tên",()=>look.avs.badge,v=>{look.avs.badge=v;touchLook()}),
   box);
@@ -11086,7 +11089,7 @@ const XP_PROMPT={
  recap:'Hãy tóm tắt lại CÂU CHUYỆN của chúng ta từ đầu đến giờ thành "bảng nhớ truyện" cho tôi. Cấu trúc JSON: {"_lmp":"recap","title":"tên cho câu chuyện (tối đa 40 ký tự)","chapter":"chặng truyện đang diễn ra (tối đa 40 ký tự)","summary":"tóm lược toàn bộ diễn biến chính, 3-5 câu","mood":"không khí hiện tại, vài từ","events":[{"when":"mốc thời gian/ngày trong truyện, rất ngắn","title":"tên sự kiện, tối đa 40 ký tự","text":"1-2 câu mô tả","emoji":"1 emoji","key":true hoặc false (true nếu là bước ngoặt)}] (6-14 sự kiện, ĐÚNG THỨ TỰ THỜI GIAN),"threads":["tuyến truyện / lời hứa / bí ẩn còn dang dở"] (2-6 mục),"facts":["chi tiết quan trọng cần nhớ: tên, nơi chốn, vật, lời hứa, bí mật"] (3-8 mục)}',
  char:'Hãy lập HỒ SƠ NHÂN VẬT cho nhân vật bạn đang nhập vai (trừ khi tôi nêu tên nhân vật khác) cùng mối quan hệ hiện tại của họ với tôi (nhân vật của người dùng). Cấu trúc JSON: {"_lmp":"char","name":"tên","emoji":"1 emoji đại diện","color":"#màu chủ đạo hợp tính cách","title":"danh xưng / vai trò ngắn","age":"tuổi hoặc ước chừng","tagline":"một câu nói đặc trưng của họ","mood":"tâm trạng hiện tại, vài từ","traits":["tính cách"] (3-6 mục),"likes":["thích"] (2-5 mục),"dislikes":["ghét / sợ"] (2-5 mục),"goals":["mong muốn / mục tiêu"] (1-3 mục),"secrets":["bí mật chưa ai biết"] (0-3 mục),"relation":{"with":"tên tôi","label":"nhãn mối quan hệ (VD: người lạ, bạn, tình địch, người thương…)","level":số nguyên 0-100 là độ thân thiết / tình cảm HIỆN TẠI của họ với tôi,"stage":"giai đoạn (VD: dè chừng, bắt đầu tin, rung động…)","feel":"họ nghĩ gì về tôi lúc này, 1-2 câu, đúng giọng của họ","milestones":[{"when":"mốc","text":"khoảnh khắc làm quan hệ thay đổi"}] (2-6 mục)}}'
 };
-const xs={hint:"",who:"",occ:""};
+const xs={hint:"",who:"",occ:String(sget("xsOcc","")||"")};
 /* v3.115 · dịp tặng quà: chọn tay hoặc tự suy từ ngày lễ gần nhất ngoài đời */
 const XP_OCC=[["","Tự chọn theo truyện"],["sinh nhật của tôi","Sinh nhật của tôi"],["Valentine","Valentine 14/2"],["White Day","White Day 14/3"],["Giáng sinh","Giáng sinh"],["Tết","Tết"],["Trung thu","Trung thu"],["Thất tịch","Thất tịch"],["ngày kỷ niệm của hai người","Ngày kỷ niệm"],["xin lỗi sau khi giận nhau","Quà xin lỗi"],["cảm ơn","Quà cảm ơn"],["không cần dịp gì, chỉ vì nhớ đến tôi","Không cần dịp"]];
 function xpHolidays(now){
@@ -11860,7 +11863,7 @@ function paneXp(){
  const hint=h("input",{class:"lmp-in",type:"text",maxlength:"200",placeholder:"VD: lúc nửa đêm, sau khi vừa cãi nhau với tôi…",value:xs.hint,autocomplete:"off"});
  hint.addEventListener("input",()=>{xs.hint=hint.value});
  const occ=h("select",{class:"lmp-in","aria-label":"Dịp tặng quà"},...XP_OCC.map(([v,t])=>h("option",{value:v},t)));occ.value=xs.occ||"";
- occ.addEventListener("change",()=>{xs.occ=occ.value});
+ occ.addEventListener("change",()=>{xs.occ=occ.value;sset("xsOcc",occ.value)});
  const hol=(()=>{try{const x=xpHolidays(new Date())[0];return x?"Dịp gần nhất ngoài đời: "+x.n+(x.k===0?" (hôm nay)":x.k>0?" (còn "+x.k+" ngày)":" (đã qua "+(-x.k)+" ngày)")+". Nếu truyện có mốc riêng (sinh nhật, kỷ niệm…), nhân vật sẽ ưu tiên mốc đó.":""}catch(e){return""}})();
  const cards=xc("div","lmp-xpk");
  for(const k of XP_KINDS.slice(0,4)){
