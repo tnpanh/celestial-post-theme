@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.119
+// @version      3.118.120
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.119";
+const __VER="3.118.120";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -21896,7 +21896,8 @@ function thScanTick(){const n=E();if(n-thLast<400)return;thLast=n;thScan();try{e
    ========================================================================== */
 const RC=(()=>{const v=sget("recent",null);return{on:!(v&&v.on===false),n:v&&isNum(v.n)?clamp(Math.round(v.n),4,30):8}})();
 const rcSave=()=>sset("recent",{on:RC.on,n:RC.n});
-const rcS={path:"",extra:0,all:false,last:0,top:false,away:false};
+const rcS={path:"",extra:0,all:false,last:0,top:false,away:false,first:null,len:0};
+const RC_ANCH=(()=>{try{return CSS.supports("overflow-anchor","auto")}catch(e){return false}})();
 let rcBar=null;
 const rcMsg=t=>!t.classList.contains("lmp-thought-only");
 function rcTurns(){const a=[];for(const t of document.querySelectorAll("ms-chat-turn"))if(!t.closest("[data-lmp]"))a.push(t);return a}
@@ -21933,20 +21934,33 @@ function rcMake(){
 }
 function rcRun(force){
  if(!inited||!document.body)return;
- if(location.pathname!==rcS.path){rcS.path=location.pathname;rcS.extra=0;rcS.all=false;rcS.top=false}
+ if(location.pathname!==rcS.path){rcS.path=location.pathname;rcS.extra=0;rcS.all=false;rcS.top=false;rcS.first=null;rcS.len=0}
  const R=document.documentElement;
  if(!RC.on){if(R.hasAttribute("data-lmp-recent")||rcBar&&rcBar.isConnected)rcClear();return}
  if(!R.hasAttribute("data-lmp-recent"))R.setAttribute("data-lmp-recent","");
  rcStopHook();
  const ts=rcTurns(),msgs=[];
  for(let i=0;i<ts.length;i++)if(rcMsg(ts[i]))msgs.push(i);
- const hideN=rcS.all?0:Math.max(0,msgs.length-(RC.n+rcS.extra));
+ let hideN=rcS.all?0:Math.max(0,msgs.length-(RC.n+rcS.extra));
  let cut=hideN?msgs[hideN]:0;
  while(cut>0&&!rcMsg(ts[cut-1]))cut--; /* khối Thoughts đi liền trước vẫn thuộc về tin được hiện */
+ /* v3.118.120 · lượt AI đang trả lời đổi dạng (trống → chỉ có Thoughts → có chữ) làm số tin đếm được tụt 1 rồi tăng lại
+    → trước đây một tin cũ phía trên bị hiện ra rồi ẩn lại ngay, trên Safari/iPhone (không neo cuộn) trang giật lên tin cũ.
+    Giờ lần quét tự động KHÔNG BAO GIỜ hiện lại tin đã ẩn (trừ khi có lượt bị xóa); chỉ thao tác của bạn mới mở thêm. */
+ const pf=rcS.first&&rcS.first.isConnected?ts.indexOf(rcS.first):-1;
+ if(!force&&!rcS.all&&pf>cut&&ts.length>=rcS.len)cut=pf;
+ let hidN=0;for(const i of msgs)if(i<cut)hidN++;else break;
+ hideN=hidN;
+ rcS.first=ts[cut]||null;rcS.len=ts.length;
+ /* trình duyệt không tự neo cuộn (Safari) → tự bù để chữ đang đọc đứng yên khi tin phía trên bị ẩn/hiện */
+ let ref=null,ref0=0;
+ if(!force&&!RC_ANCH){let ch=false;for(let i=0;i<ts.length;i++)if((i<cut)!==ts[i].hasAttribute("data-lmp-old")){ch=true;break}
+  if(ch){const sc=rcScroller(ts[ts.length-1]),root=sc===document.scrollingElement||sc===document.documentElement||sc===document.body,top=root?0:sc.getBoundingClientRect().top;
+   for(let i=cut;i<ts.length;i++){const r=ts[i].getBoundingClientRect();if(r.height&&r.bottom>top+1){ref={el:ts[i],sc};ref0=r.top;break}}}}
  for(let i=0;i<ts.length;i++){const t=ts[i],old=i<cut;if(old!==t.hasAttribute("data-lmp-old"))old?t.setAttribute("data-lmp-old",""):t.removeAttribute("data-lmp-old")}
  const showBar=hideN>0||(rcS.all&&msgs.length>RC.n);
- if(!showBar){if(rcBar&&rcBar.isConnected)rcBar.remove();return}
- const anchor=ts[cut];if(!anchor||!anchor.parentNode)return;
+ if(!showBar){if(rcBar&&rcBar.isConnected)rcBar.remove();rcFix(ref,ref0);return}
+ const anchor=ts[cut];if(!anchor||!anchor.parentNode){rcFix(ref,ref0);return}
  if(!rcBar)rcBar=rcMake();
  const txt=rcS.all?"Đang hiện cả "+msgs.length+" tin":"Đã ẩn "+hideN+" tin cũ";
  if(rcBar.lmpT.textContent!==txt)rcBar.lmpT.textContent=txt;
@@ -21955,6 +21969,11 @@ function rcRun(force){
  /* giữ đúng số No. trên tem: lượt bị ẩn không còn đếm, thanh này đếm bù */
  const ci=hideN?"turn "+hideN:"none";if(rcBar.style.counterIncrement!==ci)rcBar.style.counterIncrement=ci;
  if(rcBar.parentNode!==anchor.parentNode||rcBar.nextSibling!==anchor)anchor.parentNode.insertBefore(rcBar,anchor);
+ rcFix(ref,ref0);
+}
+function rcFix(ref,y0){
+ if(!ref||!ref.el.isConnected)return;
+ try{const dy=ref.el.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)ref.sc.scrollTop+=dy}catch(e){}
 }
 function rcTick(){const n=E();if(n-rcS.last<350)return;rcS.last=n;rcRun(false);try{rcAutoBack()}catch(e){}}
 /* v3.118.76 · tin cũ do tính năng tự mở (cuộn lên đầu, nhảy tới tin ở xa) tự ẩn lại khi bạn đã đọc xong và cuộn về gần cuối chat.
