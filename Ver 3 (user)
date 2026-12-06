@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.134
+// @version      3.118.135
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.134";
+const __VER="3.118.135";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -12401,7 +12401,7 @@ function stPush(b,name,stats,meta){
  if(meta.tn!=null)snap.tn=meta.tn;
  if(meta.clamp)snap.raw=Object.assign({},stats);
  c.snaps.push(snap);if(meta.clamp)stReclamp(c);if(c.snaps.length>80)c.snaps.splice(0,c.snaps.length-80);
- if(meta.mood)c.mood=xpS(meta.mood,40);
+ if(meta.mood)c.mood=xpS(meta.mood,140);
  b.cur=Object.keys(b.chars).find(k=>b.chars[k]===c)||b.cur;
  return snap;
 }
@@ -12415,7 +12415,7 @@ function stIngestState(cid,o,id,tn){
   if(tn!=null){let fix=false;for(const k in b.chars)for(const s of b.chars[k].snaps)if(s.id===id&&s.tn==null){s.tn=tn;fix=true}if(seen.ev)for(const e of b.ev)if(e.src==="ai"&&e.tn==null&&e.title===seen.ev.title){e.tn=tn;fix=true}if(fix)stSave()}
   return false;
  }
- const T=xpS(o.time,50),Pl=xpS(o.place,50),Ch=xpS(o.chapter,50),Md=xpS(o.mood,40);
+ const T=xpS(o.time,50),Pl=xpS(o.place,50),Ch=xpS(o.chapter,50),Md=xpS(o.mood,140);
  const now=b.now;if(T)now.time=T;if(Pl)now.place=Pl;if(Ch)now.chapter=Ch;if(Md)now.mood=Md;now.at=E();
  let added=null;
  const ev=o.event&&typeof o.event==="object"&&!Array.isArray(o.event)?o.event:null;
@@ -12425,7 +12425,7 @@ function stIngestState(cid,o,id,tn){
  for(const c of chs){
   const st=stMapStats(c.stats,false);if(!Object.keys(st).length)continue;
   const psy={mask:xpS(c.mask||o.mask,320),inner:xpS(c.inner||o.inner,320),impact:xpS(c.impact||o.impact,260)};
-  const snap=stPush(b,xpS(c.who||c.name||o.who,40),st,{id,t:T,why:xpS(c.why||o.why,160),mood:xpS(c.mood||(c===o?Md:""),40),src:"ai",tn,clamp:true,big:(c.big===true||o.big===true||!!(ev&&ev.key===true)),notes:stNotesMap(c.notes||o.notes),psy:(psy.mask||psy.inner||psy.impact)?psy:null});
+  const snap=stPush(b,xpS(c.who||c.name||o.who,40),st,{id,t:T,why:xpS(c.why||o.why,160),mood:xpS(c.mood||(c===o?Md:""),140),src:"ai",tn,clamp:true,big:(c.big===true||o.big===true||!!(ev&&ev.key===true)),notes:stNotesMap(c.notes||o.notes),psy:(psy.mask||psy.inner||psy.impact)?psy:null});
   if(snap)who.push(stCharKey(b,xpS(c.who||c.name||o.who,40)));
  }
  b.log.push({id,at:E(),t:T,p:Pl,ev:added?{title:added.title,emoji:added.emoji}:null,who});
@@ -12440,7 +12440,7 @@ function stIngestRecap(cid,o){
  nev.forEach((e,i)=>stAddEv(b,Object.assign({tn:0},e),"recap",base-(nev.length-i)*1000));
  b.sum=xpT(o.summary,900);b.threads=stList(o.threads,8);b.facts=stList(o.facts,10);
  if(xpS(o.chapter,60))b.now.chapter=xpS(o.chapter,60);
- if(xpS(o.mood,40))b.now.mood=xpS(o.mood,40);
+ if(xpS(o.mood,140))b.now.mood=xpS(o.mood,140);
  if(xpS(o.title,60))b.title=xpS(o.title,60);
  b.up=E();stSave();
 }
@@ -12451,7 +12451,7 @@ function stIngestChar(cid,o){
  c.name=name;c.emoji=xpE(o.emoji,c.emoji||"💗");c.color=xpHex(o.color,c.color||"#e58aa8");c.prof=o;
  let st=stMapStats(o.stats,true);
  if(!Object.keys(st).length&&R.level!=null)st={like:Math.round(stNum(R.level,0,100,0))};
- if(Object.keys(st).length)stPush(b,name,st,{id:ar(JSON.stringify(o)),t:b.now.time||"",why:xpS(o.why||R.feel,160),mood:xpS(o.mood,40),src:"ai",tn:F(C.turn).length});
+ if(Object.keys(st).length)stPush(b,name,st,{id:ar(JSON.stringify(o)),t:b.now.time||"",why:xpS(o.why||R.feel,160),mood:xpS(o.mood,140),src:"ai",tn:F(C.turn).length});
  b.up=E();stSave();
 }
 function stFromCard(o){
@@ -13340,6 +13340,11 @@ function stEvRow(e,k,act){
    xc("span","lmp-sb-t",e.title||"(không tên)"),e.text?xc("p","",e.text):null,e.note?xc("p","lmp-sb-nt",e.note):null),
   act||null);
 }
+/* v3.118.135 · tâm trạng: ngắn → nhãn tròn cạnh tên; dài → dòng riêng, không cắt */
+const stMdS=m=>xpS(m,140);
+function stMdPill(m){const t=stMdS(m);return t&&t.length<=24?xc("span","lmp-sb-md",t):null}
+function stMdBlk(m){const t=stMdS(m);return t&&t.length>24?xc("p","lmp-sb-md is-long",t):null}
+function stMdLong(root,m){const e=stMdBlk(m);if(e)root.append(e)}
 function xpRecap(o,opt){
  opt=opt||{};
  const ev=stEvents(o),th=stList(o.threads,8),fa=stList(o.facts,10),b=stBoard(barsId()),m=XP_META.recap;
@@ -13347,7 +13352,8 @@ function xpRecap(o,opt){
  root.append(h("div",{class:"lmp-sb-hd"},
   h("span",{class:"lmp-xpk-i is-sm",style:"background:linear-gradient(150deg,"+m.g[0]+","+m.g[1]+")"},xpIcon("recap",26)),
   h("div",{},xc("span","lmp-sb-t",xpS(o.title,60)||"Bảng nhớ truyện"),xc("small","",xpS(o.chapter,60)||"Tóm tắt đến thời điểm này")),
-  xpS(o.mood,40)?xc("span","lmp-sb-md",xpS(o.mood,40)):null));
+  stMdPill(o.mood)));
+ stMdLong(root,o.mood);
  const sm=xpT(o.summary,900);if(sm)root.append(xc("p","lmp-sb-sm",sm));
  if(ev.length){
   const ol=h("ol",{class:"lmp-sb-tl"});
@@ -13393,7 +13399,8 @@ function xpChar(o,opt){
  root.append(h("div",{class:"lmp-ch-top"},
   xc("span","lmp-ch-av",xpE(o.emoji,"💗")),
   h("div",{},xc("span","lmp-ch-nm",name),meta?xc("small","",meta):null),
-  xpS(o.mood,40)?xc("span","lmp-sb-md",xpS(o.mood,40)):null));
+  stMdPill(o.mood)));
+ stMdLong(root,o.mood);
  if(xpS(o.tagline,160))root.append(xc("p","lmp-ch-q","“"+xpS(o.tagline,160)+"”"));
  if(!opt.compact&&items.length){
   const bd=stBond(m);
@@ -13820,7 +13827,8 @@ function stOpenStats(){
    kids.push(h("div",{class:"lmp-hero",style:"--c:"+col+";--c2:"+xpMix(col,"#ffffff",.78)},
     h("div",{class:"lmp-ch-top"},xc("span","lmp-ch-av",c.emoji),
      h("div",{},xc("span","lmp-ch-nm",c.name),xc("small","",[c.prof&&xpS(c.prof.title,40),(allEst?ST_SRC.est:ST_SRC[last.src]||ST_SRC.ai)+" · "+stAgo(last.at),last.t].filter(Boolean).join(" · "))),
-     c.mood?xc("span","lmp-sb-md",c.mood):null),
+     stMdPill(c.mood)),
+    stMdPill(c.mood)?null:stMdBlk(c.mood),
     bd!=null?h("div",{class:"lmp-bond",style:"--p:"+Math.max(0,Math.min(100,+bd||0))+"%"},h("span",{class:"lmp-rg-w is-big"},stRing(bd,col,76,7),xc("span","lmp-rg-v is-big",String(bd))),
      h("div",{},xc("span","lmp-bond-t","Độ gắn bó"),xc("small","lmp-bond-s",stBand(bd)+" · trung bình thân mật, hảo cảm, tin tưởng"),bp!=null?stDl(bd-bp):null)):null,
     last.why&&last.src!=="est"&&last.src!=="read"?xc("p","lmp-ch-fe","“"+last.why+"”"):null));
@@ -21331,7 +21339,8 @@ ms-chat-turn p[data-lmp-dir],ms-chat-turn li[data-lmp-dir]{display:none!importan
 .lmp-sb-hd>div{flex:1;min-width:0}
 .lmp-sb-t{display:block;font:800 14px/1.3 var(--font-ui);color:var(--ink)}
 .lmp-sb-hd small{display:block;margin-top:2px;font:600 10.5px/1.3 var(--font-mono);color:var(--text-muted)}
-.lmp-sb-md{flex:none;max-width:44%;padding:5px 11px;border-radius:999px;background:var(--butter);color:var(--on-butter);font:700 10.5px/1.2 var(--font-ui);text-align:center}
+.lmp-sb-md{flex:none;max-width:44%;padding:5px 11px;border-radius:999px;background:var(--butter);color:var(--on-butter);font:700 10.5px/1.2 var(--font-ui);text-align:center;overflow-wrap:anywhere}
+.lmp-sb-md.is-long{display:block;max-width:none;margin:12px 0 0;padding:8px 13px;border-radius:14px;font:700 12px/1.45 var(--font-ui);text-align:left}
 .lmp-sb-sm{margin:12px 0 2px;padding:11px 13px;border-radius:16px;background:color-mix(in srgb,var(--sky) 18%,transparent);border:1px solid color-mix(in srgb,var(--sky) 38%,var(--line));font:13px/1.6 var(--font-ui)}
 .lmp-sb-tl{position:relative;list-style:none;margin:10px 0 2px;padding:0}
 .lmp-sb-tl::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;border-radius:2px;background:linear-gradient(to bottom,transparent,var(--line-strong) 8%,var(--line-strong) 92%,transparent)}
