@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.157
+// @version      3.118.159
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.157";
+const __VER="3.118.159";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -22024,6 +22024,16 @@ const RC=(()=>{const v=sget("recent",null);return{on:!(v&&v.on===false),n:v&&isN
 const rcSave=()=>sset("recent",{on:RC.on,n:RC.n});
 const rcS={path:"",extra:0,all:false,last:0,top:false,away:false,first:null,len:0,more:false};
 /* cuộn do chính script gây ra (bù vị trí, thu gọn, ẩn lại) không được tính là bạn đang lướt lên */
+/* v3.118.159 · bạn đang chạm / vuốt / lăn chuột / trang còn trôi theo đà (≤0,8s) → script KHÔNG tự đổi vị trí cuộn,
+   không ẩn/hiện tin, không bọc lại chữ (mọi việc đó đợi bạn dừng tay rồi mới làm) */
+let uiLastT=0,uiTouch=false;
+const uiBusy=()=>uiTouch||E()-uiLastT<800;
+try{const o={capture:true,passive:true},mk=()=>{uiLastT=E()};
+ for(const ev of["wheel","touchmove","scroll"])addEventListener(ev,mk,o);
+ addEventListener("keydown",e=>{if(/^(Arrow|Page|Home|End| )/.test(e.key)&&!(e.target&&e.target.closest&&e.target.closest("textarea,input,[contenteditable]")))mk()},o);
+ addEventListener("touchstart",()=>{uiTouch=true;mk()},o);
+ for(const ev of["touchend","touchcancel"])addEventListener(ev,e=>{if(!e.touches||!e.touches.length)uiTouch=false;mk()},o);
+}catch(e){}
 const rcUp={t:0,at:0,u:0};const rcQuiet=()=>{rcUp.at=E();if(rcUp.t){clearTimeout(rcUp.t);rcUp.t=0}};
 const RC_ANCH=(()=>{try{return CSS.supports("overflow-anchor","auto")}catch(e){return false}})();
 let rcBar=null;
@@ -22064,6 +22074,7 @@ function rcMake(){
 }
 function rcRun(force){
  if(!inited||!document.body)return;
+ if(!force&&uiBusy())return; /* đợi bạn dừng tay (rcTick thử lại sau) */
  if(location.pathname!==rcS.path){rcS.path=location.pathname;rcS.extra=0;rcS.all=false;rcS.top=false;rcS.first=null;rcS.len=0;rcS.more=false}
  const R=document.documentElement;
  if(!RC.on){if(R.hasAttribute("data-lmp-recent")||rcBar&&rcBar.isConnected)rcClear();return}
@@ -22112,6 +22123,7 @@ function rcTick(){const n=E();if(n-rcS.last<350)return;rcS.last=n;rcRun(false);t
 const rcAutoOpen=()=>(rcS.all&&rcS.top)||(!rcS.all&&rcS.more&&rcS.extra>0);
 function rcEditing(){const a=document.activeElement;return!!(a&&a.closest&&a.closest("ms-chat-turn")&&a.matches("textarea,input,[contenteditable]"))}
 function rcAutoBack(){
+ if(uiBusy())return;
  if(!RC.on||!rcAutoOpen()||rcHoldN||rcStop.touch||document.hidden||rcEditing())return;
  const ts=rcTurns();if(!ts.length)return;
  const last=ts[ts.length-1],sc=rcScroller(last);if(!sc)return;
@@ -22247,7 +22259,7 @@ function rcNear(){
  /* chỉ khi bạn đang tự cuộn (chạm/vuốt/lăn chuột/phím trong 1,5 giây qua) — mở trang mà thanh đã ở gần thì không tự hiện */
  if(rcUp.t||!RC.on||rcS.all||E()-rcUp.u>1500)return;
  const wait=Math.max(90,520-(E()-rcUp.at));
- rcUp.t=setTimeout(()=>{rcUp.t=0;if(E()-rcUp.at<500){rcNear();return}try{rcAutoMore()}catch(e){Rt(e)}
+ rcUp.t=setTimeout(()=>{rcUp.t=0;if(E()-rcUp.at<500||uiBusy()){rcUp.u=E();rcNear();return}try{rcAutoMore()}catch(e){Rt(e)}
   /* hiện thêm rồi mà thanh vẫn còn gần (tin ngắn) → trình duyệt không báo lại, tự kiểm tra thêm một nhịp */
   requestAnimationFrame(()=>{try{if(rcBar&&rcBar.isConnected&&!rcS.all){const r=rcBar.getBoundingClientRect(),sc=rcScroller(rcBar),root=sc===document.scrollingElement||sc===document.documentElement||sc===document.body,vh=root?innerHeight:sc.clientHeight,top=root?0:sc.getBoundingClientRect().top;if(r.bottom>top-vh*.7&&r.top<top+vh)rcNear()}}catch(e){}})
  },wait);
@@ -23411,6 +23423,7 @@ function wallTick(){
 const embSig=new WeakMap();let embLast=0;
 const EMB_SKIP="code,pre,h1,h2,h3,h4,h5,h6,ms-thought-chunk,ms-chat-turn-options,.actions-container,.author-label,.timestamp,[data-lmp],em,i,strong,b,a,button,svg,mat-icon,.material-symbols-outlined,.material-symbols-rounded,ms-code-block,table";
 function embScan(){
+ if(uiBusy())return;
  const n=E();if(n-embLast<1200)return;embLast=n;
  for(const t of document.querySelectorAll("ms-chat-turn:not([data-lmp-old])")){
   if(t.closest("[data-lmp]"))continue;
@@ -23465,6 +23478,7 @@ function dlgTurn(t){
  return seg.length;
 }
 function dlgScan(){
+ if(uiBusy())return;
  const g=look&&look.sty&&look.sty.dlg;if(!g||!g.t){dlgOff();return}
  const n=E();if(DLG.on&&n-DLG.last<1200)return;DLG.last=n;DLG.on=true;
  /* tin AI đang viết dở: chờ viết xong mới bọc (AI Studio còn đang thay chữ trong đó) */
