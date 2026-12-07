@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-07-c",
+    "title": "Celestial mượt hơn trên máy yếu (v3.118.161)",
+    "date": "07/12/2026",
+    "body": "Hi bồ, sau 7749 lượt chỉnh code, bản này Celestial đã chạy mượt hơn khá nhiều, nhất là với chat dài và máy cấu hình yếu.\n\n✦ Mượt hơn ở đâu\n\n• Cuộn chat không còn khựng, kể cả chat dài cả trăm tin.\n• Lúc AI đang viết, trang đỡ giật.\n• Gõ phím trong ô chat nhẹ hơn.\n• Dọn thinking quét và xóa nhanh hơn, không còn đứng hình giữa chừng.\n• Đang chạm, vuốt hay lăn chuột thì màn hình không tự kéo trang lên xuống nữa.\n\n✦ Tự giảm tải cho máy yếu\n\nNếu mục Hiệu năng đang để \"Tự động\" (mặc định), máy cấu hình yếu sẽ tự chuyển sang chế độ Tiết kiệm giống điện thoại: tắt kính mờ, họa tiết nhấp nháy chuyển sang phát sáng tĩnh. Máy yếu ở đây là máy có từ 4 nhân CPU trở xuống hoặc từ 4GB RAM trở xuống. Bố cục và tính năng vẫn đầy đủ.\n\nMáy khỏe mà vẫn muốn giữ chất lượng cao thì vào ⚙ → Tùy chỉnh giao diện → Hiệu năng → chọn \"Chất lượng\".\n\n✦ Cập nhật\nLàm như thông báo trước: Tampermonkey → Kiểm tra các cập nhật, hoặc Stay → Check for updates, rồi tải lại trang chat.\n\nCảm ơn bồ 🐄💗"
+  },
+  {
     "id": "2026-12-07-b",
     "title": "Thêm Kaomoji 🐄 & hướng dẫn sử dụng",
     "date": "07/12/2026",
