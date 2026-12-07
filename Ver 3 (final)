@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.152
+// @version      3.118.153
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.152";
+const __VER="3.118.153";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -22875,10 +22875,10 @@ function bldScan(force){
    (xanh = AI, vàng = bạn) đặt đúng vị trí trong chat; các lượt đang trên màn hình sáng lên; ô mờ là khung đang xem.
    Chạm một vạch → nhảy tới lượt đó · kéo dọc thanh → tua nhanh, có thẻ nhỏ báo No. và mấy chữ đầu.
    Tắt/bật ở ⚙ Hệ thống → “Thanh mốc lượt chat” (tắt thì trả lại thanh cuộn của AI Studio). */
-const RL={on:sget("rail:on",true)!==false,sep:sget("rail:sep",true)!==false,el:null,tr:null,th:null,mk:null,tip:null,css:null,sc:null,items:[],H:1,vh:1,sig:"",built:0,raf:0,drag:null,hov:0};
+const RL={on:sget("rail:on",false)===true,sep:sget("rail:sep",true)!==false,el:null,tr:null,th:null,mk:null,tip:null,css:null,sc:null,items:[],H:1,vh:1,sig:"",built:0,raf:0,drag:null,hov:0};
 const RL_CSS=`
 .lmp-rail,.lmp-rail-tip{--rl-a:var(--sky-deep,#5b8fd0)}
-.lmp-rail{position:fixed;z-index:40;width:20px;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.lmp-rail{position:fixed;z-index:40;width:20px;display:none;contain:layout style size;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lmp-rail.is-on{display:block}
 .lmp-rail-tr{position:absolute;top:0;bottom:0;left:50%;width:1px;margin-left:-.5px;background:color-mix(in srgb,var(--rl-a) 24%,transparent)}
 .lmp-rail-th{position:absolute;left:50%;width:8px;margin-left:-4px;top:0;min-height:22px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 36%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rl-a) 55%,transparent);pointer-events:none;z-index:1;transition:width .16s ease,margin .16s ease,background-color .16s ease}
@@ -22910,16 +22910,20 @@ html[data-lmp-rail] [data-lmp-rlsc]::-webkit-scrollbar{display:none!important;wi
 html[data-lmp-rail] :is(ms-prompt-scrollbar,ms-items-scrollbar,[data-lmp-rlhide]){display:none!important}
 /* v3.118.150 · tách khỏi thanh cuộn: thanh cuộn của trang giữ nguyên ở mép phải, thanh mốc đứng riêng ngay bên trái nó (không có ô kéo cuộn, lượt đang xem tô đậm) */
 .lmp-rail.is-sep .lmp-rail-th{display:none}
+.lmp-rail-ob{display:none;position:absolute;left:50%;width:14px;margin-left:-7px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rl-a) 26%,transparent);pointer-events:none}
+.lmp-rail.is-sep .lmp-rail-ob{display:block}
 .lmp-rail.is-sep .lmp-rail-tr{width:2px;margin-left:-1px;border-radius:2px;background:color-mix(in srgb,var(--rl-a) 15%,transparent)}
 .lmp-rail.is-sep .lmp-rail-mk>span.on{background:color-mix(in srgb,var(--rl-a) 80%,transparent);transform:scale(1.15)}
 .lmp-rail.is-sep .lmp-rail-mk.tk>span.on{background:color-mix(in srgb,var(--rl-a) 88%,transparent);transform:scaleX(1.25)}
 .lmp-rail.is-sep .lmp-rail-mk>span.hv,.lmp-rail.is-sep .lmp-rail-mk.tk>span.hv{background:var(--pop,#e58aa8)}
 /* v3.118.152 · thanh cuộn riêng (luôn hiện, sát mép phải) đứng cạnh thanh mốc */
-.lmp-rsb{--rl-a:var(--sky-deep,#5b8fd0);position:fixed;z-index:40;width:12px;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.lmp-rsb{--rl-a:var(--pop-deep,var(--pop,#d4789a));position:fixed;z-index:40;width:12px;display:none;contain:layout style size;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .lmp-rsb.is-on{display:block}
-.lmp-rsb-tr{position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 12%,transparent)}
-.lmp-rsb-th{position:absolute;left:50%;top:0;width:6px;margin-left:-3px;min-height:28px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 62%,transparent);box-shadow:0 0 0 1px rgb(255 255 255 / .6);transition:width .16s ease,margin .16s ease,background-color .16s ease}
-.lmp-rsb:hover .lmp-rsb-th,.lmp-rsb.is-drag .lmp-rsb-th{width:8px;margin-left:-4px;background:var(--rl-a)}
+.lmp-rsb-tr{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 55%,transparent)}
+.lmp-rsb-tr::before,.lmp-rsb-tr::after{content:"";position:absolute;left:50%;width:6px;height:10px;margin-left:-3px;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 70%,transparent)}
+.lmp-rsb-tr::before{top:0}.lmp-rsb-tr::after{bottom:0}
+.lmp-rsb-th{position:absolute;left:50%;top:0;width:8px;margin-left:-4px;min-height:32px;box-sizing:border-box;border-radius:999px;background:color-mix(in srgb,var(--rl-a) 30%,var(--bg-card,#fff));border:1.5px solid color-mix(in srgb,var(--rl-a) 80%,transparent);box-shadow:0 1px 4px rgb(0 0 0 / .12);will-change:top;transition:width .16s ease,margin .16s ease,background-color .16s ease}
+.lmp-rsb:hover .lmp-rsb-th,.lmp-rsb.is-drag .lmp-rsb-th{width:10px;margin-left:-5px;background:color-mix(in srgb,var(--rl-a) 55%,var(--bg-card,#fff))}
 @media (prefers-reduced-motion:reduce){.lmp-rail-th,.lmp-rail-mk>span,.lmp-rsb-th{transition:none}}
 `;
 const rlUser=t=>t.classList.contains("lmp-user")||t.getAttribute("data-turn-role")==="User"||!!t.querySelector(".chat-turn-container.user");
@@ -22943,7 +22947,8 @@ function rlBuildEls(){
  if(RL.el)return;
  RL.css=h("style",{"data-lmp":"rail-css"});RL.css.textContent=RL_CSS;(document.head||document.documentElement).append(RL.css);
  RL.th=h("div",{class:"lmp-rail-th"});RL.mk=h("div",{class:"lmp-rail-mk"});
- RL.tr=h("div",{class:"lmp-rail-tr"},RL.th,RL.mk);
+ RL.ob=h("div",{class:"lmp-rail-ob"});
+ RL.tr=h("div",{class:"lmp-rail-tr"},RL.ob,RL.th,RL.mk);
  RL.el=h("div",{class:"lmp-rail","data-lmp":"rail",role:"scrollbar","aria-orientation":"vertical","aria-label":"Mốc từng lượt chat — chạm để nhảy, kéo để tua"},RL.tr);
  RL.tip=h("div",{class:"lmp-rail-tip","data-lmp":"rail-tip","aria-hidden":"true"});
  RL.el.addEventListener("pointerdown",rlDown);
@@ -22964,7 +22969,7 @@ function rlOff(){
  for(const e of document.querySelectorAll("[data-lmp-rlhide]"))e.removeAttribute("data-lmp-rlhide");
  if(RL.el)RL.el.classList.remove("is-on");if(RL.sb)RL.sb.classList.remove("is-on");rlTip(null);RL.items=[];RL.sig="";
 }
-function rlDestroy(){rlOff();cancelAnimationFrame(RL.raf);for(const e of[RL.el,RL.sb,RL.tip,RL.css])try{e&&e.remove()}catch(x){}RL.el=RL.tr=RL.th=RL.mk=RL.tip=RL.css=RL.sb=RL.sbT=null}
+function rlDestroy(){rlOff();cancelAnimationFrame(RL.raf);for(const e of[RL.el,RL.sb,RL.tip,RL.css])try{e&&e.remove()}catch(x){}RL.el=RL.tr=RL.th=RL.ob=RL.mk=RL.tip=RL.css=RL.sb=RL.sbT=null}
 /* thanh mới của AI Studio (nếu có): phần tử ms-* hẹp và cao, tên có scroll/nav/minimap, nằm cạnh khung chat */
 function rlHideNative(sc){
  const box=sc.parentElement&&sc.parentElement.parentElement||sc.parentElement;if(!box)return;
@@ -22979,9 +22984,10 @@ function rlHideNative(sc){
 function rlMeasure(force){
  const sc=RL.sc;if(!sc)return;
  const ts=Array.from(sc.querySelectorAll("ms-chat-turn")).filter(t=>!t.classList.contains("lmp-thought-only"));
- const H=Math.max(1,sc.scrollHeight),trH=Math.round(RL.tr.getBoundingClientRect().height)||600,sig=ts.length+"|"+H+"|"+sc.clientHeight+"|"+trH;
- if(!force&&sig===RL.sig)return;
- const n=E();if(!force&&n-RL.built<450&&RL.items.length)return;
+ const H=Math.max(1,sc.scrollHeight),trH=Math.round(RL.sbH||RL.tr.getBoundingClientRect().height)||600,oc=ts.reduce((k,t)=>k+(t.hasAttribute("data-lmp-old")?1:0),0),sig=ts.length+"|"+oc+"|"+sc.clientHeight+"|"+trH;
+ /* v3.118.153 · chống giật: chỉ đo lại ngay khi số lượt / khung đổi; chat chỉ dài thêm (AI đang trả lời) thì đo thưa — 1,5s, lúc đang chạy 4s */
+ const n=E();
+ if(!force){if(sig===RL.sig&&Math.abs(H-RL.H)<=2)return;if(n-RL.built<(sig===RL.sig?(Wt()?4000:1500):450)&&RL.items.length)return}
  RL.sig=sig;RL.built=n;RL.H=H;RL.T=trH;
  const top0=sc.getBoundingClientRect().top-sc.scrollTop,items=[];
  /* v3.118.149 · lượt cũ đang bị “chỉ hiện N tin gần nhất” ẩn đi vẫn có mốc (mờ hơn), xếp đúng thứ tự từ No.01; chạm vào → tự mở tin cũ rồi nhảy tới */
@@ -22997,6 +23003,8 @@ function rlMeasure(force){
  /* các mốc cách đều nhau theo THỨ TỰ lượt (không theo độ dài tin); chat dài thì thưa bớt cho thoáng */
  const N=items.length,gap=N>1?trH/(N-1):99,tk=gap<14;
  RL.mk.classList.toggle("tk",tk);if(tk)RL.mk.style.setProperty("--tk-h",Math.max(1,Math.min(3,gap*.5)).toFixed(1)+"px");else RL.mk.style.removeProperty("--tk-h");
+ const prev=RL.items;
+ if(prev.length===N&&prev.every((x,i)=>x.t===items[i].t&&x.old===items[i].old&&x.el)){items.forEach((it,i)=>{it.el=prev[i].el;it.el.classList.remove("hv")});RL.items=items;rlPaint();return}
  const frag=document.createDocumentFragment();
  items.forEach((it,i)=>{
   const s=document.createElement("span");s.className=(it.u?"u":"")+(it.old?" old":"");
@@ -23016,6 +23024,7 @@ function rlLayout(){
  /* tách riêng: thanh cuộn (12px) sát mép phải, thanh mốc (20px) ngay bên trái nó */
  RL.el.classList.toggle("is-sep",RL.sep);
  const R0=Math.min(innerWidth,right),sbL=R0-12;
+ RL.sbH=Math.round(bot-top);
  if(RL.sb){const q=RL.sb.style;q.top=Math.round(top)+"px";q.height=Math.round(bot-top)+"px";q.left=Math.round(sbL)+"px";RL.sb.classList.toggle("is-on",RL.sep)}
  const st=RL.el.style,v=[Math.round(top)+"px",Math.round(bot-top)+"px",Math.round(RL.sep?sbL-21:Math.min(innerWidth-20,right-10))+"px"];
  if(st.top!==v[0])st.top=v[0];if(st.height!==v[1])st.height=v[1];if(st.left!==v[2])st.left=v[2];
@@ -23039,14 +23048,16 @@ function rlS(u){
 function rlPaint(){
  const sc=RL.sc;if(!sc||!RL.th)return;
  const H=Math.max(1,sc.scrollHeight),a=sc.scrollTop,vh=sc.clientHeight;RL.vh=vh;
- if(Math.abs(H-RL.H)>2){RL.sig="";rlMeasure(false)}
+ if(Math.abs(H-RL.H)>2&&!RL.mq){RL.mq=setTimeout(()=>{RL.mq=0;try{rlMeasure(false)}catch(e){}},300)}
  const N=RL.items.length,T=RL.T||600;
  let top=0,hh=Math.min(T,22);
  if(N>1){const u0=rlU(a),u1=rlU(a+vh);top=u0/(N-1)*T;hh=Math.max(22,(u1-u0)/(N-1)*T)}
  hh=Math.min(hh,T);top=Math.max(0,Math.min(top,T-hh));
- RL.th.style.top=top.toFixed(1)+"px";RL.th.style.height=hh.toFixed(1)+"px";
- const b=a+vh;
- for(const it of RL.items){const on=it.y<b&&it.y+it.h>a;if(it.el.classList.contains("on")!==on)it.el.classList.toggle("on",on)}
+ const tp=top.toFixed(1)+"px",tz=hh.toFixed(1)+"px";if(RL.th.style.top!==tp)RL.th.style.top=tp;if(RL.th.style.height!==tz)RL.th.style.height=tz;
+ /* v3.118.153 · lượt đang xem: 1 dải sáng sau các vạch thay vì đổi class từng vạch (đổi class hàng trăm vạch mỗi khung hình gây giật) */
+ if(RL.ob){const b=a+vh;let i0=-1,i1=-1;for(let i=0;i<N;i++){const it=RL.items[i];if(it.y<b&&it.y+it.h>a){if(i0<0)i0=i;i1=i}else if(i0>=0)break}
+  let ot="0px",oh="0px";if(i0>=0&&N>1){const y0=i0/(N-1)*T,y1=i1/(N-1)*T;ot=(y0-7).toFixed(1)+"px";oh=(y1-y0+14).toFixed(1)+"px"}
+  if(RL.ob.style.top!==ot)RL.ob.style.top=ot;if(RL.ob.style.height!==oh)RL.ob.style.height=oh}
  rsbPaint();
 }
 function rlAt(y){
@@ -23114,9 +23125,9 @@ function rlDown(ev){
 /* thanh cuộn riêng: vị trí ô kéo theo đúng tỉ lệ cuộn (không theo mốc) */
 function rsbPaint(){
  const sc=RL.sc,sb=RL.sb;if(!sc||!sb||!RL.sep)return;
- const T=sb.clientHeight||1,H=Math.max(1,sc.scrollHeight),vh=sc.clientHeight,hh=Math.min(T,Math.max(28,vh/H*T)),mx=Math.max(1,H-vh);
- RL.sbT.style.height=hh.toFixed(1)+"px";RL.sbT.style.top=((Math.min(mx,sc.scrollTop)/mx)*(T-hh)).toFixed(1)+"px";
- sb.style.visibility=H>vh+4?"":"hidden";
+ const T=RL.sbH||1,H=Math.max(1,sc.scrollHeight),vh=sc.clientHeight,hh=Math.min(T,Math.max(32,vh/H*T)),mx=Math.max(1,H-vh);
+ const tz=hh.toFixed(1)+"px",tp=((Math.min(mx,sc.scrollTop)/mx)*(T-hh)).toFixed(1)+"px",vis=H>vh+4?"":"hidden";
+ if(RL.sbT.style.height!==tz)RL.sbT.style.height=tz;if(RL.sbT.style.top!==tp)RL.sbT.style.top=tp;if(sb.style.visibility!==vis)sb.style.visibility=vis;
 }
 function rsbDown(ev){
  const sc=RL.sc;if(!sc||ev.button>0)return;
