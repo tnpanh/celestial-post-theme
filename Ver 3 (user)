@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.144
+// @version      3.118.145
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.144";
+const __VER="3.118.145";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -23405,29 +23405,47 @@ function init(){
    Mỗi mặt: [mặt, từ khóa riêng (cách nhau bằng dấu cách), ngữ điệu riêng nếu khác nhóm] */
 const KAO=[
  {id:"vui",n:"Vui vẻ",e:"(＾▽＾)",k:"vui cuoi haha",t:"giọng vui vẻ, hớn hở, tươi tắn",f:[
-  ["(＾▽＾)","cuoi"],["(≧▽≦)","haha cuoito"],["(*^▽^*)","vuive"],["ヽ(・∀・)ﾉ","yay"],["٩(◕‿◕)۶","hihi"],["(๑˃ᴗ˂)ﻭ","phankhich","giọng phấn khích, hào hứng"],["(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧","lapanh","giọng phấn khích, hào hứng"],["(っ˘ω˘ς )","manmuon","giọng mãn nguyện, thư thái"],["(˙▿˙)","ngo"],["＼(＾▽＾)／","hoanho"]]},
+  ["(＾▽＾)","cuoi"],["(≧▽≦)","haha cuoito"],["(*^▽^*)","vuive"],["ヽ(・∀・)ﾉ","yay"],["٩(◕‿◕)۶","hihi"],["(๑˃ᴗ˂)ﻭ","phankhich","giọng phấn khích, hào hứng"],["(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧","lapanh","giọng phấn khích, hào hứng"],["(っ˘ω˘ς )","manmuon","giọng mãn nguyện, thư thái"],["(˙▿˙)","ngo"],["＼(＾▽＾)／","hoanho"],["(◕‿◕)","tuoi"],["(^▽^)","vuivui"],["(✿◠‿◠)","tuoitan"],["(•‿•)","mim"],["(＾ｖ＾)","hehe"],["ヽ(✿ﾟ▽ﾟ)ノ","nhayco","giọng phấn khích, hào hứng"],["(ᗒᗨᗕ)","sungsuong"],["(＾▽＾)／","giotay"],["٩(｡•́‿•̀｡)۶","haohung","giọng phấn khích, hào hứng"],["(≧◡≦)","khoaichi"],["(*´▽`*)","mantoi","giọng mãn nguyện, thư thái"],["ヾ(＾∇＾)","hihihi"],["(✯◡✯)","longlanh"],["(☆▽☆)","saosang","giọng phấn khích, hào hứng"],["(^_^)","binhyen"],["(o^▽^o)","tuoicuoi"],["(⌒▽⌒)☆","raro"],["(*≧ω≦*)","khoaiqua"],["ヽ(>∀<☆)ノ","reo","giọng phấn khích, hào hứng"],["(⌒‿⌒)","cuoinhe"]]},
  {id:"ngai",n:"Ngại ngùng",e:"(⁄ ⁄•⁄ω⁄•⁄ ⁄)",k:"ngai thenthung doimat",t:"giọng ngại ngùng, bẽn lẽn, hơi lúng túng, đỏ mặt",f:[
-  ["(⁄ ⁄•⁄ω⁄•⁄ ⁄)","domat"],["(〃▽〃)","ngaiqua"],["(/ω＼)","chemat"],["(*/ω＼*)","xauho"],["(〃ω〃)","benlen"],["(◡‿◡✿)","dutdat"],["(⸝⸝⸝°_°⸝⸝⸝)","lungtung","giọng lúng túng, bối rối, không biết nói gì"],["(//▽//)","ngaingung"],["(｡•́︿•̀｡)","rutre","giọng rụt rè, e dè, nhỏ nhẹ"]]},
+  ["(⁄ ⁄•⁄ω⁄•⁄ ⁄)","domat"],["(〃▽〃)","ngaiqua"],["(/ω＼)","chemat"],["(*/ω＼*)","xauho"],["(〃ω〃)","benlen"],["(◡‿◡✿)","dutdat"],["(⸝⸝⸝°_°⸝⸝⸝)","lungtung","giọng lúng túng, bối rối, không biết nói gì"],["(//▽//)","ngaingung"],["(｡•́︿•̀｡)","rutre","giọng rụt rè, e dè, nhỏ nhẹ"],["(〃∀〃)","ngaingai"],["(⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)","hongma"],["(*ﾉωﾉ)","giaumat"],["(ノ_ノ)","nupmat"],["(´,,•ω•,,)","lenen"],["(*μ_μ)","cuidau"],["(〃＾▽＾〃)","ngaicuoi"],["(//ω//)","hongtai"],["(///▽///)","dochin"],["(⁄ ⁄•⁄-⁄•⁄ ⁄)","engai"],["(*/▽＼*)","bitmat"],["(〃´∀`)","thenthungqua"],["(ﾉ*>∀<)ﾉ♡","ngaiyeu"],["(｡>﹏<｡)","hoingai"],["(⸝⸝ᵕᴗᵕ⸝⸝)","ehe"],["(˶ᵔ ᵕ ᵔ˶)","dihong"],["(*ﾟーﾟ)ゞ","gaidau","giọng ngượng nghịu, gãi đầu cười trừ"],["(・・;)","ngapngung"],["(〃ﾉωﾉ)","naptay"],["(◞‸◟；)","nhutnhat","giọng rụt rè, e dè, nhỏ nhẹ"]]},
  {id:"doi",n:"Dỗi hờn",e:"(｀ε´)",k:"doi hon gianlay",t:"giọng dỗi hờn, giận lẫy, nói ngược ý, ngầm mong được dỗ dành",f:[
-  ["(｀ε´)","phong"],["(￣^￣)","hu"],["(｀へ´)","choc","giọng cố tình chọc tức, dỗi ra mặt"],["(・へ・)","bialay"],["(╯︵╰,)","tuithan","giọng tủi thân, ấm ức"],["(¬､¬)","khongthem"],["(￣ヘ￣)","hung"],["(っ- ‸ – ς)","doihon"],["(︶^︶)","quaydi"]]},
+  ["(｀ε´)","phong"],["(￣^￣)","hu"],["(｀へ´)","choc","giọng cố tình chọc tức, dỗi ra mặt"],["(・へ・)","bialay"],["(╯︵╰,)","tuithan","giọng tủi thân, ấm ức"],["(¬､¬)","khongthem"],["(￣ヘ￣)","hung"],["(っ- ‸ – ς)","doihon"],["(︶^︶)","quaydi"],["(￣︿￣)","xiu"],["( ` ω ´ )","phungphiu"],["(・`ω´・)","doinhe"],["(๑•̀ㅁ•́๑)","phongma"],["( •̀ - •́ )","khongchoi"],["(¬ε¬)","bimoi"],["(`ε´ )","chumoi"],["(；￣Д￣)","hungnhe"],["(＞︿＜)","ammuc","giọng tủi thân, ấm ức"],["(ᗒᗣᗕ)՞","oaoa"],["( ˘･з･)","traumoi"],["(￣ε￣)","chumo"],["(´ε｀ )","hondoi"],["(-.-)","lomo"],["(｀^´)","hutmui"],["(￣ヘ￣;)","bucdoi"],["(ꏿ﹏ꏿ;)","tutui","giọng tủi thân, ấm ức"],["(´-ε-`)","giandoi"],["(・ε・`)","kemvui"],["(｀Д´)","hamhuc"]]},
  {id:"mia",n:"Mỉa mai · Khinh bỉ",e:"(¬_¬ )",k:"mia khinh nghingo coithuong",t:"giọng mỉa mai, nghi ngờ, ngầm coi thường",f:[
-  ["(¬_¬ )","nghi"],["(￣_￣)","nhin"],["(¬‿¬ )","cuoikhay","giọng cười khẩy, châm chọc"],["( ͡° ͜ʖ ͡°)","guongnhin","giọng ẩn ý, nham hiểm vui vẻ"],["(￢_￢)","lieu"],["(￣ー￣)","khinh"],["┐(￣ー￣)┌","biet","giọng khinh khỉnh, ra vẻ đã biết trước"],["(눈‸눈)","coithuong"],["(・_・ヾ","hoaitai","giọng hoài nghi, khó tin"]]},
+  ["(¬_¬ )","nghi"],["(￣_￣)","nhin"],["(¬‿¬ )","cuoikhay","giọng cười khẩy, châm chọc"],["( ͡° ͜ʖ ͡°)","guongnhin","giọng ẩn ý, nham hiểm vui vẻ"],["(￢_￢)","lieu"],["(￣ー￣)","khinh"],["┐(￣ー￣)┌","biet","giọng khinh khỉnh, ra vẻ đã biết trước"],["(눈‸눈)","coithuong"],["(・_・ヾ","hoaitai","giọng hoài nghi, khó tin"],["(￢‿￢ )","nhech"],["( ¬‿¬)","cuoinhech"],["(￣ー￣)ｂ","gioighe","giọng khen mỉa, châm biếm"],["( ͡° ʖ̯ ͡°)","chechan"],["(¬‿¬)σ","chi"],["(￣、￣)","xi"],["(ーー;)","ngaongan"],["(｀_´)ゞ","vangsep","giọng vâng dạ mỉa mai, không phục"],["(¬ ¬ )","liec"],["( ¬_¬)ﾉ","thoidi"],["(￣∇￣)","dacy"],["┐(‘～` )┌","kecha"],["(ಠ_ಠ)","nhinkhinh"],["(ಠ‿ಠ)","cuoigian"],["(ಠ ͜ʖಠ)","nghisau"],["(¬_¬)ﾉ","xuidi"],["( ¬ω¬)","mamia"],["(˘･_･˘)","thatsao","giọng hoài nghi, khó tin"],["(◔_◔)","daomat"],["( ˙꒳˙ )","oh"]]},
  {id:"nguy",n:"Nguy hiểm · Sát khí",e:"(눈_눈)",k:"satkhi nguyhiem dedoa lanh",t:"giọng lạnh lùng, đe dọa, sát khí ngầm",f:[
-  ["(눈_눈)","satkhi"],["(╬ Ò﹏Ó)","noigian","giọng giận dữ, sẵn sàng bùng nổ"],["(￣ε￣＠)","doma"],["( ╬◣ 益◢)","cuongno","giọng cuồng nộ, mất kiểm soát"],["(▼皿▼#)","hamhe"],["(◣_◢)","lanhlung"],["(‡▼益▼)","khatmau","giọng đầy sát ý, tàn nhẫn"],["(  ･ั﹏･ั)","conghiem"],["(⌐■_■)","ngau","giọng lạnh lùng, tự tin, ngầu"]]},
+  ["(눈_눈)","satkhi"],["(╬ Ò﹏Ó)","noigian","giọng giận dữ, sẵn sàng bùng nổ"],["(￣ε￣＠)","doma"],["( ╬◣ 益◢)","cuongno","giọng cuồng nộ, mất kiểm soát"],["(▼皿▼#)","hamhe"],["(◣_◢)","lanhlung"],["(‡▼益▼)","khatmau","giọng đầy sát ý, tàn nhẫn"],["(  ･ั﹏･ั)","conghiem"],["(⌐■_■)","ngau","giọng lạnh lùng, tự tin, ngầu"],["(ಠ益ಠ)","gamgu"],["(◣‿◢)","cuoiac"],["(◉_◉)","chamcham"],["(●__●)","vohon"],["(☉_☉)","trungtrung"],["( ͠° ͟ʖ ͡°)","hiemac"],["(ʘ‿ʘ)","dienloan","giọng điên loạn, rợn người"],["(▀̿Ĺ̯▀̿ ̿)","ngaudi","giọng lạnh lùng, tự tin, ngầu"],["(╬ಠ_ಠ)","hamdoa"],["(ㆆ‿ㆆ)","cuoinham"],["( ▀ 益 ▀ )","nghien"],["(◕‿◕✿)","ngotngam","giọng ngọt ngào giả tạo, ẩn sát ý"],["(╬☉д⊙)","lieumang"],["(⇀‸↼‶)","nhauma"],["Ψ(▼ｰ▼)Ψ","acma","giọng tàn độc, đầy ác ý"],["(︶︹︺)","lamlanh"],["(◕︿◕✿)","giaongoan","giọng ngây thơ giả tạo, ẩn ý đen tối"],["(￣ー￣)σ","nhamtrung"],["(ఠ_ఠ)","soimoi"],["(▼_▼)","ammuu","giọng thâm hiểm, tính toán"]]},
  {id:"buon",n:"Buồn · Khóc",e:"(T_T)",k:"buon khoc nghen",t:"giọng buồn bã, nghẹn ngào, sắp khóc",f:[
-  ["(T_T)","khoc"],["(ಥ﹏ಥ)","khocnuc"],["(╥﹏╥)","roile"],["(｡╯︵╰｡)","thatvong","giọng thất vọng, chán chường"],["(っ˘̩╭╮˘̩)っ","nghenngao"],["(；へ：)","tui"],["(ノ_<。)","lauchenuocmat"],["(´°̥̥̥̥̥̥̥̥ω°̥̥̥̥̥̥̥̥｀)","mitmat"],["( ´•̥̥̥ω•̥̥̥` )","sapkhoc"]]},
+  ["(T_T)","khoc"],["(ಥ﹏ಥ)","khocnuc"],["(╥﹏╥)","roile"],["(｡╯︵╰｡)","thatvong","giọng thất vọng, chán chường"],["(っ˘̩╭╮˘̩)っ","nghenngao"],["(；へ：)","tui"],["(ノ_<。)","lauchenuocmat"],["(´°̥̥̥̥̥̥̥̥ω°̥̥̥̥̥̥̥̥｀)","mitmat"],["( ´•̥̥̥ω•̥̥̥` )","sapkhoc"],["(;_;)","khocthut"],["(ToT)","khoclon"],["(Ｔ▽Ｔ)","cuoimeu","giọng cười mếu, vừa buồn vừa cố tỏ ra ổn"],["(ノД`)","naonuot"],["(´；ω；`)","rungrung"],["(ಥ_ಥ)","dau"],["(ಥ‿ಥ)","xucdong","giọng xúc động, rưng rưng"],["(╯︵╰)","chanchuong","giọng thất vọng, chán chường"],["(πーπ)","uotmi"],["(ㄒoㄒ)","gaokhoc"],["(T⌓T)","nghenloi"],["(´;︵;`)","buonthiu"],["(ᗒᗩᗕ)","oakhoc"],["(._.)","lang","giọng lặng lẽ, buồn rầu, ít lời"],["(っ ̯ -｡)","coidon"],["(╥_╥)","tonthuong"],["( ; ω ; )","nucno"],["(｡ﾉω＼｡)","giaukhoc"],["(◞‸◟)","trulong"],["(︶︹︶)","uu"]]},
  {id:"batluc",n:"Bất lực · Nhún vai",e:"¯\\_(ツ)_/¯",k:"batluc nhunvai tuy kecau",t:"giọng bất lực, buông xuôi, kiểu sao cũng được",f:[
-  ["¯\\_(ツ)_/¯","nhunvai"],["┐(´д`)┌","chiu"],["(－‸ლ)","facepalm"],["(￣▽￣;)","cuoitrua","giọng cười trừ, gượng gạo"],["(；一_一)","camnin"],["(ー_ー゛)","metmoi","giọng mệt mỏi, uể oải"],["┐(￣ヘ￣)┌","kecau"],["(´-ω-`)","thoi"],["(⊙_⊙;)","dohoi","giọng đơ người, cạn lời"]]},
+  ["¯\\_(ツ)_/¯","nhunvai"],["┐(´д`)┌","chiu"],["(－‸ლ)","facepalm"],["(￣▽￣;)","cuoitrua","giọng cười trừ, gượng gạo"],["(；一_一)","camnin"],["(ー_ー゛)","metmoi","giọng mệt mỏi, uể oải"],["┐(￣ヘ￣)┌","kecau"],["(´-ω-`)","thoi"],["(⊙_⊙;)","dohoi","giọng đơ người, cạn lời"],["(-_-;)","ngan"],["(；´Д｀)","thoatluc"],["(￣ｰ￣;)","thua"],["┐(︶▽︶)┌","maccu"],["╮(╯▽╰)╭","thoikeo"],["┐( ˘_˘ )┌","thikeo"],["(ー_ー)!!","haizz"],["(´Д｀)","channgan"],["(=_=)","canloi","giọng đơ người, cạn lời"],["(¬_¬;)","vodung"],["(￣□￣;)","hetnoi"],["╮(￣～￣)╭","saocungduoc"],["(-.-;)","nhinthoi"],["(；￣ー￣)","guong","giọng cười trừ, gượng gạo"],["(´・_・`)","bietsao"],["(ㆆ _ ㆆ)","chiuthua"],["╮(─▽─)╭","tudo"],["(´～`)","uoan"],["(๑•﹏•)","khodo"],["╮( ˘ ､ ˘ )╭","lucbat"]]},
  {id:"nhat",n:"Nhạt · Hờ hững",e:"(・_・)",k:"nhat hoihung tho",t:"giọng nhạt nhẽo, hờ hững, thờ ơ, cụt lủn",f:[
-  ["(・_・)","nhat"],["(￣～￣)","chan"],["( ˘_˘ )","hoihung"],["(-_-)","tho"],["(ㆆ_ㆆ)","lanhnhat"],["( ´_ゝ`)","uh"],["(￣ω￣)","mac"],["(°ー°〃)","kemhung"]]},
+  ["(・_・)","nhat"],["(￣～￣)","chan"],["( ˘_˘ )","hoihung"],["(-_-)","tho"],["(ㆆ_ㆆ)","lanhnhat"],["( ´_ゝ`)","uh"],["(￣ω￣)","mac"],["(°ー°〃)","kemhung"],["( ･_･)","um"],["(°_°)","ohm"],["( ˙_˙ )","ok"],["(・ω・)","vay"],["( ._.)","im"],["(￣o￣)","ho"],["( ﾟ∀ﾟ)","ua"],["(　´_ﾉ` )","thoiduoc"],["(‐_‐)","lanhtanh"],["(　-_･)","lieumat"],["(•_•)","trotro"],["( ´ー`)","hm"],["(-ω-)","lim"],["(´-`)","hmm"],["(°∀°)","ui"],["( ˘ω˘ )","tanh"],["(￣､￣)","hoi"],["(　･ὢ･ )","uhm"],["(ʘ_ʘ)","cung"],["( ˘ー˘ )","thanthan"]]},
  {id:"yeu",n:"Yêu thương · Nũng nịu",e:"(っ˘з(˘⌣˘ )",k:"yeu thuong nung om hon",t:"giọng ngọt ngào, trìu mến, nũng nịu",f:[
-  ["(っ˘з(˘⌣˘ )","hon"],["(づ｡◕‿‿◕｡)づ","om"],["(♡˙︶˙♡)","yeu"],["(´｡• ᵕ •｡`) ♡","thuong"],["(灬º‿º灬)♡","say"],["(つ≧▽≦)つ","nhaovao"],["(｡♥‿♥｡)","metyeu"],["(*˘︶˘*).｡.:*♡","ngot"],["(っ´▽`)っ","nungninh"],["(｡•ㅅ•｡)♡","nung"]]},
+  ["(っ˘з(˘⌣˘ )","hon"],["(づ｡◕‿‿◕｡)づ","om"],["(♡˙︶˙♡)","yeu"],["(´｡• ᵕ •｡`) ♡","thuong"],["(灬º‿º灬)♡","say"],["(つ≧▽≦)つ","nhaovao"],["(｡♥‿♥｡)","metyeu"],["(*˘︶˘*).｡.:*♡","ngot"],["(っ´▽`)っ","nungninh"],["(｡•ㅅ•｡)♡","nung"],["(´∀｀)♡","yeumen"],["(っ´ω`)ﾉ(╥ω╥)","doanh","giọng dỗ dành, an ủi dịu dàng"],["(˘³˘)♥","chut"],["(♡μ_μ)","thich"],["(*˘︶˘*)","hanhphuc"],["(ღ˘⌣˘ღ)","nhonho"],["(◍•ᴗ•◍)❤","yeuqua"],["( ˘⌣˘)♡(˘⌣˘ )","capdoi"],["(｡・ω・｡)ﾉ♡","guiyeu"],["(✿ ♥‿♥)","menmo"],["♡( ◡‿◡ )","diudang"],["(つ✧ω✧)つ","doiom"],["(⊃｡•́‿•̀｡)⊃","omchat"],["(灬♥ω♥灬)","meman"],["(*♡∀♡)","thichqua"],["(￣ε￣〃)ｂ","hun"],["( ˘ ³˘)♥","hunnhe"],["(◕‿◕)♡","dangyeu"],["(っ ᵔ◡ᵔ)っ","omnhe"],["(っ•ω•)っ ♥","tangtim"]]},
  {id:"ngac",n:"Ngạc nhiên · Hoảng",e:"(⊙_⊙)",k:"ngac soc hoang",t:"giọng ngạc nhiên, sửng sốt, hơi hoảng",f:[
-  ["(⊙_⊙)","ngac"],["Σ(°ロ°)","soc"],["(°o°)","o"],["(ﾟдﾟ；)","hoang"],["w(°ｏ°)w","troioi"],["(;ﾟДﾟ)","sohai","giọng sợ hãi, run rẩy"],["(〇_ｏ)","khotin"],["Σ(ﾟДﾟ；≡；ﾟдﾟ)","cuong","giọng hốt hoảng, cuống quýt"]]},
+  ["(⊙_⊙)","ngac"],["Σ(°ロ°)","soc"],["(°o°)","o"],["(ﾟдﾟ；)","hoang"],["w(°ｏ°)w","troioi"],["(;ﾟДﾟ)","sohai","giọng sợ hãi, run rẩy"],["(〇_ｏ)","khotin"],["Σ(ﾟДﾟ；≡；ﾟдﾟ)","cuong","giọng hốt hoảng, cuống quýt"],["(O_O)","tron"],["(o_O)","lamo"],["Σ(ﾟロﾟ)","giatminh"],["(°ロ°) !","oe"],["(ﾟoﾟ;)","hoanghon"],["(⊙ω⊙)","tronmat"],["(・□・;)","oi"],["Σ(っ °Д °;)っ","chetchua","giọng hốt hoảng, cuống quýt"],["(゜゜)","hoho"],["( ꒪Д꒪)ノ","khiep"],["(*ﾟﾛﾟ)","waa"],["(ʘᗩʘ')","ohmy"],["(☉｡☉)!","batngo"],["(⊙＿⊙')","dungminh"],["Σ(°△°|||)","runso","giọng sợ hãi, run rẩy"],["(ﾟДﾟ)","nani"],["(;° ロ°)","choang"],["(⊙.☉)7","khohieu","giọng ngơ ngác, khó hiểu"],["(O.O)","sung"],["(;ﾟ∀ﾟ)","hihoang"]]},
  {id:"gian",n:"Tức giận",e:"(╬ಠ益ಠ)",k:"gian tuc buc cau",t:"giọng tức giận, gắt gỏng, bực bội",f:[
-  ["(╬ಠ益ಠ)","gian"],["(＃｀Д´)","quat"],["(ノಠ益ಠ)ノ彡┻━┻","latban","giọng điên tiết, bùng nổ"],["(｀皿´＃)","tuc"],["ヽ(`⌒´メ)ノ","cau"],["(凸ಠ益ಠ)凸","chui"],["(╯°□°）╯︵ ┻━┻","hatban"],["(¬_¬\")","bucminh"]]},
+  ["(╬ಠ益ಠ)","gian"],["(＃｀Д´)","quat"],["(ノಠ益ಠ)ノ彡┻━┻","latban","giọng điên tiết, bùng nổ"],["(｀皿´＃)","tuc"],["ヽ(`⌒´メ)ノ","cau"],["(凸ಠ益ಠ)凸","chui"],["(╯°□°）╯︵ ┻━┻","hatban"],["(¬_¬\")","bucminh"],["(ノ｀Д´)ノ","phatdien"],["(╬ Ò ‸ Ó)","nghienrang"],["(〃＞＿＜;〃)","bucboi"],["٩(╬ʘ益ʘ╬)۶","noxung"],["(ꐦ ಠ皿ಠ )","gamghe"],["(╯‵□′)╯︵┻━┻","nembay","giọng điên tiết, bùng nổ"],["(ﾒ` ﾛ ´)︻デ═一","bansung","giọng giận điên, muốn xử lý ngay"],["(＃`皿´)","gatgong"],["(╬≖_≖)","nhinxeo"],["(`Д´)","het"],["(҂ `з´ )","xantay"],["ヽ(#`Д´)ﾉ","giaychan"],["(╬`益´)","nghienmat"],["凸(｀⌒´メ)凸","caumat"],["(ﾉಥ益ಥ)ﾉ","uatuc","giọng uất ức, tức phát khóc"],["(｀ー´)","khochiu"],["(*｀へ´*)","cauco"],["(ﾟДﾟ#)","gat"],["ヽ(`Д´)ﾉ","omtoi"],["(╬￣皿￣)","giannhe"]]},
  {id:"nghich",n:"Tinh nghịch · Trêu",e:"(｡•̀ᴗ-)✧",k:"nghich treu dua nhay",t:"giọng tinh nghịch, trêu chọc, đùa cợt",f:[
-  ["(｡•̀ᴗ-)✧","nhaymat"],["( ´ ▽ ` )ﾉ","treu"],["(≖‿≖)","gianxao"],["(ꈍᴗꈍ)","cuoitit"],["( ˘ ³˘)","huyt"],["(￣▽￣)ノ","chao"],["ψ(｀∇´)ψ","quy","giọng tinh quái, có âm mưu"],["(•̀ᴗ•́)و","choi"]]}
+  ["(｡•̀ᴗ-)✧","nhaymat"],["( ´ ▽ ` )ﾉ","treu"],["(≖‿≖)","gianxao"],["(ꈍᴗꈍ)","cuoitit"],["( ˘ ³˘)","huyt"],["(￣▽￣)ノ","chao"],["ψ(｀∇´)ψ","quy","giọng tinh quái, có âm mưu"],["(•̀ᴗ•́)و","choi"],["(・ω<)","wink"],["(^_-)","nhaynhe"],["(^_−)☆","nhaysao"],["(๑˃̵ᴗ˂̵)و","xung"],["(｡•̀ᴗ•́｡)","lemlinh"],["(￣▽￣)ゞ","okela"],["(⌐■‿■)","ngauqua"],["(　＾∇＾)ﾉ♪","hatho"],["( ´艸｀)","nhincuoi"],["(*≧艸≦)","bummieng"],["(≧∇≦)/","hohe"],["(ᵔ◡ᵔ)","cuoiranh"],["(︶ω︶)","gianmat"],["( ˘ ³˘)ノ°ﾟº❍｡","thoibong"],["(￣▽￣*)ゞ","cheche"],["(`∀´)Ψ","quyquai","giọng tinh quái, có âm mưu"],["(ﾉ≧∀≦)ﾉ","nhanhnhau"],["(•ө•)♡","chu"],["(-‿◦☀)","nhayloe"],["ᕕ( ᐛ )ᕗ","luot"]]},
+ {id:"tutin",n:"Tự tin · Kiêu hãnh",e:"( •̀ ω •́ )✧",k:"kieu ngao",t:"giọng tự tin, kiêu hãnh, hơi vênh váo",f:[
+  ["( •̀ ω •́ )✧","tutin"],["(￣^￣)ゞ","venh"],["( ˘ ɜ˘) ♬♪♫","huytsao"],["(￣▽￣)b","good"],["(•̀o•́)ง","manh"],["ᕦ(ò_óˇ)ᕤ","lucsi"],["( ˙▿˙ )✧","toasang"],["(◔‿◔)✧","tinhkhon"],["(￣ω￣)ノ","dochi"],["(*￣▽￣)b","dinhcao"],["( ´ ▽ ` )b","okluon"],["(＾ω＾)b","dinh"],["d(￣◇￣)b","tuyetvoi"],["(ノ￣ー￣)ノ","thongtha"],["( ・ิω・ิ)","laudieu"],["┌( ಠ‿ಠ)┘","tudac"],["(─‿‿─)","tumoan","giọng tự mãn, hài lòng với bản thân"],["(⌐▀͡ ̯ʖ▀)","trum"],["(￣‿￣)","bietthua"],["(￣∀￣)","dieu"],["(￣ー￣)ゞ","chuyennho"],["( ￣ー￣)σ","chiday"]]},
+ {id:"so",n:"Sợ hãi · Lo lắng",e:"(((；ꏿ_ꏿ；)))",k:"so",t:"giọng sợ hãi, lo lắng, run rẩy",f:[
+  ["(((；ꏿ_ꏿ；)))","runlay"],["(;´Д`)","lolang"],["(゜Д゜;)","khiepso"],["(;;;*_*)","runrun"],["(ﾟ□ﾟ;)","thatkinh"],["(◎_◎;)","chongmat"],["(꒪⌓꒪)","kinhhai"],["(;ω;)","sokhoc"],["＼(〇_ｏ)／","cuuvoi"],["(っ°Д°;)っ","lui"],["(｡ŏ_ŏ)","ede"],["(;￣Д￣)","lo"],["(・_・;)","bonchon"],["(；・∀・)","rungminh"],["(⊙﹏⊙)","hoangso"],["(><)","nhammat"],["(ŏ_ŏ)","nhonhut"],["(つД｀)","bierroi"],["(⑉⊙ȏ⊙)","thot"],["(ノωヽ)","bitmatso"],["(;ﾟДﾟ)ﾉ","cuutoi"],["(((ﾟДﾟ;)))","runcamcap"]]},
+ {id:"met",n:"Mệt · Buồn ngủ",e:"(－_－) zzZ",k:"met buonngu",t:"giọng mệt mỏi, uể oải, buồn ngủ",f:[
+  ["(－_－) zzZ","ngu"],["(∪｡∪)｡｡｡zzZ","ngusay"],["(￣o￣) zzZZzzZZ","ngay"],["( ˘ω˘ )ｽﾔｧ","ngungon"],["(＿ ＿*) Z z z","gucxuong"],["(-_-)zzz","ngugat"],["(´〜｀*) zzz","ngap"],["(ᴗ˳ᴗ)","limdim"],["(´ヘ`;)","kiet"],["(×_×)","guc"],["(x_x)","chetmet"],["(＿　＿|||)","sup"],["(=ω=;)","uoai"],["(¦3[▓▓]","nambep"],["(っ´ω｀)っ","luoi"],["(+_+)","choangvang"],["(@_@)","hoamat"],["(´ε｀；)","thodai"],["(￣ρ￣)..zzZZ","chayrai"],["(⊃‿⊂)","thiep"],["( ˘o˘ )","ngapnhe"],["_(:3」∠)_","namdai","giọng lười biếng, nằm ườn"],["(*_ _)人","xinngu"]]},
+ {id:"boiroi",n:"Bối rối · Suy nghĩ",e:"(・・ ) ?",k:"boiroi suynghi",t:"giọng bối rối, phân vân, đang suy nghĩ",f:[
+  ["(・・ ) ?","gi"],["(・・?)","sao"],["(￢､￢;)","phanvan"],["(゜-゜)","ngoac"],["(；一ω一||)","roi"],["(゜。゜)","ngoxo"],["(⊙_☉)","dauhoi"],["(￣～￣;)","nghinghi"],["(ーー゛)","dangnghi"],["(；゜０゜)","hamieng"],["(ˇ_ˇ’)","bankhoan"],["( ˘・з・)","nhamtinh"],["(・・;)ゞ","luongtung"],["(｡･ˇ_ˇ･｡)","suytu"],["(°ヘ°)","chaumay"],["( ・◇・)？","hoingo"],["(￣‥￣;)","nande"],["Σ(・_・;)","lahoac"],["(・o・)?","ha"],["( ・ω・)?","thacmac"],["(　･ิω･ิ)","suytinh"],["(◑_◐)","daodao"],["(´･_･`)","luongly"]]},
+ {id:"xinloi",n:"Xin lỗi · Cảm ơn",e:"m(_ _)m",k:"lephep",t:"giọng lễ phép, chân thành, hơi khép nép",f:[
+  ["m(_ _)m","xinloi"],["(シ_ _)シ","cuichao"],["<(_ _)>","camon"],["(｡-人-｡)","nanni"],["(人´∀`)","camonnhe"],["(m´・ω・｀)m","xintha"],["m(｡≧ｴ≦｡)m","vanxin"],["(｡•́ - •̀｡)","aynay"],["(人 •͈ᴗ•͈)","xinxin"],["(っ´ω`c)","bietloi"],["(｡ᵕ ᵕ｡)","chanthanh"],["ヾ(＿ ＿*)","thongcam"],["(*´∀`)ゞ","tks"],["(ᴗ͈ˬᴗ͈)ꕤ","tanghoa"],["m(._.)m","nhanloi"],["(〃・ω・〃)ゞ","ngaicamon"],["＿|￣|○","quylay"],["orz","orz"],["( ˘͈ ᵕ ˘͈♡)","bieton"],["(*・ω・)ﾉ","vangoi"],["(￣ー￣;)ゞ","loiminh"],["(´；ω；)人","nuoclan"]]},
+ {id:"quyettam",n:"Quyết tâm · Cổ vũ",e:"٩(๑•̀ω•́๑)۶",k:"quyettam",t:"giọng quyết tâm, hăng hái, cổ vũ",f:[
+  ["٩(๑•̀ω•́๑)۶","quyettam"],["(ง •̀_•́)ง","thachdau"],["(｀・ω・´)","nghiemtuc"],["٩(•̀ᴗ•́)۶","hanghai"],["(ง'̀-'́)ง","danhnhau"],["ᕙ(⇀‸↼‶)ᕗ","gonghet"],["(ﾉ>ω<)ﾉ","xungphong"],["＼(￣▽￣)／","covu"],["٩(◕‿◕｡)۶","lenthoi"],["(｀へ´)≡3","hamho"],["(•̀ω•́ )ゞ","ro"],["(ﾉ`Д´)ﾉ彡","lamthoi"],["ᕦ(ò_ó)ᕤ","tapgym"],["( •̀ᴗ•́ )و ̑̑","cogang"],["(ノ・∀・)ノ","dithoi"],["＼(◎o◎)／","tuyet"],["＼(^o^)／","banzai"],["(｀∀´)ゞ","tuanlenh"],["(ง ˙o˙)ว","chienluon"],["( ｀ー´)ノ","batdau"],["٩(ˊ〇ˋ*)و","sansang"],["(ﾒ｀ﾛ´)/","cocong"]]},
+ {id:"thu",n:"Thú cưng · Động vật",e:"ʕ•ᴥ•ʔ",k:"thu dongvat",t:"giọng ngây ngô, dễ thương như thú nhỏ",f:[
+  ["ᵔ(oo)ᵔ","bo"],["(=^･ω･^=)","meo"],["(^・ω・^ )","meomeo"],["ฅ^•ﻌ•^ฅ","meocao"],["(=①ω①=)","meomo"],["(ΦωΦ)","meorinh"],["ʕ•ᴥ•ʔ","gau"],["ʕ￫ᴥ￩ʔ","gaucon"],["ʕっ•ᴥ•ʔっ","gauom"],["(ᵔᴥᵔ)","gaucute"],["U・ᴥ・U","cho"],["(◕ᴥ◕ʋ)","cun"],["▼・ᴥ・▼","chocon"],["(・⊝・)","chim"],["( ・ε・)","ga"],["(｀(●●)´)","heo"],["(ᵔ(●●)ᵔ)","heocon"],["／(･ × ･)＼","thocon"],["(＾• ω •＾)","meoxinh"],["(∪･ω･)","chongoan"],["くコ:彡","muc"],["ᓚᘏᗢ","meonam"],["(V)(;,,;)(V)","cua"],["(•ㅅ•)","thonho"]]},
+ {id:"an",n:"Ăn uống · Thèm",e:"(っ˘ڡ˘ς)",k:"anuong",t:"giọng thèm thuồng, hào hứng chuyện ăn uống",f:[
+  ["(っ˘ڡ˘ς)","ngon"],["( ˘▽˘)っ♨","nong"],["(*´ڡ`●)","them"],["(￣﹃￣)","nuocmieng"],["(*´з`)口ﾟ｡ﾟ口(・∀・ )","canly"],["(〃￣ω￣〃)ゞ","no"],["( ˘▽˘)っ旦","uongtra"],["(ღ˘ڡ˘ღ)","ngonqua"],["(っ˘ڡ˘)っ","moian"],["( •́ ﹃ •̀ )","doibung"],["(´・ω・)っ由","quatang"],["(˘ڡ˘)","nemthu"],["(￣ｰ￣)旦","nhapngum"],["(*´▽`)_旦~~","cafe"],["( o˘◡˘o) ┌iii┐","sinhnhat"],["( ˘ ³˘)♨","thoinong"],["(*ﾟ∀ﾟ)っ旦","moinuoc"],["(〃￣︶￣)人(￣︶￣〃)","canhau"],["(￣ρ￣)","thamthem"],["( ˙༥˙ )","nhai"],["(๑´ڡ`๑)","liem"],["(⌒▽⌒)♨","annong"]]},
+ {id:"chao",n:"Chào hỏi · Tạm biệt",e:"(・ω・)ノ",k:"tambiet",t:"giọng thân thiện, chào hỏi vui vẻ",f:[
+  ["(・ω・)ノ","hi"],["ヾ(・ω・*)","hello"],["(^-^)/","chaoban"],["ヾ(＾-＾)ノ","chaoca"],["( ﾟ▽ﾟ)/","yo"],["ヾ(☆▽☆)","chaoxinh"],["(ﾉ^∇^)","chaoem"],["(•◡•)/","chaonhe"],["(＾０＾)ノ","bye"],["( ´ ∀ `)ノ～ ♡","byebye"],["(｡･ω･｡)ﾉ","pp"],["(T_T)/~~~","luuluyen","giọng lưu luyến, không nỡ chia tay"],["(￣▽￣)/♫•*¨*•.¸¸♪","chaohat"],["(ﾉ´∀｀*)ﾉ","denroi"],["(・∀・)ノ","alo"],["(^_^)/~","hengap"],["(*ˊᵕˋ*)ﾉ","chaosang"],["(ᵔ◡ᵔ)ノ","chaokhe"],["(*￣0￣)ノ","eyy"],["( ^_^)／","chaokhach"],["ヾ(°∇°*)","oikia"]]}
 ];
 const kmNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^a-z0-9]/g,"");
 /* chỉ mục: mặt → {cat, tone}; khóa → danh sách mặt */
@@ -23441,7 +23459,7 @@ const KM=(()=>{
  return{face,keys,all};
 })();
 let kmCfg=null;
-function kmC(){if(!kmCfg){const o=sget("kao",{})||{};kmCfg={tone:o.tone!==false,ac:o.ac!==false,btn:o.btn!==false,rec:Array.isArray(o.rec)?o.rec.filter(f=>KM.face.has(f)).slice(0,16):[],tab:typeof o.tab==="string"?o.tab:"",tn:(()=>{const t={},src=o.tn&&typeof o.tn==="object"?o.tn:{};for(const f in src)if(KM.face.has(f)&&typeof src[f]==="string"&&src[f].trim())t[f]=src[f].replace(/\s+/g," ").trim().slice(0,90);return t})()}}return kmCfg}
+function kmC(){if(!kmCfg){const o=sget("kao",{})||{};kmCfg={tone:o.tone!==false,ac:o.ac!==false,btn:o.btn!==false,rec:Array.isArray(o.rec)?o.rec.filter(f=>KM.face.has(f)).slice(0,16):[],tab:typeof o.tab==="string"?o.tab:"",ico:typeof o.ico==="string"&&KM.face.has(o.ico)?o.ico:"",tn:(()=>{const t={},src=o.tn&&typeof o.tn==="object"?o.tn:{};for(const f in src)if(KM.face.has(f)&&typeof src[f]==="string"&&src[f].trim())t[f]=src[f].replace(/\s+/g," ").trim().slice(0,90);return t})()}}return kmCfg}
 /* v3.118.143 · thái độ / sắc thái riêng người dùng đặt cho từng kaomoji (thay ngữ điệu mặc định của nhóm) */
 const kmTone=f=>{const c=kmC();return c.tn[f]||(KM.face.get(f)||{}).t||""};
 function kmSave(){try{sset("kao",kmC())}catch(e){}}
@@ -23511,7 +23529,7 @@ function kmCss(){
 .lmp-km-hd{display:flex;align-items:center;gap:10px;padding:13px 12px 9px 16px}
 .lmp-km-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .lmp-km-tt b{font:600 18px/1.15 var(--font-display,Georgia,serif);letter-spacing:.01em;display:flex;align-items:center;gap:7px}
-.lmp-km-tt b i{font:600 11px/1 var(--font-ui,system-ui);font-style:normal;padding:4px 7px;border-radius:999px;background:color-mix(in srgb,var(--pop,#e58aa8) 14%,transparent);color:var(--pop-deep,#b04a78)}
+.lmp-km-tt b i{font:400 14px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--font-ui,system-ui);font-style:normal;padding:4px 7px;border-radius:999px;background:color-mix(in srgb,var(--pop,#e58aa8) 14%,transparent);color:var(--pop-deep,#b04a78)}
 .lmp-km-tt small{font-size:11.5px;color:var(--text-muted,#5b6475);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmp-km-x{flex:none;border:0;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 80%,transparent);color:var(--text-muted,#5b6475);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;display:grid;place-items:center;transition:background-color .15s,color .15s}
 .lmp-km-x:hover{background:color-mix(in srgb,var(--pop,#e58aa8) 18%,transparent);color:var(--pop-deep,#b04a78)}
@@ -23554,6 +23572,15 @@ function kmCss(){
 .lmp-km-sw input:checked{background:var(--pop,#e58aa8)}
 .lmp-km-sw input:checked::after{transform:translateX(10px)}
 .lmp-km-hint{opacity:.85}
+.lmp-km-ico{padding:0 10px 0 4px;gap:6px}
+.lmp-km-ico-f{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--pop,#e58aa8) 12%,transparent);font:400 13px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--font-ui,system-ui);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-km-ico-f.is-kao{font:600 10.5px/1 var(--font-ui,system-ui);color:var(--pop-deep,#b04a78)}
+.lmp-km-ico.is-on{border-color:var(--pop,#e58aa8);box-shadow:0 0 0 3px color-mix(in srgb,var(--pop,#e58aa8) 18%,transparent)}
+.lmp-km.is-pick .lmp-km-tone::before{background:var(--pop,#e58aa8)}
+.lmp-km.is-pick .lmp-km-tone .lmp-km-b{height:26px;margin-left:4px;padding:0 10px;vertical-align:middle}
+.lmp-km.is-pick .lmp-km-f{border-style:dashed;border-color:color-mix(in srgb,var(--pop,#e58aa8) 35%,transparent)}
+.lmp-km.is-pick .lmp-km-hint{display:none}
+.lmp-km-btn.is-kao{font:700 11.5px/1 var(--font-ui,system-ui)!important;max-width:120px;overflow:hidden;text-overflow:ellipsis;color:var(--pop-deep,#b04a78)}
 .lmp-km.is-edit .lmp-km-hint{display:none}
 .lmp-km-hint code{font:600 10.5px/1 var(--font-mono,ui-monospace);padding:2px 5px;border-radius:6px;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 80%,transparent);color:var(--text-normal,#1d2536)}
 .lmp-km>.lmp-km-hd,.lmp-km>.lmp-km-tabs,.lmp-km>.lmp-km-tone,.lmp-km>.lmp-km-ft{flex:none}
@@ -23567,7 +23594,7 @@ function kmCss(){
 .lmp-kmac-it small{flex:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 10.5px/1.2 var(--font-ui,system-ui);color:var(--text-muted,#5b6475)}
 .lmp-kmac-it small.is-own{color:var(--pop-deep,#b04a78);font-style:italic}
 .lmp-kmac-hint{margin-top:3px;padding:6px 9px 3px;border-top:1px solid var(--line-soft,rgb(120 140 180 / .2));font:500 10.5px/1.3 var(--font-ui,system-ui);color:var(--text-muted,#5b6475);opacity:.85}
-.lmp-km-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;height:36px;min-width:40px;margin:0 6px 0 0;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pop,#e58aa8) 30%,transparent);background:color-mix(in srgb,var(--pop,#e58aa8) 8%,var(--bg-card,#fff));color:var(--pop-deep,#b04a78);font:700 11.5px/1 var(--font-ui,system-ui);letter-spacing:-.02em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .12s}
+.lmp-km-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:none;box-sizing:border-box;height:36px;min-width:40px;margin:0 6px 0 0;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pop,#e58aa8) 30%,transparent);background:color-mix(in srgb,var(--pop,#e58aa8) 8%,var(--bg-card,#fff));color:var(--pop-deep,#b04a78);font:400 19px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--font-ui,system-ui);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s,transform .12s}
 .lmp-km-btn:hover{background:color-mix(in srgb,var(--pop,#e58aa8) 16%,var(--bg-card,#fff))}
 .lmp-km-btn:active{transform:scale(.94)}
 html[data-lmp-mode="dark"] .lmp-km,html[data-lmp-mode="dark"] .lmp-kmac{background-color:color-mix(in srgb,var(--bg-card,#1d2433) 96%,#000)}
@@ -23594,7 +23621,7 @@ function kmOpen(){
  const ta=sn();if(ta&&ta.value!==undefined)kmSel={el:ta,a:ta.selectionStart,b:ta.selectionEnd};
  const c=kmC();
  const tabs=[{id:"rec",n:"🕘 Gần đây"},{id:"mine",n:"✎ Đã chỉnh"}].concat(KAO);
- let cur=c.tab&&tabs.some(t=>t.id===c.tab)?c.tab:(c.rec.length?"rec":KAO[0].id),edit=false,ed=null;
+ let cur=c.tab&&tabs.some(t=>t.id===c.tab)?c.tab:(c.rec.length?"rec":KAO[0].id),edit=false,ed=null,pick=false;
  const tabRow=h("div",{class:"lmp-km-tabs",role:"tablist"}),tone=h("div",{class:"lmp-km-tone"}),grid=h("div",{class:"lmp-km-grid"});
  for(const t of tabs){const b=h("button",{type:"button",class:"lmp-km-tab",role:"tab","data-id":t.id},t.n);tabRow.append(b)}
  const keyOf=f=>{const info=KM.face.get(f);return info.c.f.find(x=>x[0]===f)[1].split(/\s+/)[0]};
@@ -23618,7 +23645,10 @@ function kmOpen(){
   editBtn.classList.toggle("is-on",edit);editBtn.textContent=edit?"✓ Xong":"✎ Sửa thái độ";kmPop&&kmPop.classList.toggle("is-edit",edit);
   const cat=KAO.find(x=>x.id===cur);
   const list=cur==="rec"?c.rec:cur==="mine"?KM.all.filter(f=>c.tn[f]):cat.f.map(x=>x[0]);
-  if(ed)tone.replaceChildren(editor(ed));
+  icoBtn.replaceChildren(h("span",{class:"lmp-km-ico-f"+(c.ico?" is-kao":"")},c.ico||KM_ICO),pick?"Chọn mặt…":"Đổi hình nút");icoBtn.classList.toggle("is-on",pick);
+  kmPop&&kmPop.classList.toggle("is-pick",pick);
+  if(pick&&!ed){const r=h("button",{type:"button",class:"lmp-km-b"},"Về "+KM_ICO+" mặc định");r.addEventListener("click",()=>{c.ico="";kmSave();kmBtnIco();pick=false;paint();toast("Nút kaomoji đã về con bò "+KM_ICO+".")});tone.replaceChildren(h("b",{},"Biểu tượng nút: "),"chạm vào một kaomoji để đặt làm hình trên nút ở khung nhập. ",...(c.ico?[r]:[]))}
+  else if(ed)tone.replaceChildren(editor(ed));
   else if(edit)tone.replaceChildren(h("b",{},"Sửa thái độ: "),"chạm vào một kaomoji để đặt thái độ / sắc thái riêng (vd đổi (｡•̀ᴗ-)✧ thành “uy tín, tự tin”). Ngữ điệu ẩn gửi kèm sẽ dùng đúng chữ bạn đặt.");
   else{const nc=cat?cat.f.filter(x=>c.tn[x[0]]).length:0;tone.replaceChildren(...(cat?[h("b",{},"Ngữ điệu gửi kèm: "),cat.t+(nc?" · "+nc+" mặt đã đổi riêng":"")+(c.tone?"":" (đang tắt)")]:[cur==="mine"?"Những kaomoji bạn đã đặt thái độ riêng.":c.tone?"Mỗi kaomoji tự gửi kèm ngữ điệu của nó.":"Ngữ điệu ẩn đang tắt — chỉ chèn biểu cảm."]))}
   tone.classList.toggle("is-ed",!!ed);
@@ -23628,18 +23658,19 @@ function kmOpen(){
    const info=KM.face.get(f);if(!info)continue;
    const key=keyOf(f),own=c.tn[f];
    const b=h("button",{type:"button",class:"lmp-km-f"+(own?" is-own":"")+(ed===f?" is-ed":""),title:f+" · "+kmTone(f)+" · gõ /"+key},f,h("small",{},own?"✎ "+own:"/"+key));
-   b.addEventListener("click",()=>{if(edit){ed=f;paint();return}if(kmInsert(f)){kmClose()}});
+   b.addEventListener("click",()=>{if(pick){c.ico=f;kmSave();kmBtnIco();pick=false;paint();toast("Đã đặt "+f+" làm biểu tượng nút.");return}if(edit){ed=f;paint();return}if(kmInsert(f)){kmClose()}});
    grid.append(b);
   }
  };
  tabRow.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b)return;cur=b.dataset.id;c.tab=cur;kmSave();ed=null;paint();grid.scrollTop=0});
  const sw=(lb,k)=>{const i=h("input",{type:"checkbox"});i.checked=!!c[k];i.addEventListener("change",()=>{c[k]=i.checked;kmSave();paint();if(k==="btn")kmDockSync()});return h("label",{class:"lmp-km-sw",title:lb},i,lb)};
  const x=h("button",{type:"button",class:"lmp-km-x","aria-label":"Đóng"},"✕");x.addEventListener("click",kmClose);
- const editBtn=h("button",{type:"button",class:"lmp-km-eb"},"✎ Sửa thái độ");editBtn.addEventListener("click",()=>{edit=!edit;ed=null;paint()});
+ const editBtn=h("button",{type:"button",class:"lmp-km-eb"},"✎ Sửa thái độ");editBtn.addEventListener("click",()=>{edit=!edit;ed=null;pick=false;paint()});
+ const icoBtn=h("button",{type:"button",class:"lmp-km-sw lmp-km-ico",title:"Biểu tượng của nút trên khung nhập"});icoBtn.addEventListener("click",()=>{pick=!pick;edit=false;ed=null;paint()});
  kmPop=h("div",{class:"lmp-km","data-lmp":"kao",role:"dialog","aria-label":"Kaomoji"},
-  h("div",{class:"lmp-km-hd"},h("div",{class:"lmp-km-tt"},h("b",{},"Kaomoji",h("i",{},"ʕ•ᴥ•ʔ")),h("small",{},"Chèn biểu cảm · kèm ngữ điệu ẩn cho nhân vật")),editBtn,x),
+  h("div",{class:"lmp-km-hd"},h("div",{class:"lmp-km-tt"},h("b",{},"Kaomoji",h("i",{},"🐄")),h("small",{},"Chèn biểu cảm · kèm ngữ điệu ẩn cho nhân vật")),editBtn,x),
   tabRow,tone,grid,
-  h("div",{class:"lmp-km-ft"},h("div",{class:"lmp-km-sws"},sw("Ngữ điệu ẩn","tone"),sw("Gõ tắt","ac"),sw("Nút nhanh","btn")),h("div",{class:"lmp-km-hint"},h("code",{},"/khoc")," ",h("code",{},":nhunvai")," ",h("code",{},"\\satkhi")," → Tab, hoặc gửi luôn tự đổi")));
+  h("div",{class:"lmp-km-ft"},h("div",{class:"lmp-km-sws"},sw("Ngữ điệu ẩn","tone"),sw("Gõ tắt","ac"),sw("Nút nhanh","btn"),icoBtn),h("div",{class:"lmp-km-hint"},h("code",{},"/khoc")," ",h("code",{},":nhunvai")," ",h("code",{},"\\satkhi")," → Tab, hoặc gửi luôn tự đổi")));
  document.body.append(kmPop);
  paint();kmPlace(kmPop);
  const on=tabRow.querySelector(".is-on");if(on)try{on.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
@@ -23691,6 +23722,9 @@ function kmAcCheck(){
 }
 /* ---------- nút trên khung nhập ---------- */
 let kmBtnEl=null;
+/* v3.118.145 · biểu tượng nút: mặc định con bò 🐄, người dùng đổi được sang kaomoji bất kỳ */
+const KM_ICO="🐄";
+function kmBtnIco(){if(!kmBtnEl)return;const f=kmC().ico||KM_ICO;if(kmBtnEl.textContent!==f)kmBtnEl.textContent=f;kmBtnEl.classList.toggle("is-kao",f!==KM_ICO)}
 function kmDockSync(D,mic){
  const c=kmC();
  if(!c.btn||!look.bars||!look.bars.on){if(kmBtnEl){kmBtnEl.remove();kmBtnEl=null}return}
@@ -23698,9 +23732,10 @@ function kmDockSync(D,mic){
  if(!D){return}
  mic=mic||D.querySelector("[data-lmp-mic]");
  const ref=mic||D.querySelector("[data-lmp-run]");if(!ref||!ref.parentElement)return;
+ if(kmBtnEl)kmBtnIco();
  if(kmBtnEl&&kmBtnEl.isConnected&&kmBtnEl.nextElementSibling===ref)return;
- if(!kmBtnEl){kmCss();kmBtnEl=h("button",{type:"button",class:"lmp-km-btn","data-lmp":"kao-btn",title:"Kaomoji · chèn biểu cảm kèm ngữ điệu ẩn","aria-label":"Kaomoji"},"ʕ•ᴥ•ʔ");kmBtnEl.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();kmOpen()})}
- ref.parentElement.insertBefore(kmBtnEl,ref);
+ if(!kmBtnEl){kmCss();kmBtnEl=h("button",{type:"button",class:"lmp-km-btn","data-lmp":"kao-btn",title:"Kaomoji · chèn biểu cảm kèm ngữ điệu ẩn","aria-label":"Kaomoji"});kmBtnEl.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();kmOpen()})}
+ kmBtnIco();ref.parentElement.insertBefore(kmBtnEl,ref);
 }
 (()=>{
  const isTa=t=>{const ta=sn();return ta&&t===ta};
