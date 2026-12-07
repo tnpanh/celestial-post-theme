@@ -1,5 +1,11 @@
 [
   {
+    "id": "2026-12-07-b",
+    "title": "Thêm Kaomoji 🐄 & hướng dẫn sử dụng",
+    "date": "07/12/2026",
+    "body": "Hi bồ, Celestial vừa có thêm mục Kaomoji 🐄 — chèn biểu cảm vào tin nhắn, kèm \"ngữ điệu ẩn\" để AI hiểu đúng thái độ của user.\n\n✦ Có gì mới\n\n• Hơn 750 kaomoji chia 21 mục.\n• Mỗi kaomoji tự gửi kèm một chỉ dẫn ẩn (vd (¬_¬ ) = giọng mỉa mai, nghi ngờ). AI đọc được nhưng tin nhắn của bồ không hiện chỉ dẫn này.\n• Tự đặt thái độ riêng cho từng kaomoji.\n• Tự thêm kaomoji của bồ và xếp vào mục bồ muốn.\n• Ví dụ cho \"ngữ điệu ẩn\": bồ nhắn với char \"Ừ, tùy cậu.\" Nhưng muốn thể hiện là hờn dỗi, bất lực, hờ hững hay là nhạt nhẽo mà lười ghi rõ hay mô tả cụ thể tâm trạng User thì thêm Kaomoji vào, AI sẽ tự hiểu thái độ nhập vai qua câu nói nhờ vào Kaomoji.\n\n✦ Cách dùng\n\n1. Chèn kaomoji: bấm nút 🐄 cạnh mic (hoặc menu ◎ → Kaomoji), chọn mục rồi chạm vào mặt muốn chèn.\n2. Gõ tắt: gõ / hoặc : hoặc \\ kèm tên, vd /khoc, :nhunvai, \\satkhi → bấm Tab/Enter hoặc chạm để chọn. Gửi luôn thì tự đổi thành kaomoji.\n3. Đổi thái độ: bấm \"✎ Sửa thái độ\" → chạm một kaomoji → gõ thái độ mới (vd đổi (｡•̀ᴗ-)✧ từ \"tinh nghịch\" thành \"uy tín, tự tin\") → Lưu.\n4. Thêm kaomoji riêng: bấm ô \"＋ Thêm\" đầu mỗi mục → dán kaomoji, chọn mục, đặt gõ tắt và thái độ nếu muốn → Thêm. Xem lại ở tab \"★ Của tôi\". Muốn xóa thì vào \"✎ Sửa thái độ\" → chạm mặt đó → Xóa.\n5. Đổi hình nút: bấm \"Đổi hình nút\" ở cuối bảng → chạm kaomoji muốn dùng. Muốn về con bò thì bấm \"Về 🐄 mặc định\".\n6. Tắt/bật ở cuối bảng: Ngữ điệu ẩn · Gõ tắt · Nút nhanh.\n\n✦ Cập nhật\nLàm như thông báo trước: Tampermonkey → Kiểm tra các cập nhật, hoặc Stay → Check for updates, rồi tải lại trang chat.\n\nCảm ơn 🐄💗"
+  },
+  {
     "id": "2026-12-07-a",
     "title": "Đã fix lỗi & cập nhật mới",
     "date": "07/12/2026",
