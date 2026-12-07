@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.156
+// @version      3.118.157
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.156";
+const __VER="3.118.157";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -23414,17 +23414,20 @@ function embScan(){
  const n=E();if(n-embLast<1200)return;embLast=n;
  for(const t of document.querySelectorAll("ms-chat-turn:not([data-lmp-old])")){
   if(t.closest("[data-lmp]"))continue;
-  const sig=(t.textContent||"").length+"|"+t.getElementsByTagName("span").length;
+  const sig=(t.textContent||"").length+"|"+t.getElementsByTagName("*").length;
   if(embSig.get(t)===sig)continue;embSig.set(t,sig);
-  for(const el of t.querySelectorAll("span")){
-   if(el.closest(EMB_SKIP)||!el.firstChild||el.classList.contains("lmp-dq"))continue;
+  /* v3.118.157 · AI Studio vẽ markdown bằng các ms-cmark-node lồng nhau (không chỉ span) → xét mọi phần tử trong ms-prompt-chunk */
+  for(const el of t.querySelectorAll("ms-prompt-chunk *")){
+   if(el.closest(EMB_SKIP)||!el.firstChild||el.classList.contains("lmp-dq")||/^(P|DIV|LI|UL|OL|BLOCKQUOTE|TD|TH|TR|TBODY|THEAD|BR|IMG|HR)$/.test(el.tagName))continue;
    const p=el.parentElement;if(!p)continue;
    const cs=getComputedStyle(el),pc=getComputedStyle(p);
    const it=cs.fontStyle!=="normal"&&pc.fontStyle==="normal",bd=(parseInt(cs.fontWeight)||400)>=600&&(parseInt(pc.fontWeight)||400)<600;
    if(it!==el.hasAttribute("data-lmp-em"))it?el.setAttribute("data-lmp-em",""):el.removeAttribute("data-lmp-em");
    if(bd!==el.hasAttribute("data-lmp-b"))bd?el.setAttribute("data-lmp-b",""):el.removeAttribute("data-lmp-b");
    /* v3.118.156 · code trong dòng vẽ bằng span phông đơn cách (không phải <code>) → gắn data-lmp-cd để kiểu "Code trong dòng" bắt được */
-   const MO=/mono|courier|consolas|menlo/i,cdk=(MO.test(cs.fontFamily)&&!MO.test(pc.fontFamily))||/(^|[-_ ])(inline-)?code([-_ ]|$)/i.test(typeof el.className=="string"?el.className:"");
+   const MO=/mono|courier|consolas|menlo/i,cn=(typeof el.className=="string"?el.className:"")+" "+el.tagName,
+    bg=cs.backgroundColor,pill=/^inline/.test(cs.display)&&bg&&bg!=="transparent"&&!/rgba\([^)]*,\s*0\)$/.test(bg)&&bg!==pc.backgroundColor&&parseFloat(cs.borderTopLeftRadius)>0&&!it&&!bd&&!el.closest("[data-lmp-b],mark,a,.lmp-dq"),
+    cdk=(MO.test(cs.fontFamily)&&!MO.test(pc.fontFamily))||/(^|[-_ ])(inline-?)?code([-_ ]|$)/i.test(cn)||pill;
    if(cdk!==el.hasAttribute("data-lmp-cd"))cdk?el.setAttribute("data-lmp-cd",""):el.removeAttribute("data-lmp-cd");
   }
  }
