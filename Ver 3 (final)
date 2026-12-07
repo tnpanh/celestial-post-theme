@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.153
+// @version      3.118.154
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.153";
+const __VER="3.118.154";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -955,8 +955,7 @@ ced-motion:reduce){.lmp-bt,.lmp-bt-sw,.lmp-bt-sw::after{transition:none!importan
 e,t)),da=()=>Math.random().toString(36).slice(2,9),ua=t=>(t||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,""),E=()=>Date.now(),At=t=>[t.getAttribute("aria-label"),t.getAttribute("mattooltip"),t.getAttribute("ng-reflect-message"),t.getAttribute(
 "title"),(t.textContent||"").slice(0,60)].filter(Boolean).join(" ").replace(/\s+/g," ").trim(),rr=()=>{try{return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}catch(t){return!1}},ee=()=>(location.pathname.match(
 /\/prompts\/([^/?#]+)/)||[])[1]||"root",wt=t=>!t||t==="root"||/^new/i.test(t);function ar(t){let e=2166136261;for(let n=0;n<t.length;n++)e^=t.charCodeAt(n),e=Math.imul(e,16777619);return(e>>>0).toString(36)+"."+t.length}async function Xt(t,e=1500,n=60){const o=Date.now();for(;;){let a=null;try{a=t()}catch(r){a=null}if(a)return a;if(Date.now()-o>=e)return a;await new Promise(r=>setTimeout(r,n))}}const R={get(t,e){try{const n=(typeof GM_getValue=="function"?GM_getValue:k=>localStorage.getItem(k))(t);return n==null?e:JSON.parse(n)}catch(n){return e}},set(t,e){const n=JSON.stringify(e);try{if(typeof GM_setValue=="function"){GM_setValue(t,n);return}}catch(o){}try{localStorage.setItem(t,n)}catch(o){}},del(t){try{if(typeof GM_deleteValue==
-"function"){GM_deleteValue(t);return}}catch(e){}try{localStorage.removeItem(t)}catch(e){}}},Yt={get(t,e){try{const n=localStorage.getItem(t);return n==null?e:JSON.parse(n)}catch(n){return e}},set(t,e){try{localStorage.setItem(t,JSON.stringify(
-e))}catch(n){}}};function p(t,e,...n){const o=document.createElement(t);if(e)for(const[a,r]of Object.entries(e))r==null||r===!1||(a==="class"?o.className=r:a==="style"?o.style.cssText=r:a.startsWith("on")?o.addEventListener(a.slice(2),r):o.
+"function"){GM_deleteValue(t);return}}catch(e){}try{localStorage.removeItem(t)}catch(e){}}},Yt={get(t,e){let n=null;try{n=localStorage.getItem(t)}catch(o){}if(n==null)try{n=typeof GM_getValue=="function"?GM_getValue(t):null}catch(o){}if(n==null)return e;try{return JSON.parse(n)}catch(o){return e}},set(t,e){const n=JSON.stringify(e);try{localStorage.setItem(t,n)}catch(o){try{localStorage.removeItem(t)}catch(x){}}try{typeof GM_setValue=="function"&&GM_setValue(t,n)}catch(o){}}};function p(t,e,...n){const o=document.createElement(t);if(e)for(const[a,r]of Object.entries(e))r==null||r===!1||(a==="class"?o.className=r:a==="style"?o.style.cssText=r:a.startsWith("on")?o.addEventListener(a.slice(2),r):o.
 setAttribute(a,r===!0?"":r));for(const a of n.flat())a==null||a===!1||o.append(a.nodeType?a:document.createTextNode(String(a)));return o}const ir="http://www.w3.org/2000/svg",M=t=>["path",{d:t}],As={prev:[M("M15 6l-6 6 6 6")],next:[M("M9 6l\
 6 6-6 6")],plus:[M("M12 5v14"),M("M5 12h14")],pencil:[M("M4 20h4L19 9l-4-4L4 16v4z"),M("M13 7l4 4")],alert:[["circle",{cx:12,cy:12,r:9}],M("M12 7.5v5.2"),M("M12 16.4h.01")],x:[M("M6 6l12 12"),M("M18 6L6 18")],pipette:[M("M14.5 5.5l4 4"),M("\
 M17 3l4 4-3 3-4-4 3-3z"),M("M15 8.5L5.5 18 4 21l3-1.5L16.5 10")],trash:[M("M4 7h16"),M("M9 7V4h6v3"),M("M6.5 7l1 13h9l1-13"),M("M10 11v5"),M("M14 11v5")],sticker:[M("M5 4h14a1 1 0 0 1 1 1v9l-6 6H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"),M("M20 14h\
@@ -7097,7 +7096,7 @@ function styCss(L,T,out,k){
   else if(hl===""&&(S.hl.c||S.hl.a!=null))out.push(B+"{"+imp({[BHV]:"linear-gradient(transparent 58%,"+styMx(c,hA(c,.6))+" 58% 92%,transparent 92%)"})+"}");
   else if(hl==="none")out.push(B+"{"+imp({[BHV]:"none","padding":"0","border-radius":"0"})+"}");
   /* v3.23: chữ cái đầu, gạch đầu dòng, liên kết, code, chữ nghiêng */
-  const MN=sel+" ms-cmark-node";
+  const MN=sel+" :is(ms-cmark-node,ms-text-chunk)";
   if(S.dc){
    const fl1=MN+">p:first-of-type::first-letter";
    if(S.dc==="serif")out.push(fl1+"{"+imp({"float":"left","font":"700 3.1em/.82 var(--font-display,Georgia,serif)","padding":".08em .1em 0 0","color":hex})+"}");
