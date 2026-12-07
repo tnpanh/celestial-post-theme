@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.146
+// @version      3.118.147
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.146";
+const __VER="3.118.147";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -22558,8 +22558,8 @@ html body .lmp-xp-phone.is-dark .lmp-xp-spb .lmp-xp-b:not(#lmp-x){color:#fff!imp
    2) Báo khi xong: chuông nhẹ, rung, ✉ trên tiêu đề tab, dòng trạng thái trên thanh thông báo media,
       thông báo hệ thống nếu trình quản lý script hỗ trợ.
    ========================================================================== */
-const BG=(()=>{const v=sget("bgw",null)||{};return{keep:v.keep!==false,wl:v.wl!==false,chime:v.chime!==false,vib:v.vib!==false,auto:v.auto!==false,vol:isNum(v.vol)?clamp(Math.round(v.vol),5,100):60}})();
-const bgSave=()=>sset("bgw",{keep:BG.keep,wl:BG.wl,chime:BG.chime,vib:BG.vib,auto:BG.auto,vol:BG.vol});
+const BG=(()=>{const v=sget("bgw",null)||{};return{keep:v.keep!==false,wl:v.wl!==false,chime:v.chime!==false,chimeIn:v.chimeIn!==false,vib:v.vib!==false,auto:v.auto!==false,vol:isNum(v.vol)?clamp(Math.round(v.vol),5,100):60}})();
+const bgSave=()=>sset("bgw",{keep:BG.keep,wl:BG.wl,chime:BG.chime,chimeIn:BG.chimeIn,vib:BG.vib,auto:BG.auto,vol:BG.vol});
 const bgS={on:false,gen:false,armed:0,genAt:0,keepEl:null,chimeEl:null,urls:[],wl:null,title0:null,iv:0,stopT:0,ls:[],log:[],hid:null,hidGen:false,lastPoll:0,ctx:null,osc:null,lockRel:null,autoDone:new WeakSet()};
 function bgLog(m){try{const d=new Date(),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");bgS.log.push(t+"  "+m);if(bgS.log.length>14)bgS.log.shift();sset("bglog",bgS.log)}catch(e){}}
 function bgWav(fn,sec,rate){
@@ -22621,13 +22621,38 @@ async function bgWake(on){
   else if(bgS.wl){const w=bgS.wl;bgS.wl=null;await w.release()}
  }catch(e){bgS.wl=null}
 }
+/* v3.118.147 · chuông báo xong phát bằng Web Audio trên AudioContext đã được mở khóa lúc bấm Run (đang chạy sẵn) →
+   không cần lệnh play() mới, nên tab ở nền (điện thoại) vẫn kêu được; thẻ audio chỉ còn là đường dự phòng */
+function bgTCtx(make){
+ if(bgS.ctx)return bgS.ctx;
+ if(!bgS.tctx&&make){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{bgS.tctx=new AC()}catch(e){}}
+ return bgS.tctx||null;
+}
+function bgTone(c){
+ const t0=c.currentTime+.03,m=c.createGain();m.gain.value=Math.max(.05,BG.vol/100);m.connect(c.destination);
+ for(const [f,at,len,amp] of[[1046.5,0,.9,.32],[1568,.16,1.1,.26],[2093,.16,.6,.08]]){
+  const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(amp,t0+at+.006);g.gain.exponentialRampToValueAtTime(Math.max(1e-4,amp*.004),t0+at+len);
+  o.connect(g);g.connect(m);o.start(t0+at);o.stop(t0+at+len+.05);
+ }
+ bgS.toneAt=E();
+}
+function bgChimeEl(test){
+ try{bgEls();const a=bgS.chimeEl;a.muted=false;a.volume=BG.vol/100;a.currentTime=0;const pr=a.play();pr&&pr.catch(e=>{bgLog("chuông (thẻ audio) bị chặn: "+(e&&e.name||e));test&&toast("Trình duyệt chặn âm thanh — chạm vào trang một lần rồi thử lại.")});return true}catch(e){return false}
+}
 function bgChime(test){
- try{bgEls();const a=bgS.chimeEl;a.volume=BG.vol/100;a.currentTime=0;const pr=a.play();pr&&pr.catch(()=>{test&&toast("Trình duyệt chặn âm thanh — chạm vào trang một lần rồi thử lại.")})}catch(e){}
+ try{
+  const c=bgTCtx(!!test);
+  if(c&&c.state==="running"){bgTone(c);bgLog("chuông: đã phát (Web Audio)");return}
+  if(c)c.resume().then(()=>{if(c.state==="running"){bgTone(c);bgLog("chuông: đã phát (Web Audio sau khi mở lại)")}else bgChimeEl(test)}).catch(()=>bgChimeEl(test));
+  else bgChimeEl(test);
+ }catch(e){bgChimeEl(test)}
 }
 /* gọi trong lúc người dùng vừa bấm Run → được phép phát âm thanh, kể cả khi lát nữa tab bị ẩn */
 function bgArm(){
  if(!inited)return;
- bgS.armed=E();bgLog("bấm Run");if(!bgS.autoRun)bgS.hidGen=false;
+ bgS.armed=bgS.armRun=E();bgLog("bấm Run");if(!bgS.autoRun)bgS.hidGen=false;
+ try{if(BG.chime||BG.chimeIn){const c=bgTCtx(true);if(c&&c.state!=="running")c.resume().catch(()=>{})}}catch(e){}
  try{bgEls();if(BG.chime){const a=bgS.chimeEl;if(a.paused&&a.currentTime===0){a.muted=true;const pr=a.play();pr&&pr.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}}}catch(e){}
  bgKeepStart();
 }
@@ -22666,16 +22691,22 @@ function bgUnlock(){
 }
 function bgDone(){
  bgWake(false);
- const away=document.hidden;
- if(!away){bgKeepStop();bgMeta(null);return}
+ const away=document.hidden,real=E()-(bgS.genAt||0)>=1000||E()-(bgS.armRun||0)<600000;
+ if(!away){
+  /* đang xem trang: chuông riêng (tắt được), giữ AudioContext chạy thêm chút cho chuông kêu hết rồi mới dừng */
+  const ring=BG.chimeIn&&real;if(ring)bgChime(false);
+  clearTimeout(bgS.stopT);bgS.stopT=setTimeout(()=>{bgKeepStop();bgMeta(null);bgTSleep()},ring?1900:0);return}
  let viaKeep=false;
- if(BG.chime){const a=bgS.keepEl;if(a&&!a.paused&&bgS.chimeU){viaKeep=true;try{a.loop=false;a.src=bgS.chimeU;a.volume=BG.vol/100;a.onended=()=>{a.onended=null;bgKeepStop()};const pr=a.play();pr&&pr.catch(()=>bgChime(false))}catch(e){bgChime(false)}}else bgChime(false)}
+ const c=BG.chime&&real?bgTCtx(false):null;
+ if(c&&c.state==="running"){bgTone(c);bgLog("chuông (rời tab): đã phát (Web Audio)")}
+ else if(BG.chime&&real){const a=bgS.keepEl;if(a&&!a.paused&&bgS.chimeU){viaKeep=true;try{a.loop=false;a.src=bgS.chimeU;a.volume=BG.vol/100;a.onended=()=>{a.onended=null;bgKeepStop()};const pr=a.play();pr&&pr.catch(()=>bgChime(false))}catch(e){bgChime(false)}}else bgChime(false)}
  if(BG.vib)try{navigator.vibrate&&navigator.vibrate([90,70,90])}catch(e){}
  try{if(!/^✉ Xong · /.test(document.title)){bgS.title0=document.title;document.title="✉ Xong · "+document.title}}catch(e){}
  bgMeta("✅ AI đã trả lời xong","paused");
  try{typeof GM_notification==="function"&&GM_notification({title:"AI đã trả lời xong",text:(bgS.title0||"AI Studio").slice(0,80),timeout:8000,onclick:()=>{try{window.focus()}catch(e){}}})}catch(e){}
- bgS.stopT=setTimeout(bgKeepStop,viaKeep?4000:2500);
+ bgS.stopT=setTimeout(()=>{bgKeepStop();bgTSleep()},viaKeep?4000:2500);
 }
+function bgTSleep(){try{const c=bgS.tctx;if(c&&c.state==="running"&&!bgS.gen&&E()-(bgS.toneAt||0)>1500)c.suspend().catch(()=>{})}catch(e){}}
 function bgBack(){
  if(document.hidden)return;
  if(/^✉ Xong · /.test(document.title))document.title=document.title.replace(/^✉ Xong · /,"");
@@ -22768,7 +22799,7 @@ function bgDown(){
  clearInterval(bgS.iv);for(const[t,ev,fn,o]of bgS.ls)t.removeEventListener(ev,fn,o);bgS.ls=[];bgS.on=false;
  bgKeepStop();bgWake(false);bgMeta(null);if(bgBar)bgBar.remove();
  for(const u of bgS.urls)try{URL.revokeObjectURL(u)}catch(e){}
- bgS.urls=[];bgS.keepEl=bgS.chimeEl=null;try{bgS.ctx&&bgS.ctx.close()}catch(e){}bgS.ctx=bgS.osc=null;
+ bgS.urls=[];bgS.keepEl=bgS.chimeEl=null;try{bgS.ctx&&bgS.ctx.close()}catch(e){}try{bgS.tctx&&bgS.tctx.close()}catch(e){}bgS.ctx=bgS.osc=bgS.tctx=null;
  if(/^✉ Xong · /.test(document.title))document.title=document.title.replace(/^✉ Xong · /,"");
 }
 function bgSec(){
@@ -22776,12 +22807,13 @@ function bgSec(){
   rowSwitch("Giữ AI chạy khi chuyển tab","Khi bạn sang tab hay app khác, trình duyệt hay “đóng băng” tab nên AI Studio bị cắt giữa chừng (lỗi “An internal error…”). Bật mục này: trong lúc AI trả lời sẽ phát một âm thanh nhỏ tới mức không nghe thấy để tab không bị đóng băng. Có thể làm nhạc ở app khác tạm dừng.",()=>BG.keep,v=>{BG.keep=v;bgSave();if(!v){bgKeepStop();bgMeta(null)}}),
   rowSwitch("Tự chạy lại nếu bị ngắt lúc rời tab","Nếu bạn rời tab khi AI đang trả lời và AI Studio báo lỗi cắt ngang, tự bấm chạy lại đúng 1 lần khi bạn quay lại (tốn thêm 1 lượt dùng). Lỗi quá tải của Google thì không tự chạy lại.",()=>BG.auto,v=>{BG.auto=v;bgSave()}),
   rowSwitch("Giữ màn hình sáng khi đang chờ","Màn hình không tự tắt trong lúc AI trả lời (tắt màn hình cũng làm tab bị đóng băng)",()=>BG.wl,v=>{BG.wl=v;bgSave();if(!v)bgWake(false)}),
-  rowSwitch("Chuông báo khi trả lời xong","Chỉ kêu khi bạn đang ở tab / app khác",()=>BG.chime,v=>{BG.chime=v;bgSave()}),
+  rowSwitch("Chuông báo xong · khi ở tab / app khác","Kêu khi AI trả lời xong lúc bạn đã chuyển sang tab hay app khác",()=>BG.chime,v=>{BG.chime=v;bgSave()}),
+  rowSwitch("Chuông báo xong · khi đang xem trang","Kêu khi AI trả lời xong lúc bạn vẫn đang ở trang chat",()=>BG.chimeIn,v=>{BG.chimeIn=v;bgSave()}),
   rowRange({label:"Âm lượng chuông",min:5,max:100,def:60,nullable:false,get:()=>BG.vol,set:v=>{BG.vol=v==null?60:v;bgSave()},fmt:v=>v+"%"}),
   rowSwitch("Rung khi trả lời xong","Một số trình duyệt không cho rung khi trang đang ở nền",()=>BG.vib,v=>{BG.vib=v;bgSave()}),
   (()=>{const out=h("pre",{class:"lmp-log",style:"display:none;white-space:pre-wrap;font:11.5px/1.55 var(--font-mono,monospace);padding:10px;border-radius:12px;background:color-mix(in srgb,var(--bg-soft,#f4f6fb) 80%,transparent)"});
    return h("div",{class:"lmp-col"},h("div",{class:"lmp-acts"},j("kiểm tra trình duyệt này","primary is-sm",()=>{out.style.display="block";bgSelfTest(out)}),j("nghe thử chuông","is-sm",()=>bgChime(true))),out)})(),
-  h("p",{class:"lmp-hint2"},"Khi xong, tiêu đề tab hiện “✉ Xong” cho tới lúc bạn quay lại; thanh thông báo của điện thoại cũng ghi “AI đã trả lời xong”."),
+  h("p",{class:"lmp-hint2"},"Khi xong lúc bạn ở tab khác, tiêu đề tab hiện “✉ Xong” cho tới lúc bạn quay lại; thanh thông báo của điện thoại cũng ghi “AI đã trả lời xong”. Chuông chỉ kêu được nếu lúc bấm Run trình duyệt cho phép phát âm thanh (bấm “nghe thử chuông” một lần để kiểm tra)."),
   (()=>{const pre=h("pre",{class:"lmp-log",style:"display:block;white-space:pre-wrap;max-height:220px;overflow:auto;font:11px/1.5 var(--font-mono,monospace);padding:10px;border-radius:12px;background:color-mix(in srgb,var(--bg-soft,#f4f6fb) 80%,transparent)"});
    const paint=()=>{pre.textContent=bgS.log.length?bgS.log.join("\n"):"(chưa có gì — bấm Run rồi thử chuyển tab)"};paint();
    return h("div",{class:"lmp-col"},h("span",{class:"lmp-lb"},"Nhật ký gần nhất (để tìm lỗi)"),pre,
