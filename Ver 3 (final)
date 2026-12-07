@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.139
+// @version      3.118.140
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -49,7 +49,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.139";
+const __VER="3.118.140";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -6471,7 +6471,7 @@ function normSty(r){
   fill:{t:pick(fl.t,STY_FILL,""),c1:hx(fl.c1),c2:hx(fl.c2),c3:hx(fl.c3),ang:mnum(fl.ang,0,360,null),op:mnum(fl.op,6,80,null),grain:mnum(fl.grain,0,40,null)},
   pgf:{t:pick(pf.t,STY_PGF,""),c1:hx(pf.c1),c2:hx(pf.c2),c3:hx(pf.c3),o:mnum(pf.o,6,80,null),grain:mnum(pf.grain,0,40,null)},
   dc:pick(r.dc,STY_DC,""),ls:pick(r.ls,STY_LS,""),lk:pick(r.lk,STY_LK,""),cd:pick(r.cd,STY_CD,""),em:{t:pick(em.t,STY_EM,""),c:hx(em.c),hl:pick(em.hl,["","marker","none"],""),h:hx(em.h)},
-  bqc:hx(r.bqc),lsc:hx(r.lsc),cdc:hx(r.cdc),dlg:(()=>{const g=o("dlg");return{t:pick(g.t,STY_DLG,""),c:hx(g.c),h:hx(g.h),a:mnum(g.a,8,100,null)}})(),
+  bqc:hx(r.bqc),lsc:hx(r.lsc),cdc:hx(r.cdc),dlg:(()=>{const g=o("dlg");return{t:pick(g.t,STY_DLG,""),c:hx(g.c),h:hx(g.h),a:mnum(g.a,8,100,null),w:mnum(g.w,300,900,null)}})(),
   dens:mnum(r.dens,8,48,null),
   pg:{pat:pick(pg.pat,STY_PG,""),c:hx(pg.c),o:mnum(pg.o,3,60,null),s:mnum(pg.s,8,60,null)}
  };
@@ -7183,6 +7183,7 @@ function styCss(L,T,out,k){
    if(g.t==="half")Object.assign(o,{"background-image":"linear-gradient(transparent 52%,"+styMx(hc,al(.5))+" 52% 94%,transparent 94%)","padding":"0 .08em"},bk);
    if(g.t==="under")Object.assign(o,{"text-decoration":"underline","text-decoration-color":styMx(hc,g.a!=null?g.a:80),"text-decoration-thickness":"2px","text-underline-offset":".2em"});
    if(g.c&&!o.color)Object.assign(o,{"color":g.c,"-webkit-text-fill-color":g.c});
+   if(g.w)o["font-weight"]=String(g.w);
    out.push(D+"{"+imp(o)+"}");
    /* lời thoại bị chữ đậm/nghiêng cắt làm nhiều khúc: chỗ nối không bo, không đệm → liền một dải */
    if(o["border-radius"]||o["padding"]){out.push(D+".is-mid-z{"+imp({"border-top-right-radius":"0","border-bottom-right-radius":"0","padding-right":"0"})+"}");out.push(D+".is-mid-a{"+imp({"border-top-left-radius":"0","border-bottom-left-radius":"0","padding-left":"0"})+"}")}
@@ -7498,7 +7499,9 @@ function styleSecBuild(){
   rsp("Lời thoại \"…\"",[["","Tắt"],["tint","Đổi màu chữ"],["marker","Bút dạ"],["both","Màu + bút dạ"],["round","Bo tròn"],["half","Nửa dưới"],["under","Gạch chân"]],()=>S().dlg.t,v=>S().dlg.t=v),
   S().dlg.t&&S().dlg.t!=="marker"&&rc("Màu chữ lời thoại",()=>S().dlg.c,v=>S().dlg.c=v||"","--text-dialogue","#a8345f"),
   S().dlg.t&&S().dlg.t!=="tint"&&rc(S().dlg.t==="under"?"Màu gạch chân lời thoại":"Màu vệt lời thoại",()=>S().dlg.h,v=>S().dlg.h=v||"","--pop","#e58aa8"),
-  S().dlg.t&&S().dlg.t!=="tint"&&rg("Độ đậm màu lời thoại",8,100,40,()=>S().dlg.a,v=>S().dlg.a=v,pc)];
+  S().dlg.t&&S().dlg.t!=="tint"&&rg("Độ đậm màu lời thoại",8,100,40,()=>S().dlg.a,v=>S().dlg.a=v,pc),
+  /* v3.118.140 · độ đậm của chính chữ lời thoại (mảnh ↔ rất đậm) */
+  S().dlg.t&&rg("Độ đậm chữ lời thoại",300,900,400,()=>S().dlg.w,v=>S().dlg.w=v,v=>(v<=350?"mảnh":v<=450?"thường":v<=550?"vừa":v<=650?"hơi đậm":v<=750?"đậm":"rất đậm")+" · "+v,100)];
  const liteText=()=>flat(
   h("span",{class:"lmp-lb"},"Chữ đậm (**…**)"),
   rsp("Kiểu chữ đậm",[["","Gốc"],["marker","Bút dạ"],["fill","Nền bo tròn"],["under","Gạch chân"],["wave","Lượn sóng"],["box","Khung"],["pill","Nhãn"],["none","Trơn"]],()=>S().hl.t,v=>S().hl.t=v),
