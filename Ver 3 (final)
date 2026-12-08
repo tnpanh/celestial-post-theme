@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.162
+// @version      3.118.163
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.162";
+const __VER="3.118.163";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -6888,7 +6888,7 @@ function silFillOf(user,L){
  try{
   /* v3.118.45 · ô đo màu giữ cố định (không gắn/gỡ mỗi lần) để trang không bị coi là "vừa thay đổi" */
   const pk=user?"u":"a";let p=silProbe[pk];
-  if(!p||!p.isConnected){p=silProbe[pk]=document.createElement("i");p.setAttribute("data-lmp","probe");p.setAttribute("aria-hidden","true");
+  if(!p||!p.isConnected){p=silProbe[pk]=document.createElement("i");p.setAttribute("data-lmp","dbg-probe");p.setAttribute("aria-hidden","true");
    p.style.cssText="position:absolute;left:-9px;top:-9px;width:1px;height:1px;visibility:hidden;pointer-events:none;background-color:var("+(user?"--v13-glass-u":"--v13-glass")+")";
    (document.body||document.documentElement).appendChild(p)}
   const col=getComputedStyle(p).backgroundColor;
@@ -19379,10 +19379,55 @@ function cpSec(){
  return sec("Tương thích AI Studio","sliders",
   h("p",{class:"lmp-hint"},"Khi AI Studio đổi giao diện, tác giả có thể gửi bản vá mà bạn không cần cài lại."),
   sw,st,
-  h("div",{style:"display:flex;flex-wrap:wrap;gap:8px"},j("Kiểm tra bản vá","sm",()=>{show("Đang kiểm tra…");cpFixFetch(true).then(show)}),j("Chẩn đoán trang","sm",()=>Ep()))
+  h("div",{style:"display:flex;flex-wrap:wrap;gap:8px"},j("Kiểm tra bản vá","sm",()=>{show("Đang kiểm tra…");cpFixFetch(true).then(show)}),j("Chẩn đoán trang","sm",()=>Ep()),j("Dò khối lạ","sm",()=>lmpProbe()))
  );
 }
 cpStart();
+/* v3.118.163 · DÒ KHỐI LẠ: bấm nút rồi chạm vào chỗ bị lỗi → liệt kê mọi lớp nằm dưới điểm chạm (kể cả ::before/::after)
+   thành chữ để người dùng sao chép gửi tác giả (iOS không gửi được video / không mở được công cụ dev) */
+function lmpProbe(){
+ try{document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))}catch(e){}
+ try{for(const m of document.querySelectorAll(".lmp-modal-wrap"))m.remove()}catch(e){}
+ try{closeDrawer()}catch(e){}
+ const tip=document.createElement("div");tip.setAttribute("data-lmp","dbg-probe");
+ tip.setAttribute("style","position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483647;background:#1d2536;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;max-width:92vw;text-align:center");
+ tip.textContent="Chạm vào khối bị lỗi…";document.body.append(tip);
+ const pick=ev=>{
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation&&ev.stopImmediatePropagation();
+  removeEventListener("pointerdown",pick,true);addEventListener("click",eat,true);setTimeout(()=>removeEventListener("click",eat,true),700);tip.remove();
+  lmpProbeShow(ev.clientX,ev.clientY);
+ };
+ const eat=e=>{e.preventDefault();e.stopPropagation()};
+ setTimeout(()=>addEventListener("pointerdown",pick,true),350);
+}
+function lmpProbeShow(X,Y){
+ const R=v=>Math.round(v),o=["Celestial v"+__VER+" · dò khối lạ tại "+R(X)+","+R(Y)+" · màn "+innerWidth+"x"+innerHeight];
+ try{const s=getSelection();const t=s?String(s):"";o.push("bôi đen: "+(t?t.length+" ký tự":"không"))}catch(e){}
+ o.push("cờ html: "+[...document.documentElement.attributes].map(a=>a.name).filter(n=>/^data-lmp-(scrolling|prune|perf|rail|st)$/.test(n)).map(n=>n+"="+document.documentElement.getAttribute(n)).join(" "));
+ const nm=e=>{let s=e.tagName.toLowerCase();if(e.id)s+="#"+e.id;const c=typeof e.className==="string"?e.className.trim().split(/\s+/).filter(Boolean).slice(0,4).join("."):"";if(c)s+="."+c;
+  const at=[...e.attributes].map(a=>a.name).filter(n=>n.startsWith("data-lmp")).slice(0,5);if(at.length)s+="["+at.join(" ")+"]";return s};
+ const sty=(c,b)=>{const x=[];const bg=c.backgroundColor;if(bg&&bg!=="rgba(0, 0, 0, 0)")x.push("nền="+bg);if(c.backgroundImage&&c.backgroundImage!=="none")x.push("ảnh="+c.backgroundImage.slice(0,50));
+  if(c.opacity!=="1")x.push("op="+c.opacity);if(c.position!=="static")x.push(c.position+(c.zIndex!=="auto"?" z"+c.zIndex:""));if(c.transform&&c.transform!=="none")x.push("tf");
+  if(c.boxShadow&&c.boxShadow!=="none")x.push("bóng");if(c.filter&&c.filter!=="none")x.push("lọc");if(c.mixBlendMode&&c.mixBlendMode!=="normal")x.push("blend="+c.mixBlendMode);
+  if(c.contentVisibility&&c.contentVisibility!=="visible")x.push("cv="+c.contentVisibility);if(c.outlineStyle&&c.outlineStyle!=="none")x.push("outline="+c.outlineColor);
+  return x.join(" ")};
+ let st=[];try{st=document.elementsFromPoint(X,Y)}catch(e){}
+ for(const e of st.slice(0,18)){
+  if(e===document.documentElement)continue;
+  const b=e.getBoundingClientRect(),c=getComputedStyle(e);
+  o.push("• "+nm(e)+" "+R(b.left)+","+R(b.top)+" "+R(b.width)+"x"+R(b.height)+" "+sty(c));
+  for(const ps of["::before","::after"]){try{const p=getComputedStyle(e,ps);if(!p||p.content==="none"||p.content==="normal")continue;const s=sty(p);if(s)o.push("   "+ps+" "+(p.width||"")+"x"+(p.height||"")+" "+s)}catch(z){}}
+ }
+ const txt=o.join("\n");
+ const d=document.createElement("div");d.setAttribute("data-lmp","dbg-probe");
+ d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#1d2536;color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;padding:10px 12px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;max-height:70vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");
+ const bar=document.createElement("div");bar.setAttribute("style","display:flex;gap:8px;margin-bottom:8px;font:600 13px system-ui,sans-serif");
+ const bt=(t,f)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.setAttribute("style","padding:7px 14px;border-radius:999px;border:0;background:#fff;color:#1d2536;font:inherit");x.addEventListener("click",f);return x};
+ const cp=bt("Sao chép",async()=>{let ok=false;try{ok=await copyText(txt)}catch(e){}cp.textContent=ok?"Đã chép ✓":"Giữ lâu chữ để chép"});
+ bar.append(cp,bt("Đóng",()=>d.remove()));
+ const pre=document.createElement("div");pre.textContent=txt;pre.setAttribute("style","-webkit-user-select:text;user-select:text");
+ d.append(bar,pre);document.body.append(d);
+}
 /* ===================== v3.77 · TINH CHỈNH TINH TẾ =====================
    5 điểm sửa theo góc nhìn thiết kế, giữ nguyên chất phong bì pastel:
    1) Giữ đường khâu ở khung thư và tab tên; các nét đứt khác (nút, chip, nút nổi) thành viền liền mảnh.
