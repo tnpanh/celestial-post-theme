@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.166
+// @version      3.118.167
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.166";
+const __VER="3.118.167";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -2695,7 +2695,7 @@ a=o.width>0&&o.height>0&&o.width<=44&&!n.children.length&&!(n.textContent||"").t
 if(!e||!e.closest||Fl(t)||(Ot&&tt&&!tt.contains(e)&&!e.closest(".lmp-fab, .lmp-fm")&&Gr(),e.closest("[data-lmp]"))||e.closest(C.run)&&!Wt()&&(as(),Tr(t,Za)))return;const n=e.closest("button.toggle-edit-button");if(n){const l=n.closest(C.turn),
 m=l&&l.dataset.lmpKey,c=m&&$.get(m);if(l&&(ke.has(l)||m&&(Nt.has(m)||rt&&rt.key===m))){t.preventDefault(),t.stopImmediatePropagation();return}if(c&&c.a!==c.r&&!ge(l))if(c.v[c.a]&&c.v[c.a].blocked)zt(()=>xe(l)),c.a=c.r;else{t.preventDefault(),
 t.stopImmediatePropagation(),Sl(l,m,n);return}}const o=e.closest('[role="menuitem"], .mat-mdc-menu-item');if(o&&o.closest(C.overlay)&&Et.copy.test(At(o))&&El(t,o))return;e.closest("ms-chat-turn-options, .mat-mdc-menu-trigger")&&(Gn=e.closest(
-C.turn)||Gn),e.closest(C.run)&&(Zo=E()+3e3);const a=e.closest(C.turn);a&&(oa=a);const r=e.closest('button, [role="button"], [role="menuitem"]');if(!r||!Et.rerun.test(At(r)))return;const s=a||(r.closest(C.overlay)?oa:null);if(!s||gn(s)||!s.dataset.
+C.turn)||Gn),e.closest(C.run)&&(Zo=E()+3e3);const a=e.closest(C.turn);a&&(oa=a);const r=e.closest('button, [role="button"], [role="menuitem"]');if(!r||!(Et.rerun.test(At(r))||r.matches('.rerun-button,[class*="rerun"],[data-test-id*="rerun"]')))return;const s=a||(r.closest(C.overlay)?oa:null);if(!s||gn(s)||!s.dataset.
 lmpKey)return;const i=s.dataset.lmpKey;Tr(t,()=>{const l=Vn(s).rerun,m=r.closest(C.overlay)&&nt(".cdk-overlay-backdrop");m&&Lt(m),l&&l.isConnected?(Qa(s,i),Lt(l)):H("Hãy bấm Rerun lại một lần nữa.")},i)||Qa(s,i)}function gc(t){if(t.
 key==="Escape"){if(Ln){t.preventDefault(),Ln();return}if(lo){t.preventDefault(),lo();return}if(Be){ct();return}if(Nr){t.preventDefault(),Nr();return}if(Ut){t.preventDefault(),Se(!1);return}if(Ot){Gr();return}}if(t.key==="Enter"&&(t.ctrlKey||
 t.metaKey)){Zo=E()+3e3;const e=sn();if(e&&t.target===e&&!Wt()&&(as(),Tr(t,Za)))return}if(t.altKey&&t.shiftKey&&(t.key==="ArrowLeft"||t.key==="ArrowRight")){const e=document.activeElement;if(e&&(e.isContentEditable||/^(TEXTAREA|INPUT|SELECT)$/.
