@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.172
+// @version      3.118.173
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.172";
+const __VER="3.118.173";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -18313,7 +18313,7 @@ function barsFx(){
 /* v3.118.121 · trước đây MỖI sự kiện cuộn của khung nhìn (vuốt đọc khi bàn phím đang mở) đều gọi scrollIntoView khung nhập
    → trang bị kéo tuột xuống cuối, không vuốt lên đọc được; lại đo + đổi biến CSS liên tục nên gõ phím bị trễ.
    Giờ: gom về 1 lần mỗi khung hình, chỉ ghi khi giá trị đổi, và chỉ tự cuộn tới khung nhập đúng lúc bàn phím VỪA mở. */
-let barsKbRaf=0,barsKbWas=false,barsKbLast="";
+let barsKbX=false,barsKbRaf=0,barsKbWas=false,barsKbLast="";
 function barsKbFn(){if(barsKbRaf)return;barsKbRaf=requestAnimationFrame(()=>{barsKbRaf=0;try{barsKbRun()}catch(e){}})}
 function barsKbRun(){
  const vv=window.visualViewport;if(!vv)return;
@@ -18321,16 +18321,23 @@ function barsKbRun(){
  const root=document.documentElement,on=kb>80;
  wingSet(root,"data-lmp-kb",on?"":null);
  /* bàn phím che mất khung nhập (chỉ khi đang gõ trong khung) → tự nâng lên, kể cả ở giao diện cũ */
- let cov=false;
- if(on&&barsDockEl&&barsDockEl.isConnected&&barsDockEl.contains(document.activeElement)){
-  const lifted=root.hasAttribute("data-lmp-kbx")||look.bars.dock.lift;
-  cov=barsDockEl.getBoundingClientRect().bottom+(lifted?kb:0)>vv.offsetTop+vv.height-2;
+ /* v3.118.173 · độ nâng tính theo VỊ TRÍ THẬT của khung nhập (trừ phần đang nâng), không chỉ theo innerHeight:
+    trên iOS sau khi bấm Run, innerHeight/offsetTop có lúc lệch → khung bị nâng quá đà, chui lên sau thanh tiêu đề,
+    iOS lại cuộn theo ô đang gõ ở mỗi phím → gõ chậm. Giờ khung chỉ được nâng vừa tới mép trên bàn phím, không vượt mép trên vùng nhìn. */
+ let cov=false,lift=kb;
+ if(on&&barsDockEl&&barsDockEl.isConnected){
+  const r=barsDockEl.getBoundingClientRect();let ty=0;
+  try{const m=getComputedStyle(barsDockEl).transform;if(m&&m!=="none")ty=new DOMMatrixReadOnly(m).m42}catch(e){}
+  const nb=r.bottom-ty,nt=r.top-ty,vt=vv.offsetTop,vb=vt+vv.height,lh=document.documentElement.clientHeight||innerHeight;
+  const gap=Math.max(0,lh-nb);
+  lift=Math.round(Math.max(0,Math.min(nb+gap-vb,nt-vt-4)));
+  if(barsDockEl.contains(document.activeElement))cov=nb>vb-2;
  }
  wingSet(root,"data-lmp-kbx",cov?"":null);
  /* v3.118.129 · bàn phím mở cho ô SỬA TIN (không phải khung nhập) → khung nhập không nổi lên che giữa màn hình */
  {const a=document.activeElement,ed=on&&!!a&&a!==document.body&&!!a.matches&&a.matches("textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]),[contenteditable]")&&!(barsDockEl&&barsDockEl.contains(a))&&!a.closest("[data-lmp]");
   wingSet(root,"data-lmp-kbe",ed?"":null)}
- const kv=on?kb+"px":"";
+ const kv=on?lift+"px":"";
  if(kv!==barsKbLast){barsKbLast=kv;if(on)root.style.setProperty("--lmp-kb",kv);else root.style.removeProperty("--lmp-kb")}
  const opened=on&&!barsKbWas;barsKbWas=on;
  if(opened&&look.bars.dock.lift&&barsDockEl&&barsDockEl.contains(document.activeElement)){
@@ -18351,6 +18358,9 @@ function barsKbBind(){
  if(barsKbOn)return;barsKbOn=true;
  const vv=window.visualViewport;
  if(vv){vv.addEventListener("resize",barsKbFn);vv.addEventListener("scroll",barsKbFn)}
+ /* v3.118.173 · trang cuộn / bấm Run khi bàn phím đang mở → đo lại vị trí khung nhập */
+ if(!barsKbX){barsKbX=true;addEventListener("scroll",()=>{if(document.documentElement.hasAttribute("data-lmp-kb"))barsKbFn()},{passive:true});
+ document.addEventListener("click",e=>{if(!document.documentElement.hasAttribute("data-lmp-kb")||!barsDockEl||!e.target||!barsDockEl.contains(e.target))return;for(const ms of[80,300,700,1400])setTimeout(barsKbFn,ms)},true);}
  document.addEventListener("focusin",barsFocus);document.addEventListener("focusout",barsFocus);
 }
 function barsKbUnbind(){
@@ -19418,7 +19428,7 @@ function lmpProbe(){
 }
 /* v3.118.169 · GHI CÚ BẤM: không chặn cú chạm nào (chạm tin cho hiện khung ✎ ✦ ⋮ rồi bấm ✦ như thường);
    ghi lại nút được bấm, nhãn/lớp của nó và Celestial có nhận là nút "tạo lại" không, rồi hiện để sao chép gửi tác giả */
-/* v3.118.172 · AI Studio còn sửa nhẹ nội dung SAU khi viết xong (đổi model / model suy nghĩ: dựng lại markdown, khung suy nghĩ…)
+/* v3.118.173 · AI Studio còn sửa nhẹ nội dung SAU khi viết xong (đổi model / model suy nghĩ: dựng lại markdown, khung suy nghĩ…)
    → dấu nội dung lệch với bản vừa lưu → thanh swipe rơi về 1/1 dù vẫn còn đủ các bản. Nội dung gần như y hệt bản đang là "bản thật"
    thì coi là cùng một bản: cập nhật lại bản đó thay vì bỏ cả lịch sử. Khác hẳn (tin khác) thì vẫn như cũ. */
 function lmpDbgBox(txt){
