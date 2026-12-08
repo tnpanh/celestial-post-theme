@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.174
+// @version      3.118.175
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.174";
+const __VER="3.118.175";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1667,12 +1667,17 @@ o)){const i=[];for(;n<t.length&&/^\s*>/.test(t[n]);)i.push(t[n].replace(/^\s*> ?
 "tr");for(const b of u){const x=document.createElement(h);Re(b,x),f.append(x)}return f};for(m.append(d(i(o),"th")),n+=2;n<t.length&&/^\s*\|.*\|\s*$/.test(t[n]);)c.append(d(i(t[n]),"td")),n++;l.append(m,c),e.append(l);continue}const r=[];for(;n<
 t.length&&t[n].trim()&&(r.length===0||!rl(t[n]));)r.push(t[n++]);const s=document.createElement("p");Re(r.join("\n"),s),e.append(s)}}function wr(t){const e=document.createDocumentFragment();return yr(String(t||"").replace(/\r\n?/g,"\n").split(
 "\n"),e),e}const $=new Map;let ae=null,rt=null;const Nt=new Set;const Na=(t,e)=>Math.min(Math.max(t|0,0),e-1);function il(t){const e=R.get("lmp:sw3:"+t,{}),n=new Map;for(const[o,a]of Object.entries(e||{})){if(!a||!Array.isArray(a.v)||
-a.v.length<2)continue;const r=a.v.filter(s=>s&&typeof s.m=="string"&&typeof s.fp=="string").map(s=>{const i={m:s.m,fp:s.fp};return typeof s.raw=="string"&&(i.raw=s.raw),s.blocked&&(i.blocked=!0),i});r.length>1&&n.set(o,{v:r,a:Na(a.a,r.length),
-r:Na(a.r,r.length)})}return n}function sl(t){let e=R.get("lmp:idx3",[]);for(Array.isArray(e)||(e=[]),e=e.filter(n=>n&&n.id!==t),e.push({id:t,ts:E()});e.length>ws;)R.del("lmp:sw3:"+e.shift().id);R.set("lmp:idx3",e)}function Wn(){if(!ae||wt(ae))
-return;const t={};for(const[e,n]of $)n.v.length>1&&(t[e]={a:n.a,r:n.r,v:n.v.map(o=>{const a={m:o.m,fp:o.fp};return typeof o.raw=="string"&&o.raw.length<6e4&&(a.raw=o.raw),o.blocked&&(a.blocked=!0),a})});if(!Object.keys(t).length){R.del("lmp\
+a.v.length<(a.p&&Date.now()-a.p<864e5?1:2))continue;const r=a.v.filter(s=>s&&typeof s.m=="string"&&typeof s.fp=="string").map(s=>{const i={m:s.m,fp:s.fp};return typeof s.raw=="string"&&(i.raw=s.raw),s.blocked&&(i.blocked=!0),i});(r.length>1||r.length&&a.p)&&n.set(o,Object.assign({v:r,a:Na(a.a,r.length),
+r:Na(a.r,r.length)},a.p&&Date.now()-a.p<864e5?{pend:a.p}:{}))}return n}function sl(t){let e=R.get("lmp:idx3",[]);for(Array.isArray(e)||(e=[]),e=e.filter(n=>n&&n.id!==t),e.push({id:t,ts:E()});e.length>ws;)R.del("lmp:sw3:"+e.shift().id);R.set("lmp:idx3",e)}function Wn(){if(!ae||wt(ae))
+return;const t={};for(const[e,n]of $)(n.v.length>1||n.pend&&n.v.length)&&(t[e]={a:n.a,r:n.r,...(n.pend?{p:n.pend}:{}),v:n.v.map(o=>{const a={m:o.m,fp:o.fp};return typeof o.raw=="string"&&o.raw.length<6e4&&(a.raw=o.raw),o.blocked&&(a.blocked=!0),a})});if(!Object.keys(t).length){R.del("lmp\
 :sw3:"+ae);return}R.set("lmp:sw3:"+ae,t),sl(ae)}let To=0;const kn=()=>{clearTimeout(To),To=setTimeout(Wn,600)};St(()=>{clearTimeout(To);try{Wn()}catch(t){}});function Cr(){const t=ee();if(t===ae)return!1;const e=ae,n=e!==null&&wt(e)&&!wt(t)&&
 $.size>0;if(!n&&e!==null&&!wt(e)&&(clearTimeout(To),Wn()),ae=t,e!==null&&wt(e)&&(Rs(e,t),Ol(e,t),ap(e,t),avMig(e,t)),n)Wn();else{$.clear();for(const[o,a]of il(t))$.set(o,a);rt=null}return So(),avApply(),!0}const je=new WeakSet,qa=t=>!!t.querySelector(".l\
 mp-variant");var lmpHealNo=new WeakMap();
+/* v3.118.175 · rời trang khi AI đang viết bản tạo lại → lượt chờ không kịp chốt, vào lại chỉ thấy 1/1.
+   Giờ lúc bấm tạo lại có lưu dấu "đang chờ" (pend); vào lại mà nội dung khác các bản đã lưu → nhận làm bản mới. Trùng bản cũ → bỏ dấu. */
+function lmpPendAdopt(t,e,n,fp,a){try{if(a>=0){delete n.pend;kn();return a}if(fp==="blk"||n.editIdx!=null||ge(t))return a;
+ const cur=yn(t);delete n.pend;if(!cur||cur.blocked){kn();return a}
+ n.v.push(cur);n.v.length>ys&&n.v.shift();n.a=n.r=n.v.length-1;je.add(t);kn();return n.r}catch(x){return a}}
 function lmpNear(a,b){a=String(a||"").replace(/\s+/g," ").trim();b=String(b||"").replace(/\s+/g," ").trim();if(!a||!b)return false;if(a===b)return true;
  const la=a.length,lb=b.length;if(Math.min(la,lb)/Math.max(la,lb)<.8)return false;
  const W=s=>{const m=new Map();for(const w of s.toLowerCase().split(" "))m.set(w,(m.get(w)||0)+1);return m};
@@ -1685,7 +1690,7 @@ function lmpFpHeal(t,e,n,fp){try{
  n.v[r]=cur;try{kn()}catch(x){}return r;
 }catch(x){return-1}}
 function Oa(t,e){const n=e?$.get(e):null;if(!n)return null;if(rt&&rt.key===e||Nt.has(e)||ke.has(t)||tn.has(t))return n;const o=Lo(t);let a=o==="blk"?n.v[n.r]&&n.v[n.r].blocked?n.r:n.v.findIndex(r=>r.blocked):n.v.findIndex(r=>r.fp===
-o);if(a<0)a=lmpFpHeal(t,e,n,o);return a<0?n.editIdx!=null&&!ge(t)&&yl(t,e,n)?n:null:(je.has(t)?a!==n.r?(n.r=a,n.a=a,zt(()=>xe(t))):n.a!==n.r&&!qa(t)&&Ra(t,e,n):(je.add(t),n.r=a,n.a!==a&&n.v[n.a]?Ra(t,e,n):n.a=a),n)}const Mr=new WeakSet;function Ra(t,e,n){Mr.has(t)||(Mr.
+o);if(n.pend&&!(rt&&rt.key===e))a=lmpPendAdopt(t,e,n,o,a);if(a<0)a=lmpFpHeal(t,e,n,o);return a<0?n.editIdx!=null&&!ge(t)&&yl(t,e,n)?n:null:(je.has(t)?a!==n.r?(n.r=a,n.a=a,zt(()=>xe(t))):n.a!==n.r&&!qa(t)&&Ra(t,e,n):(je.add(t),n.r=a,n.a!==a&&n.v[n.a]?Ra(t,e,n):n.a=a),n)}const Mr=new WeakSet;function Ra(t,e,n){Mr.has(t)||(Mr.
 add(t),queueMicrotask(()=>{Mr.delete(t),t.isConnected&&$.get(e)===n&&!ge(t)&&!(rt&&rt.key===e)&&!Nt.has(e)&&Un(t,n,n.a)}))}function ll(t){const e=document.createDocumentFragment();for(const n of Array.from(t.childNodes)){if(n.nodeType===1&&n.hasAttribute("data-lmp"))continue;const c=n.cloneNode(!0);c.querySelectorAll&&c.querySelectorAll(".lmp-sp,.lmp-lb").forEach(x=>x.remove());e.append(c)}return e}function yn(t){const e=qn(t),n=e.length?ua(e.map(fr).join(" ")):"";return n?{m:_a(e),fp:ar(n),f:e.map(ll)}:br(t)?{m:"",fp:"blk",blocked:!0}:null}function ja(t){const e=qn(t);if(e.length)return e;
 const n=t.querySelector(".turn-content")||t.querySelector(".virtual-scroll-container")||t.querySelector(".chat-turn-container");return n?[n]:[]}function pl(){return p("div",{class:"lmp-blocked"},it("alert",18),p("div",{},p("b",{},"Prohibite\
 d content"),p("span",{},"AI Studio đã chặn lượt tạo lại này nên không có nội dung. Vuốt ‹ › để xem các bản khác.")))}function cl(t,e){for(const o of t.children)if(o.hasAttribute("data-lmp")&&o.classList.contains(
@@ -1723,10 +1728,10 @@ nstant"})}catch(y){o.scrollTop=Math.max(0,o.scrollTop+k)}We.n++,We.at=E(),Math.a
 v,d,c);u.removeEventListener("scroll",h,c),o.style.overflowAnchor=a,ye===x&&(ye=null)}},b=()=>{s&&(h(),E()-m<e?l=requestAnimationFrame(b):f())};for(const v of["wheel","touchmove","keydown"])window.addEventListener(v,d,c);u.addEventListener(
 "scroll",h,c);const x={fix:h,stop:f};return ye=x,l=requestAnimationFrame(b),x}St(()=>{ye&&ye.stop()});function bl(t,e,n,o,a){const r=t.dataset.lmpKey;gl(()=>{if(a&&a.isConnected)return a;const i=t.isConnected&&t||$t(r),l=i&&qt.get(i);return l&&
 l.row.isConnected&&l.row||i},1400),Un(t,e,n,o),He(t,r,Wt()),ye&&ye.fix(),kn()}function $a(t,e,n,o,a){if(rt||!t)return!1;let r=$.get(t);if(r&&e&&!r.v.some(i=>i.fp===e.fp)&&($.delete(t),r=null),!r){if(!e)return!1;r={v:[e],a:0,r:0},$.set(t,r)}
-rt={key:t,ts:E(),started:!!o,baseFp:n,quietAt:0,silent:!!a};const s=$t(t);return s&&zt(()=>xe(s)),!0}function Qa(t,e){if(rt)return;const n=yn(t),o=$.get(e);$a(e,n,Lo(t),!1,!0)&&(n&&$.get(e)!==o&&je.add(t),Dt(!0))}function Ja(t){const e=rt;if(rt=
-null,!e)return;const n=$.get(e.key);n&&n.v.length<2&&$.delete(e.key),t&&!e.silent&&H(t),Dt(!0)}function vl(t){const e=rt;if(!e)return;const n=$t(e.key),o=E();if(t?(e.started=!0,e.quietAt=0):!e.started&&n&&Lo(n)!==e.baseFp&&(e.started=!0),!e.
+rt={key:t,ts:E(),started:!!o,baseFp:n,quietAt:0,silent:!!a};r.pend=Date.now();kn();const s=$t(t);return s&&zt(()=>xe(s)),!0}function Qa(t,e){if(rt)return;const n=yn(t),o=$.get(e);$a(e,n,Lo(t),!1,!0)&&(n&&$.get(e)!==o&&je.add(t),Dt(!0))}function Ja(t){const e=rt;if(rt=
+null,!e)return;const n=$.get(e.key);n&&delete n.pend,n&&n.v.length<2&&$.delete(e.key),kn(),t&&!e.silent&&H(t),Dt(!0)}function vl(t){const e=rt;if(!e)return;const n=$t(e.key),o=E();if(t?(e.started=!0,e.quietAt=0):!e.started&&n&&Lo(n)!==e.baseFp&&(e.started=!0),!e.
 started){o-e.ts>Ms&&Ja("AI Studio không bắt đầu tạo lại.");return}t||(e.quietAt||(e.quietAt=o),o-e.quietAt>=In&&o-co>=In?xl():o-e.ts>3e5&&Ja())}function xl(){const t=rt;if(rt=null,!t)return;aa();const e=$t(t.key),n=$.get(t.key),o=e&&
-yn(e);if(!e||!n||!o){n&&n.v.length<2&&$.delete(t.key),Dt(!0);return}const a=o.blocked?-1:n.v.findIndex(r=>r.fp===o.fp);a>=0?(n.v[a]=o,n.a=n.r=a):(n.v.push(o),n.v.length>ys&&n.v.shift(),n.a=n.r=n.v.length-1),je.add(e),n.v.length<2&&$.delete(
+yn(e);n&&delete n.pend;if(!e||!n||!o){n&&n.v.length<2&&$.delete(t.key),kn(),Dt(!0);return}const a=o.blocked?-1:n.v.findIndex(r=>r.fp===o.fp);a>=0?(n.v[a]=o,n.a=n.r=a):(n.v.push(o),n.v.length>ys&&n.v.shift(),n.a=n.r=n.v.length-1),je.add(e),n.v.length<2&&$.delete(
 t.key),kn(),He(e,t.key,!1)}function kl(t,e=14){const n=o=>{if(!Ht.aborted){if(E()-co<320&&o>0){setTimeout(()=>n(o-1),140);return}t()}};n(e)}function yl(t,e,n){const o=n.editIdx;if(o==null||!n.v[o])return n.editIdx=null,!1;const a=yn(t);if(!a||
 a.blocked)return!1;n.editIdx=null;const r=n.v[o];return n.v[o]=Object.assign(a,{raw:void 0}),r&&r.raw!=null&&delete n.v[o].raw,n.r=n.a=o,je.add(t),zt(()=>xe(t)),kn(),!0}function wl(t,e){const n=e&&$.get(e);if(!n)return;const o=a=>{const r=t.
 isConnected?t:$t(e);if(!r||ge(r)||$.get(e)!==n)return;const s=n.editIdx!=null?n.editIdx:n.r,i=yn(r);if(!i){a>0&&setTimeout(()=>o(a-1),300);return}const l=n.r;if(n.editIdx!=null&&s!==l&&n.v[l]&&i.fp===n.v[l].fp){n.editIdx=null,n.a=s,je.add(r),
