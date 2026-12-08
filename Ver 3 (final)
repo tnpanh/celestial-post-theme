@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.175
+// @version      3.118.176
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.175";
+const __VER="3.118.176";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -19443,6 +19443,18 @@ function lmpProbe(){
 /* v3.118.173 · AI Studio còn sửa nhẹ nội dung SAU khi viết xong (đổi model / model suy nghĩ: dựng lại markdown, khung suy nghĩ…)
    → dấu nội dung lệch với bản vừa lưu → thanh swipe rơi về 1/1 dù vẫn còn đủ các bản. Nội dung gần như y hệt bản đang là "bản thật"
    thì coi là cùng một bản: cập nhật lại bản đó thay vì bỏ cả lịch sử. Khác hẳn (tin khác) thì vẫn như cũ. */
+/* v3.118.176 · "Ghi cú bấm" in thêm cấu trúc chữ của lượt: khối chữ nào bị coi là Thinking (và bị khối nào nuốt) */
+function lmpTurnDiag(t,lab){const o=[];try{
+ const nm=e=>e?(e.tagName.toLowerCase()+(e.id?"#"+e.id.slice(0,14):"")+[...e.classList].filter(c=>!/^ng-|^lmp-/.test(c)).slice(0,3).map(c=>"."+c).join("")):"—";
+ const R=thRoots(t),L=x=>String(x.textContent||"").replace(/\s+/g," ").trim().length;
+ const why=c=>c.closest("[data-lmp]")?"lmp":c.closest(C.thought)?"thought("+nm(c.closest(C.thought))+")":(R.find(r=>r.contains(c))?"thRoot("+nm(R.find(r=>r.contains(c)))+")":"");
+ const tx=F(C.text,t),cm=F(C.cmark,t),k=qn(t);
+ o.push("  ["+lab+"] chữ nhận được="+Ys(t).length+" ký tự · khối nhận="+k.length+" · ms-text-chunk="+tx.length+" · ms-cmark-node="+cm.length+" · user="+gn(t)+" · loại="+(t.classList.contains("lmp-model-text")?"model-chữ":t.classList.contains("lmp-thought-only")?"chỉ-thinking":t.classList.contains("lmp-user")?"user":"khác"));
+ const src=tx.length?tx:cm;for(const c of src.slice(0,10)){const w=why(c);o.push("    · "+nm(c)+" "+L(c)+" ký tự"+(w?" ✗ bị loại: "+w:" ✓"))}
+ if(src.length>10)o.push("    … còn "+(src.length-10)+" khối");
+ if(R.length)o.push("    gốc Thinking: "+R.slice(0,4).map(r=>nm(r)+" "+L(r)+" ký tự").join(" | "));
+ let p=src[0]&&src[0].parentElement,ch=[];for(let i=0;p&&p!==t&&i<8;i++,p=p.parentElement)ch.push(nm(p));if(ch.length)o.push("    đường từ khối đầu lên lượt: "+ch.join(" < "));
+}catch(e){o.push("  ["+lab+"] lỗi: "+e.message)}return o}
 function lmpDbgBox(txt){
  for(const x of document.querySelectorAll('[data-lmp="dbg-probe"]'))x.remove();
  const d=document.createElement("div");d.setAttribute("data-lmp","dbg-probe");
@@ -19489,7 +19501,8 @@ function lmpClickLog(){
   const out=["Celestial v"+__VER+" · ghi cú bấm "+((Date.now()-T0)/1000).toFixed(0)+"s · màn "+innerWidth+"x"+innerHeight];
   out.push(...(log.length?log.slice(-60):["(không ghi được cú bấm nào)"]));try{const lm=document.querySelector(".lmp-model,[data-test-id*=model] ,ms-model-selector, .model-selector-card");if(lm)out.push("model: "+String(lm.textContent||"").replace(/\s+/g," ").trim().slice(0,60))}catch(e){}
   for(const t of turns){const s=t.querySelector(".lmp-swipe");out.push("lượt "+(t.id||"?").slice(0,22)+": swipe="+(s?s.textContent.replace(/\s+/g," ").trim().slice(0,16):"không có")+" · khóa="+(t.dataset.lmpKey||"không"));
-   const bs=[...t.querySelectorAll("button")].filter(b=>!b.closest("[data-lmp]")).slice(0,14).map(b=>nm(b)+(b.getAttribute("aria-label")?'['+b.getAttribute("aria-label").slice(0,24)+']':""));out.push("  nút trong lượt: "+(bs.join(" | ")||"không có"))}
+   const bs=[...t.querySelectorAll("button")].filter(b=>!b.closest("[data-lmp]")).slice(0,14).map(b=>nm(b)+(b.getAttribute("aria-label")?'['+b.getAttribute("aria-label").slice(0,24)+']':""));out.push("  nút trong lượt: "+(bs.join(" | ")||"không có"));out.push(...lmpTurnDiag(t,"lượt đã bấm"+(t.isConnected?"":" (đã bị thay)")))}
+  try{const all=F(C.turn),tk=[...turns].map(t=>t.dataset.lmpKey).find(k=>/^t\d+$/.test(k||""));const cur=tk&&all[+tk.slice(1)];if(cur&&![...turns].includes(cur))out.push(...lmpTurnDiag(cur,"lượt hiện ở vị trí "+tk+" (id "+(cur.id||"?").slice(0,22)+")"));const last=all[all.length-1];if(last&&last!==cur&&![...turns].includes(last))out.push(...lmpTurnDiag(last,"lượt cuối"))}catch(e){out.push("lỗi dò lượt: "+e.message)}
   const ov=[...document.querySelectorAll(".cdk-overlay-container button,.cdk-overlay-container [role=menuitem]")].slice(0,10).map(b=>nm(b)+'['+(b.getAttribute("aria-label")||b.textContent||"").replace(/\s+/g," ").trim().slice(0,24)+']');
   if(ov.length)out.push("menu nổi đang mở: "+ov.join(" | "));
   lmpDbgBox(out.join("\n"));
