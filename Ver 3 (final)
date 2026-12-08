@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.171
+// @version      3.118.172
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.171";
+const __VER="3.118.172";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1672,8 +1672,20 @@ r:Na(a.r,r.length)})}return n}function sl(t){let e=R.get("lmp:idx3",[]);for(Arra
 return;const t={};for(const[e,n]of $)n.v.length>1&&(t[e]={a:n.a,r:n.r,v:n.v.map(o=>{const a={m:o.m,fp:o.fp};return typeof o.raw=="string"&&o.raw.length<6e4&&(a.raw=o.raw),o.blocked&&(a.blocked=!0),a})});if(!Object.keys(t).length){R.del("lmp\
 :sw3:"+ae);return}R.set("lmp:sw3:"+ae,t),sl(ae)}let To=0;const kn=()=>{clearTimeout(To),To=setTimeout(Wn,600)};St(()=>{clearTimeout(To);try{Wn()}catch(t){}});function Cr(){const t=ee();if(t===ae)return!1;const e=ae,n=e!==null&&wt(e)&&!wt(t)&&
 $.size>0;if(!n&&e!==null&&!wt(e)&&(clearTimeout(To),Wn()),ae=t,e!==null&&wt(e)&&(Rs(e,t),Ol(e,t),ap(e,t),avMig(e,t)),n)Wn();else{$.clear();for(const[o,a]of il(t))$.set(o,a);rt=null}return So(),avApply(),!0}const je=new WeakSet,qa=t=>!!t.querySelector(".l\
-mp-variant");function Oa(t,e){const n=e?$.get(e):null;if(!n)return null;if(rt&&rt.key===e||Nt.has(e)||ke.has(t)||tn.has(t))return n;const o=Lo(t),a=o==="blk"?n.v[n.r]&&n.v[n.r].blocked?n.r:n.v.findIndex(r=>r.blocked):n.v.findIndex(r=>r.fp===
-o);return a<0?n.editIdx!=null&&!ge(t)&&yl(t,e,n)?n:null:(je.has(t)?a!==n.r?(n.r=a,n.a=a,zt(()=>xe(t))):n.a!==n.r&&!qa(t)&&Ra(t,e,n):(je.add(t),n.r=a,n.a!==a&&n.v[n.a]?Ra(t,e,n):n.a=a),n)}const Mr=new WeakSet;function Ra(t,e,n){Mr.has(t)||(Mr.
+mp-variant");var lmpHealNo=new WeakMap();
+function lmpNear(a,b){a=String(a||"").replace(/\s+/g," ").trim();b=String(b||"").replace(/\s+/g," ").trim();if(!a||!b)return false;if(a===b)return true;
+ const la=a.length,lb=b.length;if(Math.min(la,lb)/Math.max(la,lb)<.8)return false;
+ const W=s=>{const m=new Map();for(const w of s.toLowerCase().split(" "))m.set(w,(m.get(w)||0)+1);return m};
+ const A=W(a),B=W(b);let inter=0,uni=0;for(const[k,v]of A){const u=B.get(k)||0;inter+=Math.min(v,u);uni+=Math.max(v,u)}for(const[k,v]of B)if(!A.has(k))uni+=v;
+ return uni>0&&inter/uni>=.85}
+function lmpFpHeal(t,e,n,fp){try{
+ const r=n.r,cur0=n.v[r];if(!cur0||cur0.blocked||fp==="blk"||n.editIdx!=null||ge(t))return-1;
+ if(lmpHealNo.get(t)===fp)return-1;
+ const cur=yn(t);if(!cur||cur.blocked||!lmpNear(cur.m,cur0.m)){lmpHealNo.set(t,fp);return-1}
+ n.v[r]=cur;try{kn()}catch(x){}return r;
+}catch(x){return-1}}
+function Oa(t,e){const n=e?$.get(e):null;if(!n)return null;if(rt&&rt.key===e||Nt.has(e)||ke.has(t)||tn.has(t))return n;const o=Lo(t);let a=o==="blk"?n.v[n.r]&&n.v[n.r].blocked?n.r:n.v.findIndex(r=>r.blocked):n.v.findIndex(r=>r.fp===
+o);if(a<0)a=lmpFpHeal(t,e,n,o);return a<0?n.editIdx!=null&&!ge(t)&&yl(t,e,n)?n:null:(je.has(t)?a!==n.r?(n.r=a,n.a=a,zt(()=>xe(t))):n.a!==n.r&&!qa(t)&&Ra(t,e,n):(je.add(t),n.r=a,n.a!==a&&n.v[n.a]?Ra(t,e,n):n.a=a),n)}const Mr=new WeakSet;function Ra(t,e,n){Mr.has(t)||(Mr.
 add(t),queueMicrotask(()=>{Mr.delete(t),t.isConnected&&$.get(e)===n&&!ge(t)&&!(rt&&rt.key===e)&&!Nt.has(e)&&Un(t,n,n.a)}))}function ll(t){const e=document.createDocumentFragment();for(const n of Array.from(t.childNodes)){if(n.nodeType===1&&n.hasAttribute("data-lmp"))continue;const c=n.cloneNode(!0);c.querySelectorAll&&c.querySelectorAll(".lmp-sp,.lmp-lb").forEach(x=>x.remove());e.append(c)}return e}function yn(t){const e=qn(t),n=e.length?ua(e.map(fr).join(" ")):"";return n?{m:_a(e),fp:ar(n),f:e.map(ll)}:br(t)?{m:"",fp:"blk",blocked:!0}:null}function ja(t){const e=qn(t);if(e.length)return e;
 const n=t.querySelector(".turn-content")||t.querySelector(".virtual-scroll-container")||t.querySelector(".chat-turn-container");return n?[n]:[]}function pl(){return p("div",{class:"lmp-blocked"},it("alert",18),p("div",{},p("b",{},"Prohibite\
 d content"),p("span",{},"AI Studio đã chặn lượt tạo lại này nên không có nội dung. Vuốt ‹ › để xem các bản khác.")))}function cl(t,e){for(const o of t.children)if(o.hasAttribute("data-lmp")&&o.classList.contains(
@@ -19406,6 +19418,9 @@ function lmpProbe(){
 }
 /* v3.118.169 · GHI CÚ BẤM: không chặn cú chạm nào (chạm tin cho hiện khung ✎ ✦ ⋮ rồi bấm ✦ như thường);
    ghi lại nút được bấm, nhãn/lớp của nó và Celestial có nhận là nút "tạo lại" không, rồi hiện để sao chép gửi tác giả */
+/* v3.118.172 · AI Studio còn sửa nhẹ nội dung SAU khi viết xong (đổi model / model suy nghĩ: dựng lại markdown, khung suy nghĩ…)
+   → dấu nội dung lệch với bản vừa lưu → thanh swipe rơi về 1/1 dù vẫn còn đủ các bản. Nội dung gần như y hệt bản đang là "bản thật"
+   thì coi là cùng một bản: cập nhật lại bản đó thay vì bỏ cả lịch sử. Khác hẳn (tin khác) thì vẫn như cũ. */
 function lmpDbgBox(txt){
  for(const x of document.querySelectorAll('[data-lmp="dbg-probe"]'))x.remove();
  const d=document.createElement("div");d.setAttribute("data-lmp","dbg-probe");
@@ -19432,7 +19447,7 @@ function lmpClickLog(){
  const tickLb=()=>{lb.textContent="Đang ghi cú bấm · "+Math.max(0,Math.ceil((DUR-(Date.now()-T0))/1000))+"s"};tickLb();
  const samp=()=>{try{
    const k=trk||(rt&&rt.key)||"";const el=k?$t(k):null,st=k?$.get(k):null;
-   const x="AI đang viết="+(Wt()?"có":"không")+" · chờ bản mới="+(rt?(rt.key+(rt.started?" đã bắt đầu":" chưa bắt đầu")+(rt.quietAt?" yên "+Math.round((E()-rt.quietAt)/100)/10+"s":"")):"không")+" · trang tĩnh "+(E()-co>=In?"≥0,65s":"<0,65s")+" · số lượt="+F(C.turn).length+(k?" · "+k+": "+(el?"có":"MẤT")+" bản="+(st?st.v.length+" xem="+(st.a+1):"0")+" dấu="+(el?String(Lo(el)).slice(0,8):"-"):"");
+   const x="AI đang viết="+(Wt()?"có":"không")+" · chờ bản mới="+(rt?(rt.key+(rt.started?" đã bắt đầu":" chưa bắt đầu")+(rt.quietAt?" yên "+Math.round((E()-rt.quietAt)/100)/10+"s":"")):"không")+" · trang tĩnh "+(E()-co>=In?"≥0,65s":"<0,65s")+" · số lượt="+F(C.turn).length+(k?" · "+k+": "+(el?"có":"MẤT")+" bản="+(st?st.v.length+" xem="+(st.a+1)+" thật="+(st.r+1)+" [dấu đã lưu: "+st.v.map(v=>String(v.fp).slice(0,6)).join(",")+"]":"0")+" dấu="+(el?String(Lo(el)).slice(0,8):"-"):"");
    if(x!==lastSt){lastSt=x;log.push(((Date.now()-T0)/1000).toFixed(1)+"s ⟳ "+x)}}catch(e){log.push("⟳ lỗi đọc trạng thái: "+(e&&e.message))}};
  const iv=setInterval(()=>{tickLb();samp();if(Date.now()-T0>=DUR)finish()},500);
  const rec=ev=>{
