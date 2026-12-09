@@ -771,12 +771,12 @@
   const init=()=>{
    if(stopped||window.__LUNA_MIDNIGHT_POST__!=="7")return;
    st=load();lastPath=location.pathname;
-   /* nhịp kiểm tra thưa (1,5s): đổi trang / nav bị dựng lại / khung bị gỡ thì vẽ lại; không làm gì khi tab ẩn */
+   /* nhịp kiểm tra thưa (4s, mọi thay đổi thật đã có bộ theo dõi lo): đổi trang / nav bị dựng lại / khung bị gỡ thì vẽ lại; không làm gì khi tab ẩn */
    timers.push(setInterval(()=>{
     if(stopped||document.hidden||editing)return;
     if(location.pathname!==lastPath){lastPath=location.pathname;if(!isLib())view=""}
     schedule(0);
-   },1500));
+   },4000));
    schedule(600);
   };
   if(document.body)setTimeout(init,900);else document.addEventListener("DOMContentLoaded",()=>setTimeout(init,900),{once:true});
