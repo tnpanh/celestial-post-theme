@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.182
+// @version      3.118.183
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.182";
+const __VER="3.118.183";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -2279,7 +2279,7 @@ n,"::after");t.push("cụm bút/tạo lại/⋮ (.actions-container): position="
 b.top-u.top)+" rộng="+Math.round(b.width)+" cao="+Math.round(b.height)+" (lượt rộng "+Math.round(u.width)+") | vé No.: top="+x.top+" right="+x.right+" rộng="+x.width)}const h=nt("p, li",n);if(h){const f=getComputedStyle(h).fontFamily;
 t.push("font chữ thực tế của đoạn văn: "+f.slice(0,80)+" | --font-ui="+getComputedStyle(document.documentElement).getPropertyValue("--font-ui").trim().slice(0,50))}}const a=e.filter(i=>i.classList.contains("lmp-blocked-turn"));t.
 push("lượt bị chặn nhận ra: "+a.length+(a.length?" (vị trí "+a.map(i=>e.indexOf(i)).join(",")+")":"")+" | giữ vị trí cuộn: "+We.n+" lần chỉnh, lệch lớn nhất "+We.max+"px"+(We.at?", gần nhất "+Math.round((E()-
-We.at)/1e3)+"s trước":""));const r=e.filter(i=>!i.classList.contains("lmp-user")&&!i.classList.contains("lmp-model-text")&&!i.classList.contains("lmp-thought-only")&&!i.classList.contains("lmp-blocked-turn")&&i.querySelector(".turn-conte\
+We.at)/1e3)+"s trước":""));try{for(const x of lmpSjLines())t.push(x)}catch(x){}const r=e.filter(i=>!i.classList.contains("lmp-user")&&!i.classList.contains("lmp-model-text")&&!i.classList.contains("lmp-thought-only")&&!i.classList.contains("lmp-blocked-turn")&&i.querySelector(".turn-conte\
 nt")&&i.querySelector(".turn-content").children.length).pop();if(r){const i=Ta(r,300);t.push("lượt model có nội dung nhưng không có chữ (lượt cuối): vị trí "+e.indexOf(r)+" | "+i.length+" ký tự"+(i.length<160&&/error|fail|block|prohibit|safety|policy|violat|lỗi|chặn/i.
 test(i)?" | thông báo: "+i:" | (không in nội dung)")),t.push(Pn(r,6,24))}t.push(js()),t.push(rp()),t.push(wp()),t.push(Il()),t.push(avDiag());{const i=e.filter(c=>c.classList.contains("lmp-thought-only")),l=e.filter(c=>!Je(c)).length;t.push("dọn thinki\
 ng: "+i.length+" khối đang nhận ra | nhớ theo id="+ve.size+" | lượt có id thật="+e.filter(c=>be(c)).length+"/"+e.length+" | chưa rõ loại="+l+" | đang ẩn "+_t.size+(X.scan?" | quét gần nhất: "+X.scan.known+"/"+X.scan.
@@ -18538,8 +18538,8 @@ function barsKbRun(){
  const kv=on?lift+"px":"";
  if(kv!==barsKbLast){barsKbLast=kv;if(on)root.style.setProperty("--lmp-kb",kv);else root.style.removeProperty("--lmp-kb")}
  const opened=on&&!barsKbWas,closed=!on&&barsKbWas;barsKbWas=on;
- /* iOS đẩy cả trang lên khi mở bàn phím và có lúc không trả lại khi đóng → khung nhập lơ lửng, chừa khoảng trống: trả về vị trí cuộn trước khi mở */
- if(opened)barsKbY=scrollY;else if(closed&&scrollY>barsKbY+1)try{scrollTo(scrollX,barsKbY)}catch(e){}
+ /* v3.118.183 · bỏ đoạn tự trả vị trí cuộn của trang khi đóng bàn phím: có thể kéo trang ngược lên khi đang đọc */
+ if(opened)barsKbY=scrollY;
  if(opened&&look.bars.dock.lift&&barsDockEl&&barsDockEl.contains(document.activeElement)){
   const r=barsDockEl.getBoundingClientRect();
   if(r.bottom>vv.offsetTop+vv.height-2||r.top<vv.offsetTop)try{barsDockEl.scrollIntoView({block:"end",behavior:"smooth"})}catch(e){}
@@ -19639,6 +19639,31 @@ function lmpProbe(){
    → dấu nội dung lệch với bản vừa lưu → thanh swipe rơi về 1/1 dù vẫn còn đủ các bản. Nội dung gần như y hệt bản đang là "bản thật"
    thì coi là cùng một bản: cập nhật lại bản đó thay vì bỏ cả lịch sử. Khác hẳn (tin khác) thì vẫn như cũ. */
 /* v3.118.176 · "Ghi cú bấm" in thêm cấu trúc chữ của lượt: khối chữ nào bị coi là Thinking (và bị khối nào nuốt) */
+/* v3.118.183 · GHI LẠI LẦN TRANG BỊ KÉO NGƯỢC LÊN: khung cuộn nhảy lên ≥80px trong một nhịp mà người dùng không vuốt/bấm gì trong 0,5s.
+   Ghi: khung nào, từ → tới, chiều cao đổi ra sao, có đang tạo câu trả lời không, bàn phím mở không, và lệnh cuộn gần nhất do CELESTIAL gọi (nếu có).
+   Hiện trong "Chẩn đoán trang". Không chặn, không đổi hành vi cuộn nào. */
+const lmpSj=[];let lmpSjIn=0,lmpSjAp=null,lmpSjN=0;
+(function(){try{
+ const mark=()=>{lmpSjIn=Date.now()};
+ for(const ev of["wheel","touchstart","touchmove","touchend","pointerdown","keydown","mousedown"])addEventListener(ev,mark,{capture:true,passive:true});
+ const note=k=>{const n=Date.now();if(lmpSjAp&&n-lmpSjAp.t<120){lmpSjAp.t=n;lmpSjAp.c++;return}let st="";try{st=(new Error().stack||"").split("\n").slice(2,5).map(s=>s.trim().replace(/^at\s+/,"").slice(-60)).join(" < ")}catch(e){}lmpSjAp={k,t:n,c:1,st}};
+ const ep=Element.prototype;
+ for(const k of["scrollTo","scrollBy","scrollIntoView"]){const o=ep[k];if(typeof o!=="function")continue;ep[k]=function(){note(k);return o.apply(this,arguments)}}
+ const d=Object.getOwnPropertyDescriptor(ep,"scrollTop");if(d&&d.set&&d.configurable)Object.defineProperty(ep,"scrollTop",{get:d.get,set(v){note("scrollTop=");return d.set.call(this,v)},configurable:true,enumerable:d.enumerable});
+ const last=new WeakMap();
+ document.addEventListener("scroll",e=>{
+  const t=e.target===document?document.scrollingElement:e.target;if(!t||t.nodeType!==1)return;
+  const y=t.scrollTop,p=last.get(t);last.set(t,{y,h:t.scrollHeight});if(!p||p.y-y<80)return;
+  const now=Date.now();if(now-lmpSjIn<500)return;
+  lmpSjN++;if(lmpSj.length>=8)lmpSj.shift();
+  const ap=lmpSjAp&&now-lmpSjAp.t<400?lmpSjAp:null;
+  let busy=false;try{busy=!!document.querySelector("run-button button.stoppable, ms-run-button button.stoppable, button.run-button.stoppable")}catch(x){}
+  lmpSj.push({at:now,el:(t.tagName||"").toLowerCase()+(t.id?"#"+String(t.id).slice(0,12):""),from:Math.round(p.y),to:Math.round(y),h0:p.h,h1:t.scrollHeight,busy,kb:document.documentElement.hasAttribute("data-lmp-kb"),ap:ap?ap.k+"×"+ap.c+" "+ap.st:""})
+ },{capture:true,passive:true});
+}catch(e){}})();
+function lmpSjLines(){const o=["kéo ngược trang không do người dùng: "+lmpSjN+" lần"+(lmpSjN?" (hiện "+lmpSj.length+" lần gần nhất)":"")];
+ for(const r of lmpSj)o.push("  · "+Math.round((Date.now()-r.at)/1e3)+"s trước · "+r.el+" "+r.from+"→"+r.to+" (-"+(r.from-r.to)+"px) · cao "+r.h0+"→"+r.h1+" · "+(r.busy?"đang tạo":"rảnh")+(r.kb?" · bàn phím mở":"")+" · "+(r.ap?"Celestial gọi "+r.ap:"không do Celestial gọi"));
+ return o}
 function lmpTurnDiag(t,lab){const o=[];try{
  const nm=e=>e?(e.tagName.toLowerCase()+(e.id?"#"+e.id.slice(0,14):"")+[...e.classList].filter(c=>!/^ng-|^lmp-/.test(c)).slice(0,3).map(c=>"."+c).join("")):"—";
  const R=thRoots(t),L=x=>String(x.textContent||"").replace(/\s+/g," ").trim().length;
