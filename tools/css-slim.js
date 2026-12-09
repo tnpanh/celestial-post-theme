@@ -4,7 +4,8 @@
 let acorn; try { acorn = require("acorn"); } catch (e) { acorn = require(process.env.ACORN_PATH || "acorn"); }
 function slim(raw, first, last) {
   let o = "", i = 0, depth = 0; const n = raw.length;
-  const pushSpace = () => { if (o && o[o.length - 1] !== " ") o += " "; };
+  /* đoạn giữa (sau ${…}) phải giữ dấu cách đầu: "${P} .a" khác "${P}.a" */
+  const pushSpace = () => { if ((o || !first) && o[o.length - 1] !== " ") o += " "; };
   while (i < n) {
     const c = raw[i];
     if (c === "\\") { o += c + (raw[i + 1] || ""); i += 2; continue; }
