@@ -3,8 +3,8 @@
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
 // @version      3.118.190
-// @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
-// @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
+// @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
+// @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
 // @match        https://aistudio.google.com/*
 // @run-at       document-start
@@ -32,7 +32,7 @@ const LMP_LB=(()=>{try{return new RegExp("(?<!a)b").test("cb")}catch(e){return f
 const LMP_RX=(src,fl)=>{if(LMP_LB){try{return new RegExp(src,fl)}catch(e){}}return new RegExp(String(src).replace(/\(\?<[=!](?:[^()]|\([^()]*\))*\)/g,""),fl)};
 /* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
    bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
-const LITE=false;
+const LITE=true;
 /* v3.118.45 · cổng "trang có đổi không": các vòng quét định kỳ nặng chỉ chạy khi DOM, cuộn, cỡ màn hình hoặc thao tác vừa thay đổi
    (sau mỗi thay đổi vẫn quét đủ nhịp 2,5 giây; trang đứng yên thì cứ 4 giây vẫn quét lại một lần cho chắc). */
 /* v3.118.161 · chạy fn ngay sau khi khung hình kế vẽ xong: bố cục đã tính sẵn → đo không ép tính lại cả trang; tab ẩn thì tự nghỉ; gộp lần gọi trùng khóa */
