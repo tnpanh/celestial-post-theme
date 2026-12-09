@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.119.1
+// @version      3.119.2
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.119.1";
+const __VER="3.119.2";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -2300,7 +2300,7 @@ j("đóng","",ct)])}function Fp(){const t=(a,r)=>p("span",{class:"lmp-bt-ic"+(r?
 bt-tx"},p("b",{class:"lmp-bt-tt"},s),i&&p("small",{class:"lmp-bt-cap"},i))),n=(a,r,s,i)=>{const l=p("input",{type:"checkbox",checked:Zt[a]?!0:null,role:"switch","aria-label":s,onchange:m=>{Zt[a]=m.target.checked,Pi()}});return p("label",{class:"\
 lmp-bt lmp-bt-tg"},l,t(r),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},s),p("small",{class:"lmp-bt-cap"},i)),p("span",{class:"lmp-bt-sw","aria-hidden":"true"}))},o=[["start","Đầu ô chat"],["end","Cuối ô chat"]].map(([a,r])=>j(
 r,Zt.pos===a?"is-sel":"",()=>{Zt.pos=a,Pi(),o.forEach((s,i)=>{const l=["start","end"][i]===a;s.classList.toggle("is-sel",l),s.setAttribute("aria-pressed",String(l))})}));const sg=(key,ttl,cap,opts)=>{const bs=opts.map(([v,lb])=>j(lb,Zt[key]===v?"is-sel":"",()=>{Zt[key]=v,Pi(),bs.forEach((b,i)=>{const on=opts[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));bs.forEach((b,i)=>b.setAttribute("aria-pressed",String(opts[i][0]===Zt[key])));return p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},ttl),cap&&p("small",{class:"lmp-bt-cap"},cap),p("div",{class:"lmp-seg",role:"group","aria-label":ttl},bs)))};o.forEach((a,r)=>a.setAttribute("aria-pressed",String(["start","end"][r]===
-Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter","Tùy chỉnh giao diện","bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token ngữ cảnh",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
+Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter","Tùy chỉnh giao diện","bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token ngữ cảnh",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),...(()=>{try{return __ST.setCards()}catch(x){return[]}})(),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
 {class:"lmp-bt-btns"},j("xóa swipe của chat này","danger sm",Mp),j("chẩn đoán","sm",Ep)))))],[p("span",{class:"lmp-credit"},"@Tn Panh"),p("span",{class:"lmp-sp"}),j("đóng","primary",ct)]).firstChild.classList.add("lmp-set-modal")}
 function po(t,e){const n=()=>{const o=p("textarea",{readonly:!0,style:"position:fixed;left:-9999px;top:0;opacity:0"});o.value=t,document.body.append(o),o.select();let a=!1;try{a=document.execCommand("copy")}catch(r){}o.remove(),H(a?e:"Không\
  chép được — hãy chọn và chép thủ công.")};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>H(e),n):n()}const Ap=[[10,"siêu nhỏ"],[13,"nhỏ"],[15,"vừa"],[17,"lớn"],[20,"rất \
@@ -14922,7 +14922,7 @@ function paneSys(){
    if(!(await Ti({title:"Xóa toàn bộ dữ liệu Studio?",text:"Preset, Vault, kho lệnh, playlist, ảnh nền và mọi thiết lập Studio sẽ bị xóa (lệnh Quick OOC gốc được giữ). Nên xuất file sao lưu trước.",ok:"xóa hết",danger:true,ack:"Tôi đã sao lưu hoặc không cần nữa"})))return;
    resetAllStudio();toast("Đã xóa dữ liệu Studio.");renderPane();
   })));
- return h("div",{},bgSec(),nxSec(),nxSec2(),fdSec(),railSec(),memSec(),exp,inp,about);
+ return h("div",{},bgSec(),fdSec(),railSec(),memSec(),exp,inp,about);
 }
 /* ============================================================================
    KHUNG NGĂN KÉO
@@ -24633,17 +24633,6 @@ mark.lmp-fhl{background:color-mix(in srgb,#ffd84d 70%,transparent);color:#1d2536
 mark.lmp-fhl.is-cur{background:#e0679a;color:#fff!important;-webkit-text-fill-color:#fff!important}
 .lmp-mkfab{position:fixed;left:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147482450;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgb(120 140 180 / .28));display:grid;place-items:center;background:color-mix(in srgb,var(--bg-card,#fff) 86%,transparent);color:var(--text-muted,#5b6475);box-shadow:0 8px 18px -12px rgb(var(--sh,40 60 90) / .6);cursor:pointer;opacity:.75;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lmp-mkfab:hover{opacity:1;color:var(--pop-deep,#b04a78)}
-.lmp-mk-list{display:flex;flex-direction:column;gap:7px}
-.lmp-mk-h{margin:6px 0 0;font:700 10px/1.2 var(--font-mono,ui-monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--sky-deep,#6f8fc9)}
-.lmp-mk-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line-soft,rgb(120 140 180 / .25));background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 30%,var(--bg-card,#fff));color:inherit;text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
-.lmp-mk-card:hover{border-color:color-mix(in srgb,var(--pop,#e58aa8) 45%,transparent);transform:translateY(-1px)}
-.lmp-mk-card.is-on{border-color:var(--pop,#e58aa8);background:color-mix(in srgb,var(--pop,#e58aa8) 8%,var(--bg-card,#fff))}
-.lmp-mk-card b{font:600 14px/1.3 var(--font-display,Georgia,serif)}
-.lmp-mk-card small{font-size:11px;color:var(--text-muted,#5b6475)}
-.lmp-mk-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line-soft,rgb(120 140 180 / .25))}
-.lmp-mk-rt{flex:1;min-width:0;display:flex;flex-direction:column}
-.lmp-mk-rt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lmp-mk-rt small{font-size:11px;color:var(--text-muted,#5b6475)}
 .lmp-mk-ta{min-height:220px!important}
 .lmp-fd{box-sizing:border-box;margin:4px 6px 10px;padding:6px;border-radius:16px;border:1px solid var(--line-soft,rgb(120 140 180 / .22));background:color-mix(in srgb,var(--bg-card,#fff) 60%,transparent);font:500 12.5px/1.3 var(--font-ui,system-ui);color:var(--text-normal,#1d2536)}
 .lmp-fd-hd{display:flex;align-items:center;gap:2px}
@@ -24694,6 +24683,8 @@ nav a[href*="/prompts/"]{-webkit-touch-callout:none}
 .lmp-affp-pin{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg-card,#fff);border:2.5px solid var(--aff-c,#e0679a);box-shadow:0 2px 6px -2px rgb(var(--sh,40 60 90) / .55)}
 .lmp-affp-ax{display:flex;justify-content:space-between;margin-top:5px;font:600 9.5px/1 var(--font-mono,ui-monospace);color:var(--text-muted,#5b6475);opacity:.8}
 .lmp-affp-mask{margin:10px 16px 0;font-size:11.5px;color:var(--text-muted,#5b6475)}
+.lmp-affp-tip{display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--butter,#fff3c4) 70%,transparent);color:var(--on-butter,#5b4500);font-size:11.5px;line-height:1.45}
+.lmp-affp-tip span{flex:1}
 .lmp-affp-card{margin:12px 16px 0;padding:10px 10px 8px;border-radius:14px;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 45%,transparent)}
 .lmp-affp-sp{display:block;width:100%;height:56px;overflow:visible}
 .lmp-affp-sp .z{stroke:color-mix(in srgb,var(--text-muted,#5b6475) 35%,transparent);stroke-width:1;stroke-dasharray:3 3}
@@ -24787,13 +24778,86 @@ nav a[href*="/prompts/"]{-webkit-touch-callout:none}
 .lmp-mkd-menu{position:fixed;z-index:2;min-width:180px;padding:4px;background:#fff;border:1px solid #d0d0d0;border-radius:4px;box-shadow:0 6px 18px rgb(0 0 0 / .18);font:400 13.5px/1.2 "Segoe UI",Roboto,Arial,sans-serif}
 .lmp-mkd-mi{display:block;width:100%;padding:9px 12px;border:0;background:transparent;color:#222;text-align:left;font:inherit;cursor:pointer;border-radius:3px}
 .lmp-mkd-mi:hover{background:#f0f0f0}
+.lmp-dv{box-sizing:border-box;width:100%;margin:0 0 16px;padding:12px;border-radius:20px;border:1px solid var(--line-soft,rgb(120 140 180 / .22));background:color-mix(in srgb,var(--bg-card,#fff) 72%,transparent);color:var(--text-normal,#1d2536);font:500 13px/1.35 var(--font-ui,system-ui);box-shadow:0 10px 26px -22px rgb(var(--sh,40 60 90) / .55)}
+.lmp-dv-hd{display:flex;align-items:center;gap:8px;min-height:34px;margin-bottom:10px}
+.lmp-dv-h{flex:1;display:flex;align-items:center;gap:8px;color:var(--sky-deep,#6f8fc9)}
+.lmp-dv-h b{font:700 11px/1 var(--font-ui,system-ui);letter-spacing:.08em;text-transform:uppercase}
+.lmp-dv-h small{padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 90%,transparent);font-size:10.5px;color:var(--text-muted,#5b6475)}
+.lmp-dv-new{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--pop,#e58aa8) 55%,transparent);background:transparent;color:var(--pop-deep,#b04a78);font:600 12px/1 var(--font-ui,system-ui);cursor:pointer}
+.lmp-dv-new:hover{background:color-mix(in srgb,var(--pop,#e58aa8) 10%,transparent)}
+.lmp-dv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lmp-dv-t{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 12px;border-radius:16px;border:1px solid var(--line-soft,rgb(120 140 180 / .22));background:var(--bg-card,#fff);color:inherit;text-align:left;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s,background-color .15s;-webkit-tap-highlight-color:transparent}
+.lmp-dv-t:hover{border-color:color-mix(in srgb,var(--pop,#e58aa8) 40%,transparent);transform:translateY(-1px)}
+.lmp-dv-ti{position:relative;flex:none;width:38px;height:30px}
+.lmp-dv-ti i{position:absolute;inset:4px 0 0;border-radius:4px 8px 8px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--butter,#fff3c4) 95%,#fff),color-mix(in srgb,var(--butter,#fff3c4) 70%,var(--pop,#e58aa8) 12%));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-butter,#5b4500) 14%,transparent)}
+.lmp-dv-ti i::before{content:"";position:absolute;left:0;top:-4px;width:16px;height:7px;border-radius:4px 4px 0 0;background:inherit}
+.lmp-dv-ti b{position:absolute;inset:6px 0 0;display:grid;place-items:center;font:400 14px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.lmp-dv-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lmp-dv-tx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-dv-tx small{font-size:11px;color:var(--text-muted,#5b6475)}
+.lmp-dv.is-drag .lmp-dv-t,.lmp-dv.is-drag .lmp-dv-chip,.lmp-dv.is-drag .lmp-dv-back{border-style:dashed;border-color:color-mix(in srgb,var(--pop,#e58aa8) 45%,transparent)}
+.lmp-dv .is-hot{background:color-mix(in srgb,var(--pop,#e58aa8) 16%,var(--bg-card,#fff))!important;border-color:var(--pop,#e58aa8)!important;border-style:solid!important;transform:scale(1.03);box-shadow:0 8px 20px -12px var(--pop,#e58aa8)}
+.lmp-dv-empty{margin:2px 2px 4px;font-size:12px;line-height:1.5;color:var(--text-muted,#5b6475)}
+.lmp-dv-back{display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line-soft,rgb(120 140 180 / .25));background:var(--bg-card,#fff);color:inherit;font:600 12px/1 var(--font-ui,system-ui);cursor:pointer}
+.lmp-dv-crumb{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px}
+.lmp-dv-crumb i{font-style:normal;color:var(--text-muted,#5b6475)}
+.lmp-dv-crumb b{font:600 15px/1.2 var(--font-display,Georgia,serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-dv-crumb small{flex:none;font-size:11px;color:var(--text-muted,#5b6475)}
+.lmp-dv-ib{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 80%,transparent);color:var(--text-muted,#5b6475);font:700 15px/1 var(--font-ui,system-ui);cursor:pointer}
+.lmp-dv-ls{display:flex;flex-direction:column;gap:6px}
+.lmp-dv-c{position:relative;display:flex;align-items:center;gap:12px;padding:12px 40px 12px 12px;border-radius:16px;background:var(--bg-card,#fff);border:1px solid var(--line-soft,rgb(120 140 180 / .2));cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lmp-dv-c:hover{border-color:color-mix(in srgb,var(--sky-deep,#6f8fc9) 35%,transparent)}
+.lmp-dv-ci{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 90%,transparent);color:var(--sky-deep,#6f8fc9)}
+.lmp-dv-ct{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lmp-dv-ct b{font:600 14px/1.3 var(--font-display,Georgia,serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-dv-ct small{font-size:10.5px;color:var(--text-muted,#5b6475)}
+.lmp-dv-rm{position:absolute;right:8px;top:50%;margin-top:-13px;width:26px;height:26px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--text-muted,#5b6475);cursor:pointer}
+.lmp-dv-rm:hover{background:color-mix(in srgb,var(--pop,#e58aa8) 14%,transparent);color:var(--pop-deep,#b04a78)}
+.lmp-dv-mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.lmp-dv-mini small{font-size:11px;color:var(--text-muted,#5b6475)}
+.lmp-dv-chip{padding:6px 10px;border-radius:999px;border:1px solid var(--line-soft,rgb(120 140 180 / .25));background:var(--bg-card,#fff);font-size:12px}
+html[data-lmp-dvin] [data-lmp-dvc]{display:none!important}
+[data-lmp-dvc]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lmp-dv-dragging{opacity:.45!important;transform:scale(.98)}
+html[data-lmp-dvdrag],html[data-lmp-dvdrag] *{cursor:grabbing!important}
+.lmp-dv-ghost{position:fixed;left:0;top:0;z-index:2147483400;display:flex;align-items:center;gap:8px;max-width:260px;padding:9px 14px;border-radius:999px;background:var(--bg-card,#fff);color:var(--text-normal,#1d2536);border:1px solid var(--pop,#e58aa8);box-shadow:0 14px 30px -12px rgb(var(--sh,40 60 90) / .6);font:600 12.5px/1.2 var(--font-ui,system-ui);pointer-events:none;will-change:transform}
+.lmp-dv-ghost span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmp-mk{display:flex;flex-direction:column;gap:14px}
+.lmp-mk-hero{display:flex;gap:14px;align-items:stretch;padding:12px;border-radius:18px;background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--sky,#aee3f8) 22%,transparent),transparent 60%),color-mix(in srgb,var(--sky-soft,#eaf2ff) 45%,var(--bg-card,#fff));border:1px solid var(--line-soft,rgb(120 140 180 / .2))}
+.lmp-mk-thumb{flex:none;width:96px;height:124px;padding:10px 9px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px #d9d9d9,0 6px 14px -8px rgb(0 0 0 / .35);display:flex;flex-direction:column;gap:4px;overflow:hidden;font:400 6px/1.35 "Times New Roman",serif;color:#333}
+.lmp-mk-thumb b{font:700 7px/1.2 "Times New Roman",serif;text-align:center;text-transform:uppercase;margin-bottom:2px;color:#111}
+.lmp-mk-thumb span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lmp-mk-thumb.is-plain{font-family:Arial,sans-serif;border-radius:10px}.lmp-mk-thumb.is-plain b{text-transform:none;text-align:left;font-family:Arial,sans-serif}
+.lmp-mk-hi{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lmp-mk-k{font:700 9.5px/1.2 var(--font-ui,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--sky-deep,#6f8fc9)}
+.lmp-mk-hi>b{font:600 17px/1.25 var(--font-display,Georgia,serif)}
+.lmp-mk-m{font-size:11.5px;color:var(--text-muted,#5b6475)}
+.lmp-mk-hi .lmp-acts{margin-top:auto}
+.lmp-mk-how{display:flex;flex-direction:column;gap:2px;padding:4px 2px}
+.lmp-mk-how .lmp-col{margin-top:6px}
+.lmp-mk-note{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--text-muted,#5b6475)}
+.lmp-mk-tabs{display:flex;gap:6px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--sky-soft,#eaf2ff) 55%,transparent)}
+.lmp-mk-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border:0;border-radius:999px;background:transparent;color:var(--text-muted,#5b6475);font:600 12.5px/1 var(--font-ui,system-ui);cursor:pointer}
+.lmp-mk-tabs button small{font-size:10px;opacity:.7}
+.lmp-mk-tabs button.is-on{background:var(--bg-card,#fff);color:var(--text-normal,#1d2536);box-shadow:0 4px 12px -8px rgb(var(--sh,40 60 90) / .5)}
+.lmp-mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lmp-mk-card{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:10px 12px;border-radius:16px;border:1px solid var(--line-soft,rgb(120 140 180 / .22));background:var(--bg-card,#fff);color:inherit;text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.lmp-mk-card:hover{border-color:color-mix(in srgb,var(--pop,#e58aa8) 40%,transparent);transform:translateY(-1px)}
+.lmp-mk-card.is-on{border-color:var(--pop,#e58aa8);background:color-mix(in srgb,var(--pop,#e58aa8) 7%,var(--bg-card,#fff))}
+.lmp-mk-card.is-add{border-style:dashed}
+.lmp-mk-ci{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--butter,#fff3c4) 75%,transparent);font:400 18px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.lmp-mk-ct{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lmp-mk-ct b{font:600 13.5px/1.3 var(--font-display,Georgia,serif)}
+.lmp-mk-ct small{font-size:11px;color:var(--text-muted,#5b6475)}
+.lmp-mk-ck{position:absolute;right:10px;top:8px;font-style:normal;font-weight:700;color:var(--pop-deep,#b04a78)}
+.lmp-mk-sw{padding-top:4px;border-top:1px dashed var(--line-soft,rgb(120 140 180 / .25))}
 @keyframes lmpNxIn{from{opacity:0;transform:translateY(-4px) scale(.985)}}
 @keyframes lmpNxPulse{50%{transform:scale(.86);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.lmp-aff,.lmp-affp,.lmp-nxm,.lmp-fs{animation:none}.lmp-aff-fill,.lmp-aff-dot{transition:none}}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 const MK_TPL=[
-{id:"t1",sub:"Sinh học 11",t:"Quang hợp ở thực vật",b:`# Quang hợp ở thực vật
+{id:"t1",ic:"📗",cat:"study",sub:"Sinh học 11",t:"Quang hợp ở thực vật",b:`# Quang hợp ở thực vật
 
 Quang hợp là quá trình lá cây dùng năng lượng ánh sáng mặt trời đã được diệp lục hấp thụ để tổng hợp chất hữu cơ (glucôzơ) từ chất vô cơ là CO2 và H2O, đồng thời giải phóng O2.
 
@@ -24852,8 +24916,61 @@ Chu trình Canvin gồm 3 giai đoạn: **cố định CO2** (RiDP + CO2 → APG
 Quang hợp quyết định khoảng 90–95% năng suất cây trồng. Muốn tăng năng suất cần: tăng diện tích lá hợp lí, tăng cường độ quang hợp (chăm bón, tưới nước, chọn giống), tăng hệ số kinh tế (phần chất khô tích lũy ở bộ phận thu hoạch).
 
 **Ghi nhớ nhanh:** O2 đến từ nước · pha sáng ở tilacôit · pha tối ở chất nền · C4 và CAM tránh được hô hấp sáng.
+
+## 6. Hô hấp sáng và vì sao thực vật C4 năng suất cao hơn
+
+Ở thực vật C3, khi trời nắng gắt, khí khổng đóng lại để giảm thoát hơi nước. Lúc đó nồng độ CO2 trong lá giảm, O2 tích lũy nhiều. Enzim Rubisco vừa có hoạt tính cacbôxyl hóa (gắn CO2), vừa có hoạt tính ôxi hóa (gắn O2). Khi tỉ lệ O2/CO2 cao, Rubisco gắn O2 vào RiDP, tạo ra axit glicôlic và đi qua ba bào quan: **lục lạp → perôxixôm → ti thể**, cuối cùng thải CO2. Quá trình này gọi là **hô hấp sáng**.
+
+- Hô hấp sáng không tạo ATP, không tạo NADPH.
+- Làm hao hụt khoảng 30–50% sản phẩm quang hợp ở thực vật C3 trong điều kiện nóng, khô.
+
+Thực vật C4 khắc phục bằng cách **tách không gian**: CO2 được cố định trước ở tế bào mô giậu nhờ enzim PEP-cacbôxylaza (không có ái lực với O2), sau đó được "bơm" vào tế bào bao bó mạch, nơi nồng độ CO2 rất cao nên Rubisco hầu như chỉ gắn CO2. Thực vật CAM thì **tách thời gian**: mở khí khổng ban đêm để lấy CO2, ban ngày đóng khí khổng và giải phóng CO2 cho chu trình Canvin.
+
+| Tiêu chí | C3 | C4 | CAM |
+|---|---|---|---|
+| Điểm bù CO2 | cao (30–70 ppm) | thấp (0–10 ppm) | thấp |
+| Nhiệt độ thích hợp | 20–30 °C | 30–40 °C | trên 35 °C |
+| Nhu cầu nước | cao | thấp hơn C3 | rất thấp |
+| Cường độ quang hợp | trung bình | cao | thấp |
+| Kiểu tách giai đoạn | không tách | tách không gian | tách thời gian |
+
+## 7. Quang hợp và hô hấp — hai quá trình ngược chiều nhưng thống nhất
+
+| Đặc điểm | Quang hợp | Hô hấp tế bào |
+|---|---|---|
+| Nơi diễn ra | lục lạp | tế bào chất và ti thể |
+| Năng lượng | tích lũy (quang năng → hóa năng) | giải phóng (hóa năng → ATP, nhiệt) |
+| Nguyên liệu | CO2, H2O | chất hữu cơ, O2 |
+| Sản phẩm | chất hữu cơ, O2 | CO2, H2O, ATP |
+| Điều kiện | cần ánh sáng | diễn ra liên tục |
+
+Sản phẩm của quá trình này là nguyên liệu của quá trình kia: glucôzơ và O2 do quang hợp tạo ra được hô hấp sử dụng; CO2 và H2O do hô hấp thải ra lại là nguyên liệu cho quang hợp.
+
+## 8. Thí nghiệm thường gặp
+
+**Thí nghiệm 1 — chứng minh quang hợp giải phóng O2:** cho cành rong đuôi chó vào ống nghiệm đầy nước, úp ngược trong cốc nước, đặt dưới ánh sáng. Sau một thời gian thấy bọt khí tích ở đáy ống. Đưa que đóm còn tàn đỏ vào, que đóm bùng cháy → khí đó là O2.
+
+**Thí nghiệm 2 — chứng minh quang hợp tạo tinh bột:** để chậu cây trong bóng tối 2 ngày cho lá hết tinh bột; dùng băng giấy đen che một phần lá rồi đưa ra sáng 4–6 giờ. Ngắt lá, đun cách thủy trong cồn 90° để tẩy diệp lục, rửa sạch rồi nhỏ dung dịch iôt. Phần lá không bị che có màu xanh tím (có tinh bột), phần bị che không đổi màu.
+
+**Thí nghiệm 3 — tách chiết sắc tố:** nghiền lá với axêtôn 80%, lọc lấy dịch; thêm benzen, lắc đều để yên. Lớp trên màu xanh lục là diệp lục (tan trong benzen), lớp dưới màu vàng là carôtênôit.
+
+## 9. Câu hỏi ôn tập (có gợi ý)
+
+1. Vì sao nói O2 sinh ra trong quang hợp có nguồn gốc từ nước? *Gợi ý: thí nghiệm dùng nước đánh dấu đồng vị O-18 cho thấy O2 thải ra mang O-18.*
+2. Giải thích vì sao cây C4 thường có năng suất cao hơn cây C3 ở vùng nhiệt đới. *Gợi ý: điểm bù CO2 thấp, gần như không có hô hấp sáng, chịu nhiệt tốt.*
+3. Trồng cây trong nhà kính, người ta thường tăng nồng độ CO2 vào ban ngày. Giải thích. *Gợi ý: CO2 là nguyên liệu pha tối; tăng tới điểm bão hòa thì cường độ quang hợp tăng.*
+4. Vì sao lá cây có màu xanh lục? *Gợi ý: diệp lục hấp thụ mạnh ánh sáng đỏ và xanh tím, phản xạ ánh sáng xanh lục.*
+5. So sánh vai trò của NADPH và ATP trong chu trình Canvin. *Gợi ý: ATP cung cấp năng lượng; NADPH cung cấp lực khử (electron và H⁺) để khử APG thành AlPG.*
+
+## 10. Tóm tắt một trang
+
+- Quang hợp = pha sáng (tilacôit) + pha tối (chất nền).
+- Pha sáng: hấp thụ ánh sáng → quang phân li nước → ATP, NADPH, O2.
+- Pha tối: cố định CO2 → khử → tái sinh chất nhận.
+- C3 có hô hấp sáng; C4 tách không gian; CAM tách thời gian.
+- Năng suất cây trồng phụ thuộc diện tích lá, cường độ quang hợp, hệ số kinh tế và thời gian sống của bộ máy quang hợp.
 `},
-{id:"t2",sub:"Lịch sử 12",t:"Chiến dịch Điện Biên Phủ 1954",b:`# Chiến dịch Điện Biên Phủ (13/3 – 7/5/1954)
+{id:"t2",ic:"📜",cat:"study",sub:"Lịch sử 12",t:"Chiến dịch Điện Biên Phủ 1954",b:`# Chiến dịch Điện Biên Phủ (13/3 – 7/5/1954)
 
 ## 1. Bối cảnh
 
@@ -24905,8 +25022,60 @@ Trận đánh trên đồi **A1** diễn ra ác liệt nhất, kéo dài nhiều
 - Tình đoàn kết chiến đấu Việt – Miên – Lào và sự giúp đỡ của các nước xã hội chủ nghĩa.
 
 **Mốc cần thuộc:** 13/3 nổ súng · 26/1 đổi phương châm · 7/5 toàn thắng · 21/7 kí Hiệp định Giơ-ne-vơ.
+
+## 8. Kế hoạch Na-va — nội dung ba bước
+
+| Bước | Thời gian dự kiến | Nội dung |
+|---|---|---|
+| Bước 1 | Thu – đông 1953 và xuân 1954 | Giữ thế phòng ngự chiến lược ở miền Bắc, tiến công chiến lược để bình định miền Trung và miền Nam Đông Dương; xây dựng khối cơ động mạnh |
+| Bước 2 | Từ thu – đông 1954 | Chuyển lực lượng ra chiến trường miền Bắc, thực hiện tiến công chiến lược, giành thắng lợi quân sự quyết định |
+| Mục tiêu | Trong 18 tháng | Kết thúc chiến tranh trong danh dự |
+
+Kế hoạch Na-va thể hiện sự cố gắng cao nhất và cũng là cuối cùng của Pháp có Mĩ giúp sức. Mĩ chi viện ngày càng lớn: năm 1954 viện trợ của Mĩ chiếm khoảng 73% chi phí chiến tranh Đông Dương của Pháp.
+
+## 9. Cuộc tiến công chiến lược Đông – Xuân 1953–1954
+
+Phương hướng chiến lược của ta: tập trung lực lượng tiến công vào những hướng quan trọng mà địch tương đối yếu, buộc chúng phải phân tán lực lượng.
+
+1. **Tháng 12/1953:** quân ta giải phóng Lai Châu; Pháp phải tăng cường lực lượng cho Điện Biên Phủ — nơi tập trung binh lực thứ hai.
+2. **Đầu tháng 12/1953:** liên quân Lào – Việt tiến công Trung Lào, giải phóng Thà Khẹt; Pháp tăng viện cho Xê-nô — nơi tập trung thứ ba.
+3. **Cuối tháng 1/1954:** tiến công Thượng Lào, giải phóng lưu vực sông Nậm Hu; Pháp tăng viện cho Luông Pha-bang — nơi tập trung thứ tư.
+4. **Tháng 2/1954:** quân ta tiến công Bắc Tây Nguyên, giải phóng Kon Tum; Pháp tăng viện cho Plây-cu — nơi tập trung thứ năm.
+
+Kết quả: khối cơ động của Pháp bị xé lẻ, kế hoạch Na-va bước đầu bị phá sản. Ở vùng sau lưng địch, chiến tranh du kích phát triển mạnh, phối hợp với chiến trường chính.
+
+## 10. Công tác hậu cần — "tất cả cho tiền tuyến"
+
+- Huy động khoảng **26 vạn dân công**, hơn 2 vạn xe đạp thồ, hàng nghìn xe ô tô, hàng vạn con ngựa thồ, hàng nghìn thuyền bè.
+- Vận chuyển hàng chục nghìn tấn lương thực, thực phẩm, đạn dược ra mặt trận qua những tuyến đường dài hàng trăm cây số trong điều kiện bị máy bay địch đánh phá ngày đêm.
+- Pháo binh được kéo bằng tay lên các điểm cao bao quanh lòng chảo Mường Thanh — điều mà Bộ chỉ huy Pháp cho là không thể.
+
+## 11. Hiệp định Giơ-ne-vơ 1954 — nội dung cơ bản
+
+1. Các nước tham dự cam kết tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam, Lào, Cam-pu-chia.
+2. Các bên tham chiến thực hiện ngừng bắn, lập lại hòa bình trên toàn Đông Dương.
+3. Thực hiện tập kết, chuyển quân, chuyển giao khu vực. Ở Việt Nam, lấy vĩ tuyến 17 (dọc sông Bến Hải) làm giới tuyến quân sự tạm thời cùng với khu phi quân sự ở hai bên.
+4. Việt Nam tiến tới thống nhất bằng cuộc tổng tuyển cử tự do trong cả nước, dự kiến tổ chức vào tháng 7/1956 dưới sự giám sát của một Ủy ban quốc tế.
+
+**Ý nghĩa:** văn bản pháp lí quốc tế ghi nhận các quyền dân tộc cơ bản của nhân dân Đông Dương; đánh dấu thắng lợi của cuộc kháng chiến chống Pháp, miền Bắc được giải phóng. **Hạn chế:** đất nước tạm thời bị chia cắt hai miền.
+
+## 12. Bài học kinh nghiệm
+
+| Bài học | Biểu hiện trong chiến dịch |
+|---|---|
+| Nắm vững quy luật chiến tranh | Chọn Điện Biên Phủ làm điểm quyết chiến chiến lược |
+| Phương châm linh hoạt | Đổi từ "đánh nhanh, thắng nhanh" sang "đánh chắc, tiến chắc" |
+| Kết hợp sức mạnh toàn dân | Hậu phương huy động sức người, sức của tối đa |
+| Kết hợp quân sự – ngoại giao | Thắng lợi trên chiến trường tạo thế cho đàm phán Giơ-ne-vơ |
+| Đoàn kết quốc tế | Liên minh chiến đấu Việt – Lào – Cam-pu-chia |
+
+## 13. Câu hỏi tự luận thường gặp
+
+1. Vì sao Pháp chọn Điện Biên Phủ để xây dựng tập đoàn cứ điểm? *Gợi ý: vị trí chiến lược then chốt ở Đông Dương và Đông Nam Á, có thể bảo vệ Thượng Lào và tái chiếm Tây Bắc; là lòng chảo rộng thuận lợi cho phòng ngự và tiếp tế đường không.*
+2. Phân tích ý nghĩa của quyết định thay đổi phương châm tác chiến. *Gợi ý: phù hợp so sánh lực lượng; đảm bảo đánh chắc thắng; tránh tổn thất lớn khi chưa chuẩn bị đủ.*
+3. Chứng minh chiến thắng Điện Biên Phủ là đỉnh cao của cuộc tiến công chiến lược Đông – Xuân 1953–1954. *Gợi ý: tiêu diệt toàn bộ tập đoàn cứ điểm mạnh nhất, đập tan kế hoạch Na-va, buộc Pháp kí Hiệp định Giơ-ne-vơ.*
 `},
-{id:"t3",sub:"Hóa học 10",t:"Phản ứng oxi hóa – khử",b:`# Phản ứng oxi hóa – khử
+{id:"t3",ic:"⚗️",cat:"study",sub:"Hóa học 10",t:"Phản ứng oxi hóa – khử",b:`# Phản ứng oxi hóa – khử
 
 ## 1. Số oxi hóa
 
@@ -24984,8 +25153,85 @@ Phương trình: **Fe2O3 + 3CO → 2Fe + 3CO2** (nhiệt độ cao).
 Phản ứng oxi hóa – khử có mặt ở khắp nơi: sự cháy của nhiên liệu, hô hấp tế bào, quang hợp, luyện kim (điều chế kim loại từ quặng), sản xuất hóa chất (NH3, HNO3, H2SO4), pin và acquy. Mặt có hại: sự ăn mòn kim loại, thực phẩm bị ôi thiu.
 
 **Lưu ý khi làm bài:** luôn kiểm tra lại số nguyên tử O hai vế; với HNO3, H2SO4 đặc phải nhớ phần axit tạo muối không đổi số oxi hóa.
+
+## 6. Cân bằng các trường hợp đặc biệt
+
+**a) Phản ứng có môi trường (axit tham gia tạo muối):**
+
+> FeSO4 + KMnO4 + H2SO4 → Fe2(SO4)3 + MnSO4 + K2SO4 + H2O
+
+- 2Fe⁺² → 2Fe⁺³ + 2e (nhân 5) — lấy 2 nguyên tử Fe vì sản phẩm Fe2(SO4)3 có 2 Fe
+- Mn⁺⁷ + 5e → Mn⁺² (nhân 2)
+
+Phương trình: **10FeSO4 + 2KMnO4 + 8H2SO4 → 5Fe2(SO4)3 + 2MnSO4 + K2SO4 + 8H2O**. Kiểm tra S: vế trái 10 + 8 = 18; vế phải 15 + 2 + 1 = 18 ✓.
+
+**b) Một chất vừa là chất khử vừa là chất oxi hóa (tự oxi hóa – khử):**
+
+> Cl2 + 2NaOH → NaCl + NaClO + H2O
+
+Một nguyên tử Cl⁰ nhường 1e lên Cl⁺¹, nguyên tử Cl⁰ còn lại nhận 1e xuống Cl⁻¹.
+
+**c) Nhiều nguyên tố cùng thay đổi số oxi hóa trong một chất:**
+
+> 4FeS2 + 11O2 → 2Fe2O3 + 8SO2
+
+- FeS2 → Fe⁺³ + 2S⁺⁴ + 11e (Fe tăng 1, mỗi S tăng 5 từ −1 lên +4) — nhân 4
+- O2 + 4e → 2O⁻² — nhân 11
+
+**d) Kim loại tác dụng với HNO3 tạo nhiều sản phẩm khử:** cần thêm dữ kiện tỉ lệ mol giữa các sản phẩm (ví dụ NO : N2O = 1 : 1) rồi viết quá trình khử gộp.
+
+## 7. Dãy hoạt động hóa học và chiều phản ứng
+
+Phản ứng oxi hóa – khử xảy ra theo chiều: **chất oxi hóa mạnh + chất khử mạnh → chất oxi hóa yếu hơn + chất khử yếu hơn**.
+
+| Cặp oxi hóa/khử (tính oxi hóa của ion tăng dần →) | |
+|---|---|
+| K⁺/K, Na⁺/Na, Mg²⁺/Mg, Al³⁺/Al, Zn²⁺/Zn, Fe²⁺/Fe | kim loại khử mạnh |
+| Ni²⁺/Ni, Sn²⁺/Sn, Pb²⁺/Pb, 2H⁺/H2 | trung bình |
+| Cu²⁺/Cu, Fe³⁺/Fe²⁺, Ag⁺/Ag, Au³⁺/Au | ion oxi hóa mạnh |
+
+Ví dụ: Fe + CuSO4 → FeSO4 + Cu xảy ra được vì Cu²⁺ oxi hóa mạnh hơn Fe²⁺ và Fe khử mạnh hơn Cu. Ngược lại, Cu không khử được Fe²⁺. Tuy nhiên Cu khử được Fe³⁺: Cu + 2FeCl3 → CuCl2 + 2FeCl2.
+
+## 8. Phương pháp bảo toàn electron trong bài tập định lượng
+
+Trong mọi phản ứng oxi hóa – khử: **tổng số mol electron nhường = tổng số mol electron nhận**. Phương pháp này cho phép giải nhanh mà không cần viết đầy đủ phương trình.
+
+**Bài 1.** Hòa tan hoàn toàn 5,6 g Fe trong dung dịch HNO3 loãng, dư, thu được V lít khí NO (sản phẩm khử duy nhất, đktc). Tính V.
+
+- n(Fe) = 5,6 : 56 = 0,1 mol; Fe → Fe⁺³ + 3e ⇒ số mol e nhường = 0,3 mol.
+- N⁺⁵ + 3e → N⁺² ⇒ n(NO) = 0,3 : 3 = 0,1 mol.
+- V = 0,1 × 22,4 = **2,24 lít**.
+
+**Bài 2.** Cho 2,7 g Al tác dụng hết với dung dịch H2SO4 đặc, nóng, dư, thu được khí SO2 (sản phẩm khử duy nhất). Tính thể tích SO2 ở đktc.
+
+- n(Al) = 0,1 mol; Al → Al⁺³ + 3e ⇒ 0,3 mol e.
+- S⁺⁶ + 2e → S⁺⁴ ⇒ n(SO2) = 0,15 mol ⇒ V = **3,36 lít**.
+
+**Bài 3.** Hỗn hợp gồm 0,1 mol Mg và 0,1 mol Zn tác dụng với dung dịch HCl dư. Tính thể tích H2 (đktc).
+
+- Tổng e nhường = 0,1 × 2 + 0,1 × 2 = 0,4 mol; 2H⁺ + 2e → H2 ⇒ n(H2) = 0,2 mol ⇒ V = **4,48 lít**.
+
+## 9. Ứng dụng: điện phân và pin điện hóa
+
+| | Pin điện hóa | Điện phân |
+|---|---|---|
+| Bản chất | phản ứng oxi hóa – khử tự xảy ra, sinh ra dòng điện | dùng dòng điện một chiều gây ra phản ứng oxi hóa – khử |
+| Cực âm | anot — nơi xảy ra sự oxi hóa | catot — nơi xảy ra sự khử |
+| Cực dương | catot — nơi xảy ra sự khử | anot — nơi xảy ra sự oxi hóa |
+| Ví dụ | pin Zn – Cu: Zn + Cu²⁺ → Zn²⁺ + Cu | điện phân nóng chảy Al2O3 để sản xuất nhôm |
+
+> Ghi nhớ: dù là pin hay điện phân, **anot luôn là nơi xảy ra sự oxi hóa**, **catot luôn là nơi xảy ra sự khử**.
+
+## 10. Bài tập tự luyện
+
+1. Xác định số oxi hóa của N trong: N2, NH4Cl, NO2, N2O, HNO2, Ca(NO3)2.
+2. Cân bằng: Al + HNO3 → Al(NO3)3 + N2O + H2O.
+3. Cân bằng: K2Cr2O7 + HCl → KCl + CrCl3 + Cl2 + H2O.
+4. Cho 6,4 g Cu tác dụng hết với HNO3 đặc, thu được khí NO2. Tính thể tích NO2 (đktc).
+
+**Đáp án:** 1. 0; −3; +4; +1; +3; +5 · 2. 8Al + 30HNO3 → 8Al(NO3)3 + 3N2O + 15H2O · 3. K2Cr2O7 + 14HCl → 2KCl + 2CrCl3 + 3Cl2 + 7H2O · 4. n(Cu) = 0,1 mol → 0,2 mol e → n(NO2) = 0,2 mol → V = 4,48 lít.
 `},
-{id:"t4",sub:"Toán 11",t:"Đạo hàm và ứng dụng",b:`# Đạo hàm
+{id:"t4",ic:"📐",cat:"study",sub:"Toán 11",t:"Đạo hàm và ứng dụng",b:`# Đạo hàm
 
 ## 1. Định nghĩa
 
@@ -25056,8 +25302,74 @@ thì giới hạn đó gọi là **đạo hàm** của hàm số tại x0. Nếu
 | Bài toán chuyển động | lấy đạo hàm của quãng đường theo thời gian |
 
 **Lỗi hay gặp:** quên nhân u' khi đạo hàm hàm hợp; nhầm dấu của (cos x)' và (cot x)'; dùng sai công thức thương (tử số là u'v − uv', không phải uv' − u'v).
+
+## 7. Đạo hàm và tính đơn điệu (ứng dụng ở lớp 12)
+
+Cho hàm số y = f(x) có đạo hàm trên khoảng K:
+
+- Nếu f'(x) > 0 với mọi x thuộc K thì hàm số **đồng biến** trên K.
+- Nếu f'(x) < 0 với mọi x thuộc K thì hàm số **nghịch biến** trên K.
+- Nếu f'(x) đổi dấu khi đi qua x0 thì x0 là **điểm cực trị**: đổi từ + sang − là cực đại, từ − sang + là cực tiểu.
+
+**Ví dụ:** khảo sát y = x³ − 3x² + 2.
+
+- y' = 3x² − 6x = 3x(x − 2); y' = 0 ⇔ x = 0 hoặc x = 2.
+
+| x | −∞ | | 0 | | 2 | | +∞ |
+|---|---|---|---|---|---|---|---|
+| y' | | + | 0 | − | 0 | + | |
+| y | −∞ | ↗ | 2 (CĐ) | ↘ | −2 (CT) | ↗ | +∞ |
+
+Kết luận: hàm số đồng biến trên (−∞; 0) và (2; +∞), nghịch biến trên (0; 2); đạt cực đại y = 2 tại x = 0, cực tiểu y = −2 tại x = 2.
+
+## 8. Đạo hàm cấp cao và vi phân
+
+- Đạo hàm cấp n: f⁽ⁿ⁾(x) = [f⁽ⁿ⁻¹⁾(x)]'.
+- (sin x)⁽ⁿ⁾ = sin(x + nπ/2); (cos x)⁽ⁿ⁾ = cos(x + nπ/2); (e^x)⁽ⁿ⁾ = e^x.
+- Vi phân: dy = f'(x)·dx. Ứng dụng tính gần đúng: f(x0 + Δx) ≈ f(x0) + f'(x0)·Δx.
+
+**Ví dụ tính gần đúng:** √4,01 ≈ √4 + (1/(2√4))·0,01 = 2 + 0,0025 = **2,0025**.
+
+## 9. Giới hạn đặc biệt cần nhớ khi tính đạo hàm bằng định nghĩa
+
+| Giới hạn | Giá trị |
+|---|---|
+| lim (x → 0) sin x / x | 1 |
+| lim (x → 0) (e^x − 1) / x | 1 |
+| lim (x → 0) ln(1 + x) / x | 1 |
+| lim (x → 0) (1 − cos x) / x² | 1/2 |
+
+**Ví dụ:** chứng minh (sin x)' = cos x. Ta có sin(x + Δx) − sin x = 2cos(x + Δx/2)·sin(Δx/2). Chia cho Δx và cho Δx → 0, dùng giới hạn sin t / t → 1, thu được cos x.
+
+## 10. Bài toán thực tế
+
+**Bài 1 (chuyển động).** Một vật chuyển động theo phương trình s(t) = t³ − 6t² + 9t (s tính bằng mét, t tính bằng giây). Tìm vận tốc và gia tốc tại thời điểm t = 2 s; tìm thời điểm vật dừng lại.
+
+- v(t) = s'(t) = 3t² − 12t + 9 ⇒ v(2) = 12 − 24 + 9 = **−3 m/s** (vật đang chuyển động ngược chiều dương).
+- a(t) = v'(t) = 6t − 12 ⇒ a(2) = **0 m/s²**.
+- Vật dừng khi v = 0 ⇔ t = 1 s hoặc t = 3 s.
+
+**Bài 2 (tối ưu).** Từ một tấm bìa hình vuông cạnh 12 cm, cắt bỏ ở bốn góc bốn hình vuông bằng nhau cạnh x rồi gấp thành hộp không nắp. Tìm x để thể tích hộp lớn nhất.
+
+- V(x) = x(12 − 2x)² với 0 < x < 6.
+- V'(x) = (12 − 2x)² − 4x(12 − 2x) = (12 − 2x)(12 − 6x); V'(x) = 0 ⇔ x = 2 (loại x = 6).
+- V(2) = 2 · 8² = **128 cm³** là thể tích lớn nhất.
+
+## 11. Bài tập tự luyện
+
+1. Tính đạo hàm: y = (2x − 1)/(x + 3).
+2. Tính đạo hàm: y = √(x² + 2x + 5).
+3. Tính đạo hàm: y = e^(2x)·cos 3x.
+4. Viết phương trình tiếp tuyến của đồ thị y = x² − 4x + 3 biết tiếp tuyến song song với đường thẳng y = 2x + 1.
+
+**Đáp án:**
+
+1. y' = [2(x + 3) − (2x − 1)] / (x + 3)² = 7/(x + 3)²
+2. y' = (2x + 2) / [2√(x² + 2x + 5)] = (x + 1)/√(x² + 2x + 5)
+3. y' = 2e^(2x)·cos 3x − 3e^(2x)·sin 3x = e^(2x)(2cos 3x − 3sin 3x)
+4. y' = 2x − 4 = 2 ⇒ x0 = 3, y0 = 0 ⇒ tiếp tuyến y = 2(x − 3), tức y = 2x − 6.
 `},
-{id:"t5",sub:"Tiếng Anh",t:"Các thì cơ bản trong tiếng Anh",b:`# Các thì cơ bản trong tiếng Anh (English Tenses)
+{id:"t5",ic:"🔤",cat:"study",sub:"Tiếng Anh",t:"Các thì cơ bản trong tiếng Anh",b:`# Các thì cơ bản trong tiếng Anh (English Tenses)
 
 Thì (tense) cho biết thời điểm và trạng thái của hành động. Dưới đây là 8 thì dùng nhiều nhất trong bài thi và giao tiếp.
 
@@ -25126,8 +25438,83 @@ Hành động đang diễn ra (quá khứ tiếp diễn) bị một hành độn
 5. By the time we got to the station, the train (leave) ___.
 
 **Đáp án:** 1. drinks · 2. is knocking · 3. haven't seen · 4. was cooking · 5. had left
+
+## 9. Bảng động từ bất quy tắc thường gặp
+
+| Nguyên mẫu (V1) | Quá khứ (V2) | Quá khứ phân từ (V3) | Nghĩa |
+|---|---|---|---|
+| be | was / were | been | thì, là, ở |
+| begin | began | begun | bắt đầu |
+| bring | brought | brought | mang đến |
+| buy | bought | bought | mua |
+| choose | chose | chosen | chọn |
+| do | did | done | làm |
+| eat | ate | eaten | ăn |
+| feel | felt | felt | cảm thấy |
+| find | found | found | tìm thấy |
+| forget | forgot | forgotten | quên |
+| give | gave | given | cho |
+| go | went | gone | đi |
+| know | knew | known | biết |
+| leave | left | left | rời đi |
+| make | made | made | làm, chế tạo |
+| meet | met | met | gặp |
+| see | saw | seen | nhìn thấy |
+| take | took | taken | cầm, lấy |
+| teach | taught | taught | dạy |
+| write | wrote | written | viết |
+
+## 10. Quy tắc thêm -s/-es và -ed
+
+**Thêm -s/-es (hiện tại đơn, ngôi thứ ba số ít):**
+
+- Động từ tận cùng bằng -o, -s, -x, -z, -ch, -sh thêm **-es**: go → goes, watch → watches, fix → fixes.
+- Phụ âm + y → đổi y thành i rồi thêm -es: study → studies; nguyên âm + y giữ nguyên: play → plays.
+- Cách phát âm: /s/ sau âm vô thanh /p, t, k, f, θ/; /ɪz/ sau /s, z, ʃ, tʃ, dʒ/; /z/ trong các trường hợp còn lại.
+
+**Thêm -ed (quá khứ đơn, quá khứ phân từ):**
+
+- Tận cùng -e chỉ thêm -d: live → lived.
+- Phụ âm + y → -ied: carry → carried.
+- Động từ một âm tiết dạng phụ âm – nguyên âm – phụ âm thì gấp đôi phụ âm cuối: stop → stopped, plan → planned.
+- Cách phát âm: /ɪd/ sau /t, d/; /t/ sau âm vô thanh /p, k, f, s, ʃ, tʃ/; /d/ trong các trường hợp còn lại.
+
+## 11. Các thì tiếp diễn hoàn thành (nâng cao)
+
+| Thì | Công thức | Cách dùng | Ví dụ |
+|---|---|---|---|
+| Hiện tại hoàn thành tiếp diễn | have/has been + V-ing | nhấn mạnh quá trình kéo dài từ quá khứ đến hiện tại | I have been waiting for two hours. |
+| Quá khứ hoàn thành tiếp diễn | had been + V-ing | quá trình kéo dài trước một thời điểm trong quá khứ | She had been working there for years before she quit. |
+| Tương lai tiếp diễn | will be + V-ing | đang diễn ra tại một thời điểm trong tương lai | At 9 a.m. tomorrow, I will be taking the exam. |
+| Tương lai hoàn thành | will have + V3 | hoàn tất trước một thời điểm trong tương lai | By 2030, they will have built the bridge. |
+
+## 12. Sự phối hợp thì trong câu có mệnh đề thời gian
+
+- Mệnh đề chính ở tương lai thì mệnh đề thời gian (when, as soon as, until, before, after) dùng **hiện tại đơn**, không dùng will: *I will call you **when** I **arrive**.*
+- Hành động xảy ra trước trong quá khứ dùng quá khứ hoàn thành, sau dùng quá khứ đơn: *After she **had finished** her work, she **went** home.*
+- Câu tường thuật lùi thì: hiện tại đơn → quá khứ đơn; hiện tại hoàn thành → quá khứ hoàn thành; will → would.
+
+## 13. Lỗi thường gặp
+
+| Câu sai | Câu đúng | Lí do |
+|---|---|---|
+| I am agree with you. | I agree with you. | agree là động từ, không dùng với be |
+| She has gone to Paris last year. | She went to Paris last year. | có mốc thời gian xác định trong quá khứ |
+| I will tell him when he will come. | I will tell him when he comes. | mệnh đề thời gian dùng hiện tại |
+| He don't like tea. | He doesn't like tea. | ngôi thứ ba số ít dùng does |
+| I have lived here since five years. | I have lived here for five years. | khoảng thời gian dùng for |
+
+## 14. Bài tập bổ sung (đáp án cuối)
+
+6. By the time you get there, the meeting (already / start) ___.
+7. Look at the sky! It (rain) ___.
+8. I (study) ___ English for three years, and I still find grammar difficult.
+9. This time next week, we (lie) ___ on the beach in Nha Trang.
+10. She said that she (lose) ___ her keys.
+
+**Đáp án:** 6. will already have started · 7. is going to rain · 8. have been studying · 9. will be lying · 10. had lost
 `},
-{id:"t6",sub:"Vật lí 11",t:"Dao động điều hòa",b:`# Dao động điều hòa
+{id:"t6",ic:"🧲",cat:"study",sub:"Vật lí 11",t:"Dao động điều hòa",b:`# Dao động điều hòa
 
 ## 1. Khái niệm
 
@@ -25196,6 +25583,246 @@ Nếu chọn t = 0 lúc vật ở biên dương thì φ = 0 và phương trình 
 | x = A/2 và đang đi theo chiều dương | −π/3 |
 
 **Ghi nhớ:** v nhanh pha π/2 so với x · a ngược pha với x · đổi cm sang m khi tính năng lượng.
+
+## 8. Các vị trí đặc biệt và thời gian ngắn nhất
+
+Dùng **vòng tròn lượng giác**: chuyển động của vật dao động điều hòa tương ứng với hình chiếu của một điểm chuyển động tròn đều có bán kính A, tốc độ góc ω.
+
+| Đi từ | Đến | Thời gian ngắn nhất |
+|---|---|---|
+| Vị trí cân bằng (x = 0) | x = A/2 | T/12 |
+| x = 0 | x = A/√2 | T/8 |
+| x = 0 | x = A√3/2 | T/6 |
+| x = 0 | x = A (biên) | T/4 |
+| x = A/2 | x = A | T/6 |
+| x = −A | x = A | T/2 |
+
+**Quãng đường:** trong một chu kì vật đi được 4A; trong nửa chu kì đi được 2A (với mọi thời điểm bắt đầu); trong T/4 chỉ đi được A nếu bắt đầu từ vị trí cân bằng hoặc từ biên.
+
+## 9. Đồ thị li độ, vận tốc, gia tốc
+
+- Đồ thị x(t), v(t), a(t) đều là đường hình sin.
+- v sớm pha π/2 so với x; a sớm pha π/2 so với v, tức ngược pha với x.
+- Đồ thị a theo x là **đoạn thẳng** đi qua gốc tọa độ, hệ số góc −ω².
+- Đồ thị v theo x là **đường elip**; đồ thị a theo v cũng là đường elip.
+
+## 10. Dao động tắt dần, dao động cưỡng bức, cộng hưởng
+
+| Loại dao động | Nguyên nhân / đặc điểm | Ứng dụng |
+|---|---|---|
+| Tắt dần | biên độ giảm dần do lực cản (ma sát, lực cản không khí); cơ năng chuyển thành nhiệt | giảm xóc ô tô, xe máy |
+| Duy trì | bù năng lượng đúng phần mất đi sau mỗi chu kì, giữ nguyên chu kì riêng | con lắc đồng hồ |
+| Cưỡng bức | chịu ngoại lực tuần hoàn; tần số bằng tần số ngoại lực; biên độ phụ thuộc biên độ và tần số ngoại lực | máy rung, loa |
+| Cộng hưởng | biên độ dao động cưỡng bức đạt cực đại khi tần số ngoại lực bằng tần số riêng | lên dây đàn; phải tránh khi thiết kế cầu, nhà cao tầng |
+
+## 11. Tổng hợp hai dao động cùng phương, cùng tần số
+
+Cho x1 = A1cos(ωt + φ1), x2 = A2cos(ωt + φ2). Dao động tổng hợp x = Acos(ωt + φ) với:
+
+> A² = A1² + A2² + 2A1A2·cos(φ2 − φ1)
+
+- Cùng pha (Δφ = 2kπ): A = A1 + A2 — lớn nhất.
+- Ngược pha (Δφ = (2k + 1)π): A = |A1 − A2| — nhỏ nhất.
+- Vuông pha (Δφ = π/2 + kπ): A = √(A1² + A2²).
+
+**Ví dụ:** x1 = 3cos(10t) cm và x2 = 4cos(10t + π/2) cm vuông pha ⇒ A = √(9 + 16) = **5 cm**.
+
+## 12. Bài tập luyện tập
+
+1. Một vật dao động điều hòa với phương trình x = 6cos(4πt − π/3) cm. Tìm biên độ, chu kì, tần số và li độ tại t = 0.
+2. Con lắc đơn có chiều dài 1 m dao động tại nơi có g = 9,8 m/s². Tính chu kì dao động. Nếu tăng chiều dài lên 4 lần thì chu kì thay đổi thế nào?
+3. Con lắc lò xo có k = 40 N/m, m = 100 g. Kéo vật khỏi vị trí cân bằng 5 cm rồi thả nhẹ. Viết phương trình dao động, chọn t = 0 lúc thả vật, chiều dương theo chiều kéo.
+4. Một vật dao động với biên độ 10 cm, khi vật có li độ 6 cm thì tốc độ là 40π cm/s. Tìm tần số góc.
+
+**Đáp án:**
+
+1. A = 6 cm; ω = 4π rad/s ⇒ T = 0,5 s, f = 2 Hz; x(0) = 6cos(−π/3) = 3 cm.
+2. T = 2π√(1/9,8) ≈ 2,01 s; tăng l lên 4 lần thì T tăng 2 lần.
+3. ω = √(40/0,1) = 20 rad/s; A = 5 cm; φ = 0 ⇒ x = 5cos(20t) cm.
+4. v² = ω²(A² − x²) ⇒ (40π)² = ω²(100 − 36) ⇒ ω = 40π/8 = 5π rad/s.
+`},
+{id:"o1",ic:"📊",cat:"office",sub:"Báo cáo · Phòng Kinh doanh",t:"Báo cáo kết quả kinh doanh quý III/2026",b:`# Báo cáo kết quả kinh doanh quý III/2026
+
+**Đơn vị lập:** Phòng Kinh doanh · **Kỳ báo cáo:** 01/07/2026 – 30/09/2026 · **Mức độ:** Nội bộ
+
+## 1. Tóm tắt
+
+Quý III/2026, doanh thu thuần toàn công ty đạt **48,6 tỷ đồng**, tăng 12,5% so với quý II/2026 (43,2 tỷ đồng) và đạt 97,2% kế hoạch quý (50,0 tỷ đồng). Lợi nhuận gộp đạt 15,1 tỷ đồng, biên lợi nhuận gộp 31,1%, giảm 0,8 điểm phần trăm do chi phí nguyên vật liệu đầu vào tăng trong tháng 8. Kênh bán hàng trực tuyến tiếp tục là động lực tăng trưởng chính, chiếm 36% doanh thu.
+
+Ba điểm cần lưu ý:
+
+1. Kênh trực tuyến tăng 28% so với quý trước, vượt kế hoạch 8%.
+2. Kênh đại lý khu vực miền Trung giảm 6% do ảnh hưởng mùa mưa bão và hai đại lý cấp 1 tạm ngừng nhập hàng.
+3. Công nợ quá hạn trên 60 ngày tăng lên 2,4 tỷ đồng, cần xử lý dứt điểm trong quý IV.
+
+## 2. Kết quả theo kênh bán hàng
+
+| Kênh | Quý II/2026 (tỷ đồng) | Quý III/2026 (tỷ đồng) | Tăng/giảm | Tỉ trọng quý III |
+|---|---|---|---|---|
+| Đại lý cấp 1 | 17,0 | 17,8 | +4,7% | 36,6% |
+| Bán lẻ tại cửa hàng | 12,5 | 13,3 | +6,4% | 27,4% |
+| Trực tuyến (website, sàn TMĐT) | 13,7 | 17,5 | +27,7% | 36,0% |
+| **Tổng cộng** | **43,2** | **48,6** | **+12,5%** | **100%** |
+
+Nhận xét: tăng trưởng kênh trực tuyến đến chủ yếu từ chương trình khuyến mại "Ngày hội mua sắm 9.9" (đóng góp 3,1 tỷ đồng trong ba ngày) và việc mở thêm gian hàng chính hãng trên một sàn thương mại điện tử mới từ tháng 7.
+
+## 3. Kết quả theo khu vực
+
+| Khu vực | Doanh thu (tỷ đồng) | So với kế hoạch | Ghi chú |
+|---|---|---|---|
+| Miền Bắc | 19,4 | 101,0% | hoàn thành kế hoạch |
+| Miền Trung | 8,7 | 87,0% | chưa đạt; ảnh hưởng thời tiết |
+| Miền Nam | 20,5 | 98,6% | gần đạt |
+| **Toàn quốc** | **48,6** | **97,2%** | |
+
+## 4. Chi phí và lợi nhuận
+
+| Chỉ tiêu | Giá trị (tỷ đồng) | Tỉ lệ trên doanh thu |
+|---|---|---|
+| Doanh thu thuần | 48,6 | 100% |
+| Giá vốn hàng bán | 33,5 | 68,9% |
+| Lợi nhuận gộp | 15,1 | 31,1% |
+| Chi phí bán hàng | 6,8 | 14,0% |
+| Chi phí quản lí doanh nghiệp | 3,9 | 8,0% |
+| Lợi nhuận thuần từ hoạt động kinh doanh | 4,4 | 9,1% |
+
+Chi phí bán hàng tăng 0,9 tỷ đồng so với quý II, chủ yếu do chi phí quảng cáo trực tuyến và phí sàn. Hiệu quả quảng cáo đo bằng doanh thu trên mỗi đồng chi phí quảng cáo (ROAS) đạt 6,2 lần, cao hơn mức mục tiêu 5,0 lần.
+
+## 5. Chỉ số vận hành chính (KPI)
+
+| KPI | Mục tiêu | Thực hiện | Đánh giá |
+|---|---|---|---|
+| Số khách hàng mới | 4.500 | 5.120 | vượt |
+| Tỉ lệ khách mua lại trong 90 ngày | 30% | 27,5% | chưa đạt |
+| Giá trị đơn hàng trung bình (trực tuyến) | 420.000 đ | 396.000 đ | chưa đạt |
+| Tỉ lệ đơn giao đúng hẹn | 95% | 96,3% | đạt |
+| Tỉ lệ hoàn trả | dưới 3% | 2,4% | đạt |
+| Số ngày tồn kho bình quân | 45 ngày | 52 ngày | chưa đạt |
+
+## 6. Đánh giá nguyên nhân
+
+**Nguyên nhân khách quan:** giá nguyên liệu nhập khẩu tăng khoảng 7% trong tháng 8; mưa bão kéo dài tại các tỉnh miền Trung làm gián đoạn vận chuyển khoảng 10 ngày; cạnh tranh về giá trên các sàn thương mại điện tử gay gắt hơn.
+
+**Nguyên nhân chủ quan:** chính sách chiết khấu cho đại lý chưa linh hoạt theo mùa; công tác dự báo nhu cầu chưa sát nên tồn kho một số mã hàng chậm luân chuyển; quy trình nhắc nợ chưa được thực hiện đều đặn hằng tuần.
+
+## 7. Kế hoạch quý IV/2026
+
+| Mục tiêu | Chỉ tiêu | Đơn vị chủ trì | Thời hạn |
+|---|---|---|---|
+| Doanh thu thuần | 56,0 tỷ đồng (+15,2% so với quý III) | Phòng Kinh doanh | 31/12/2026 |
+| Thu hồi công nợ quá hạn trên 60 ngày | giảm từ 2,4 xuống dưới 1,0 tỷ đồng | Phòng Kế toán phối hợp Kinh doanh | 30/11/2026 |
+| Giảm tồn kho | về mức 45 ngày | Phòng Kho vận | 31/12/2026 |
+| Tỉ lệ khách mua lại | 30% | Phòng Marketing | 31/12/2026 |
+| Khôi phục kênh miền Trung | đạt 100% kế hoạch tháng 12 | Chi nhánh Đà Nẵng | 31/12/2026 |
+
+**Giải pháp chính:**
+
+1. Triển khai chương trình khách hàng thân thiết (tích điểm, ưu đãi sinh nhật) cho kênh trực tuyến từ ngày 15/10.
+2. Điều chỉnh chính sách chiết khấu đại lý theo bậc doanh số; hỗ trợ chi phí vận chuyển cho đại lý miền Trung trong tháng 10 và 11.
+3. Rà soát danh mục hàng tồn trên 90 ngày; xả hàng qua chương trình "Black Friday" và cuối năm.
+4. Áp dụng lịch nhắc nợ tự động hằng tuần; khóa hạn mức với khách hàng có nợ quá hạn trên 90 ngày.
+5. Cập nhật mô hình dự báo nhu cầu hằng tháng dựa trên dữ liệu bán hàng 12 tháng gần nhất.
+
+## 8. Đề xuất
+
+- Phê duyệt ngân sách marketing quý IV là 4,2 tỷ đồng (quý III: 3,5 tỷ đồng, nằm trong chi phí bán hàng), trong đó 60% dành cho kênh trực tuyến.
+- Phê duyệt tuyển thêm 02 nhân sự chăm sóc khách hàng trực tuyến để đáp ứng cao điểm cuối năm.
+- Giao Phòng Kế toán báo cáo tình hình công nợ định kỳ hằng tuần cho Ban Giám đốc.
+
+*Phụ lục kèm theo: chi tiết doanh thu theo mã hàng; danh sách công nợ quá hạn; kế hoạch truyền thông quý IV.*
+`},
+{id:"o2",ic:"📝",cat:"office",sub:"Biên bản · Ban Dự án",t:"Biên bản họp triển khai dự án hệ thống CRM",b:`# Biên bản cuộc họp triển khai dự án hệ thống quản lí khách hàng (CRM)
+
+**Thời gian:** 09 giờ 00 – 11 giờ 15, thứ Hai ngày 05/10/2026
+**Địa điểm:** Phòng họp tầng 5 và trực tuyến
+**Chủ trì:** Phó Giám đốc phụ trách vận hành
+**Thư kí:** Chuyên viên Văn phòng Ban Dự án
+**Thành phần:** đại diện các phòng Kinh doanh, Chăm sóc khách hàng, Marketing, Công nghệ thông tin, Kế toán và đơn vị tư vấn triển khai
+
+## 1. Mục đích cuộc họp
+
+1. Thống nhất phạm vi, mục tiêu và tiến độ giai đoạn 1 của dự án CRM.
+2. Phân công trách nhiệm cho các phòng ban.
+3. Xác định các rủi ro chính và phương án xử lí.
+
+## 2. Nội dung trình bày
+
+### 2.1. Hiện trạng
+
+Hiện dữ liệu khách hàng đang được lưu ở bốn nơi khác nhau: bảng tính của Phòng Kinh doanh, phần mềm bán hàng tại cửa hàng, hệ thống quản lí đơn trực tuyến và sổ ghi nhận khiếu nại của Phòng Chăm sóc khách hàng. Việc trùng lặp và thiếu nhất quán khiến:
+
+- Khoảng 18% hồ sơ khách hàng bị trùng (cùng một khách nhưng nhiều mã).
+- Thời gian tổng hợp báo cáo khách hàng hằng tháng mất trung bình 4 ngày công.
+- Chưa theo dõi được lịch sử tương tác đầy đủ của một khách hàng qua các kênh.
+
+### 2.2. Mục tiêu giai đoạn 1 (đến hết tháng 3/2027)
+
+| Mục tiêu | Chỉ số đo | Giá trị cần đạt |
+|---|---|---|
+| Hợp nhất dữ liệu khách hàng | tỉ lệ hồ sơ trùng | dưới 2% |
+| Rút ngắn thời gian lập báo cáo | số ngày công mỗi tháng | dưới 0,5 ngày |
+| Quản lí cơ hội bán hàng | tỉ lệ cơ hội được cập nhật trạng thái hằng tuần | trên 90% |
+| Chuẩn hóa xử lí khiếu nại | thời gian phản hồi đầu tiên | dưới 4 giờ làm việc |
+
+### 2.3. Phạm vi chức năng
+
+- **Trong phạm vi:** quản lí khách hàng và liên hệ; quản lí cơ hội bán hàng (pipeline); quản lí phiếu hỗ trợ và khiếu nại; báo cáo tổng hợp; đồng bộ với phần mềm bán hàng và hệ thống đơn trực tuyến.
+- **Ngoài phạm vi giai đoạn 1:** tự động hóa chiến dịch marketing; ứng dụng di động cho nhân viên thị trường; tích hợp tổng đài.
+
+## 3. Ý kiến thảo luận
+
+- **Phòng Kinh doanh:** đề nghị giữ quy trình phân chia khách hàng theo khu vực như hiện tại, đồng thời yêu cầu có cảnh báo khi cơ hội bán hàng không được cập nhật quá 7 ngày.
+- **Phòng Chăm sóc khách hàng:** cần phân loại khiếu nại theo 3 mức độ ưu tiên và tự động chuyển cấp khi quá hạn xử lí.
+- **Phòng Công nghệ thông tin:** lưu ý dữ liệu cũ chưa chuẩn hóa (số điện thoại thiếu mã vùng, địa chỉ viết tắt); đề nghị dành riêng 3 tuần cho làm sạch dữ liệu trước khi chuyển đổi.
+- **Phòng Kế toán:** yêu cầu thông tin công nợ được hiển thị trên hồ sơ khách hàng nhưng chỉ ở chế độ xem, không cho phép sửa từ CRM.
+- **Đơn vị tư vấn:** khuyến nghị triển khai thí điểm tại một chi nhánh trong 4 tuần trước khi áp dụng toàn công ty.
+
+## 4. Kế hoạch triển khai
+
+| Giai đoạn | Nội dung chính | Thời gian | Kết quả bàn giao |
+|---|---|---|---|
+| Khảo sát | phỏng vấn người dùng, mô tả quy trình hiện tại | 06/10 – 30/10/2026 | tài liệu yêu cầu nghiệp vụ |
+| Thiết kế | thiết kế quy trình mới, cấu hình mẫu | 02/11 – 27/11/2026 | tài liệu thiết kế, bản mẫu |
+| Làm sạch và chuyển đổi dữ liệu | chuẩn hóa, gộp hồ sơ trùng | 30/11 – 18/12/2026 | bộ dữ liệu sạch đã nạp thử |
+| Thí điểm | chạy thật tại Chi nhánh Hà Nội | 04/01 – 29/01/2027 | báo cáo đánh giá thí điểm |
+| Triển khai toàn công ty | đào tạo, chuyển đổi chính thức | 01/02 – 26/03/2027 | hệ thống vận hành chính thức |
+| Nghiệm thu | đánh giá chỉ số mục tiêu | 29/03 – 31/03/2027 | biên bản nghiệm thu |
+
+## 5. Phân công trách nhiệm (ma trận RACI)
+
+R — thực hiện · A — chịu trách nhiệm cuối cùng · C — được tham vấn · I — được thông báo
+
+| Công việc | Ban Dự án | Kinh doanh | Chăm sóc KH | CNTT | Kế toán | Tư vấn |
+|---|---|---|---|---|---|---|
+| Tài liệu yêu cầu nghiệp vụ | A | R | R | C | C | R |
+| Thiết kế quy trình | A | C | C | C | I | R |
+| Làm sạch dữ liệu | A | R | R | R | C | C |
+| Cấu hình hệ thống | I | I | I | C | I | R/A |
+| Đào tạo người dùng | A | R | R | C | I | R |
+| Nghiệm thu | A | C | C | C | C | I |
+
+## 6. Rủi ro và phương án xử lí
+
+| Rủi ro | Khả năng | Ảnh hưởng | Phương án |
+|---|---|---|---|
+| Người dùng ngại thay đổi, tiếp tục dùng bảng tính | cao | cao | đưa chỉ số cập nhật CRM vào đánh giá hằng tháng; mỗi phòng cử một "người dùng chủ chốt" |
+| Dữ liệu cũ sai, thiếu | cao | trung bình | làm sạch trước khi chuyển; quy định trường bắt buộc |
+| Chậm tiến độ do nhân sự bận cao điểm cuối năm | trung bình | cao | dời các buổi đào tạo sang tháng 1; họp tiến độ ngắn hằng tuần |
+| Lỗi đồng bộ với hệ thống bán hàng | trung bình | cao | kiểm thử tích hợp tối thiểu 2 vòng trước thí điểm |
+
+## 7. Kết luận của chủ trì
+
+1. Thống nhất phạm vi và mục tiêu giai đoạn 1 như mục 2.2 và 2.3.
+2. Đồng ý triển khai thí điểm tại Chi nhánh Hà Nội theo đề xuất của đơn vị tư vấn.
+3. Các phòng cử người dùng chủ chốt và gửi danh sách cho Ban Dự án **trước ngày 09/10/2026**.
+4. Phòng Công nghệ thông tin chủ trì kế hoạch làm sạch dữ liệu, trình duyệt **trước ngày 23/10/2026**.
+5. Họp tiến độ định kì vào **9 giờ sáng thứ Hai hằng tuần**, mỗi buổi không quá 30 phút.
+
+Cuộc họp kết thúc lúc 11 giờ 15 cùng ngày. Biên bản được gửi tới các thành phần tham dự để theo dõi thực hiện.
+
+| Thư kí | Chủ trì |
+|---|---|
+| (đã kí) | (đã kí) |
 `}];
 /* ===================== v3.119 · CELESTIAL+ : THANH HẢO CẢM · NỀN KHUNG CHAT · TÌM TRONG CHAT · NGỤY TRANG · THƯ MỤC LỊCH SỬ =====================
    Mọi phần tử tự dựng đều mang data-lmp (các vòng quét của theme bỏ qua), mọi vòng quét đều chạy sau khung hình (lmpAP), nghỉ khi tab ẩn,
@@ -25279,6 +25906,8 @@ function affBoard(cid,make){
  let b=affStore[cid];
  if(!b||typeof b!=="object"||Array.isArray(b)){if(!make)return null;b=affStore[cid]={v:1,base:0,bSrc:"",bWhy:"",bK:"none",mask:"",siSig:"",t:{},up:E()}}
  if(!b.t||typeof b.t!=="object"||Array.isArray(b.t))b.t={};
+ /* v3.119.2 · công thức đọc System instructions mới → đọc lại khởi điểm (trừ khi bạn đặt tay) */
+ if(b.v!==2){b.v=2;if(b.bSrc!=="man")b.bSrc=""}
  return b;
 }
 /* điểm hiện tại = điểm khởi đầu + lần lượt từng lượt (thẻ AI = số tuyệt đối, ước lượng = cộng/trừ, có hãm khi gần hai đầu thang) */
@@ -25288,61 +25917,109 @@ function affCalc(b){
  for(const x of L){
   const p=cur;
   if(x.abs&&isNum(x.s))cur=clamp(Math.round(x.s),-100,100);
-  else if(isNum(x.d)&&x.d){let d=x.d;if(d>0&&cur>60)d*=cur>85?.4:.7;if(d<0&&cur<-60)d*=cur<-85?.4:.7;cur=clamp(Math.round(cur+d),-100,100)}
+  else{
+   if(isNum(x.d)&&x.d){let d=x.d;if(d>0&&cur>60)d*=cur>85?.4:.7;if(d<0&&cur<-60)d*=cur<-85?.4:.7;cur+=d}
+   /* lượt nhân vật thể hiện rõ thái độ → điểm nhích dần về mức đó (sửa được cả khởi điểm đọc sai) */
+   if(isNum(x.lv)&&x.lw)cur+=.12*x.lw*(x.lv-cur);
+   cur=clamp(Math.round(cur),-100,100);
+  }
   steps.push({id:x.id,tn:x.tn,from:p,to:cur,d:cur-p,why:x.why||"",src:x.src||"loc",stage:x.stage||""});
  }
  return{score:cur,steps};
 }
 const AFF_NEG=/(?:không|chẳng|chả|chưa|đừng|chớ|hết|không còn|chẳng còn|never|not|no longer|don't|doesn't|didn't)\s+(?:\p{L}+\s+){0,1}$/iu;
 const affRx=s=>LMP_RX("(?<![\\p{L}\\p{N}])(?:"+s+")(?![\\p{L}\\p{N}])","giu");
-/* --- bước 1: đọc quan hệ gốc trong System instructions --- */
+/* --- bước 1: đọc quan hệ gốc trong System instructions ---
+   v3.119.2 · chấm theo CÂU, có trọng số: câu nói về user / về quan hệ / về chính nhân vật được tính nặng; câu giống danh sách thể loại,
+   mô-típ, ví dụ ("[Hỏa táng tràng / Truy thê]: …", "Tag: …") gần như không tính. Từ chung chung (thích, yêu, thương) chỉ tính khi câu có nhắc user. */
 const AFF_SI=[
- ["hate",-76,"kẻ thù|kẻ địch|tử thù|thù hận|căm hận|căm ghét|căm thù|mối thù|huyết thù|thù truyền kiếp|thù gia tộc|không đội trời chung|trả thù|báo thù|phản bội|nemesis|arch-?enemy|sworn enemy|hates|hatred|revenge|vengeance|betrayed"],
- ["cold",-34,"ghét|chán ghét|ác cảm|khó chịu|lạnh nhạt|thờ ơ|đề phòng|dè chừng|cảnh giác với|nghi ngờ|coi thường|khinh thường|khinh bỉ|đối thủ|kình địch|không ưa|bất hòa|rival|dislikes?|distrusts?|despises?|contempt"],
- ["friend",25,"bạn thân|bạn bè|bạn học|bạn cùng lớp|bạn cùng phòng|đồng nghiệp|đồng minh|đồng đội|chiến hữu|bạn thời thơ ấu|bạn từ nhỏ|thanh mai trúc mã|người quen|tri âm|best friends?|childhood friends?|friends?|classmates?|roommates?|coworkers?|colleagues?|ally|allies|teammates?"],
+ ["hate",-76,"kẻ thù|kẻ địch|tử thù|thù hận|căm hận|căm ghét|căm thù|mối thù|huyết thù|thù truyền kiếp|thù gia tộc|không đội trời chung|trả thù|báo thù|nemesis|arch-?enemy|sworn enemy|hates|hatred|revenge|vengeance"],
+ ["cold",-34,"chán ghét|ác cảm|khó chịu với|lạnh nhạt với|thờ ơ với|đề phòng|dè chừng|cảnh giác với|coi thường|khinh thường|khinh bỉ|đối thủ|kình địch|không ưa|bất hòa|ghét bỏ|rival|dislikes?|distrusts?|despises?|contempt"],
+ ["friend",25,"bạn thân|bạn bè|bạn học|bạn cùng lớp|bạn cùng phòng|đồng nghiệp|đồng minh|đồng đội|chiến hữu|bạn thời thơ ấu|bạn từ nhỏ|thanh mai trúc mã|tri âm|best friends?|childhood friends?|classmates?|roommates?|coworkers?|colleagues?|teammates?"],
  ["crush",54,"thích thầm|yêu thầm|thầm thương|thầm yêu|thầm thích|cảm nắng|say nắng|có cảm tình|rung động trước|crush|tsundere|secretly (?:in love|likes?|loves?)|has feelings for|attracted to"],
- ["love",82,"người yêu|bạn gái|bạn trai|vợ|chồng(?! chất| chéo| lên)|hôn thê|hôn phu|vị hôn (?:thê|phu)|bạn đời|tri kỷ|yêu sâu đậm|yêu say đắm|yêu tha thiết|hết mực yêu|si tình|đã kết hôn|vợ chồng|người thương|lovers?|girlfriend|boyfriend|wife|husband|fianc[ée]e?|married|soulmate|deeply in love|devoted to"]
-].map(([k,v,s])=>({k,v,re:affRx(s)}));
-const AFF_USER=/\{\{\s*user\s*\}\}|\buser\b|người chơi|người dùng|\byou\b|\bbạn\b|\{\{\s*char\s*\}\}[^.!?\n]{0,40}(?:với|đối với|dành cho)/i;
+ ["love",82,"người yêu|bạn gái|bạn trai|vợ|chồng(?! chất| chéo| lên)|hôn thê|hôn phu|vị hôn (?:thê|phu)|bạn đời|tri kỷ|yêu sâu đậm|yêu say đắm|yêu tha thiết|hết mực yêu|si tình|đã kết hôn|vợ chồng|người thương|chiều chuộng|cưng chiều|nuông chiều|yêu chiều|sủng ái|sủng nịch|độc sủng|cưng như|bảo bọc|si mê|mê mẩn|chiếm hữu|cuồng yêu|yêu thương|thương yêu|đặt .{0,12} lên hàng đầu|lovers?|girlfriend|boyfriend|wife|husband|fianc[ée]e?|married|soulmate|deeply in love|devoted to|dotes? on|spoils?"],
+ ["crush",54,"thích|yêu|thương|mến|quý",1],
+ ["cold",-34,"ghét|lạnh nhạt với(?! người ngoài| mọi người| người khác)|lạnh lùng với(?! người ngoài| mọi người| người khác)|thờ ơ với(?! người ngoài| mọi người| người khác)|nghi ngờ",1]
+].map(([k,v,s,needU])=>({k,v,needU:!!needU,re:affRx(s)}));
+const AFF_USER=/\{\{\s*user\s*\}\}|\buser\b|người chơi|người dùng|\byou\b|\bbạn\b/i;
+const AFF_REL=/quan hệ|mối quan hệ|relationship|thái độ|đối với|đối xử|tình cảm|cảm xúc|cách cư xử|behaviou?r toward|feelings? (?:for|toward)/i;
+const AFF_TROPE=/thể loại|\btags?\b|trope|genre|mô[ -]?típ|motif|ví dụ|example|\be\.g\.|lưu ý cho ai|quy tắc viết|writing rule|không được viết|cấm viết/i;
 const AFF_MASK=/tsundere|kuudere|ngoài mặt|bề ngoài (?:lạnh|tỏ ra|có vẻ)|giả vờ (?:ghét|lạnh|thờ ơ|không quan tâm)|không (?:chịu |bao giờ )?thừa nhận|giấu (?:kín )?(?:cảm xúc|tình cảm)|khẩu thị tâm phi|cold on the outside|pretends? (?:to|not to)/i;
-const AFF_STRONG=/rất|cực kỳ|vô cùng|sâu sắc|tận xương|say đắm|tha thiết|mãnh liệt|deeply|intensely|utterly/i;
-function affBaseFrom(text){
+const AFF_STRONG=/rất|cực kỳ|vô cùng|sâu sắc|tận xương|say đắm|tha thiết|mãnh liệt|hết mực|deeply|intensely|utterly/i;
+/* tên nhân vật trong System instructions (để ưu tiên câu nói về chính nhân vật) */
+function affCharNames(src){
+ const out=new Set();
+ const add=s=>{s=String(s||"").replace(/[*_"“”'`\[\]]/g,"").trim();if(s.length>=2&&s.length<=30&&!/^(bạn|you|user|ai|model|assistant|nhân vật|character)$/i.test(s))out.add(s.toLowerCase())};
+ let m;const R=[/(?:^|\n)\s*[-*•#]*\s*(?:tên(?: nhân vật)?|họ tên|name|character name)\s*[:：]\s*([^\n,;(|]{2,30})/gi,/(?:bạn|you)\s+(?:là|đóng vai|sẽ là|are|play(?:s|ing)?(?: as)?)\s+([A-ZÀ-Ỹ][\p{L}]+(?:\s+[A-ZÀ-Ỹ][\p{L}]+){0,3})/gu];
+ for(const re of R){re.lastIndex=0;while((m=re.exec(src)))add(m[1])}
+ return[...out].slice(0,6);
+}
+function affSentW(s,names){
+ let w=1;
+ const u=AFF_USER.test(s),nm=names.some(n=>s.toLowerCase().includes(n));
+ if(u)w*=2.5;else w*=.5;
+ if(nm)w*=1.5;
+ if(AFF_REL.test(s))w*=1.5;
+ const slashes=(s.match(/\//g)||[]).length;
+ if(/^\s*[\[【(]/.test(s)||slashes>=2||AFF_TROPE.test(s))w*=.15;
+ return{w,u};
+}
+function affBaseFrom(text,extraNames){
  const src=nxNorm(text).replace(/\r/g,"");if(!src.trim())return null;
- const sents=src.split(/(?<=[.!?…;。\n])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3).slice(0,600);
- const W={},ex={};let mask=false;
- for(const s of sents){
-  if(AFF_MASK.test(s))mask=true;
-  const w=AFF_USER.test(s)?2:1;
+ const names=affCharNames(src).concat((extraNames||[]).map(x=>String(x).toLowerCase()).filter(Boolean));
+ /* tách câu; trong câu có "nhưng / tuy nhiên / but", vế sau là thái độ thật nên nặng hơn */
+ const sents=[];
+ for(const x of src.split(/(?<=[.!?…;。])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3).slice(0,4000)){
+  const parts=x.split(/,?\s+(?:nhưng|nhưng mà|tuy nhiên|song|but|however)\s+/i);
+  parts.forEach((p,i)=>sents.push({s:p,k:i<parts.length-1?.5:1,full:x}));
+ }
+ const W={},ex={};let mask=0;
+ for(const it of sents){
+  const s=it.s;let{w,u}=affSentW(it.full,names);w*=it.k;if(!u&&AFF_USER.test(s))u=true;
+  if(AFF_MASK.test(s))mask+=w;
+  const seen=new Set();
   for(const c of AFF_SI){
+   if(seen.has(c.k)||(c.needU&&!u))continue;
    c.re.lastIndex=0;let m;
    while((m=c.re.exec(s))){
     if(AFF_NEG.test(s.slice(Math.max(0,m.index-18),m.index)))continue;
-    W[c.k]=(W[c.k]||0)+w*(AFF_STRONG.test(s)?1.3:1);
-    if(!ex[c.k]||w>ex[c.k].w)ex[c.k]={w,s,strong:AFF_STRONG.test(s)};
+    const ww=w*(AFF_STRONG.test(s)?1.3:1)*(c.needU?.6:1);
+    W[c.k]=(W[c.k]||0)+ww;seen.add(c.k);
+    if(!ex[c.k]||ww>ex[c.k].w)ex[c.k]={w:ww,s:it.full,strong:AFF_STRONG.test(s)};
     break;
    }
   }
  }
- let best=null;
- for(const c of AFF_SI){const w=W[c.k]||0;if(!w)continue;if(!best||w>W[best.k]+.01||(Math.abs(w-W[best.k])<=.01&&Math.abs(c.v)>Math.abs(best.v)))best=c}
- /* nhân vật giấu cảm xúc mà có dấu hiệu thích → điểm thật bên trong là thích thầm, không phải ghét */
- if(mask&&W.crush&&best&&(best.k==="cold"||best.k==="hate"||best.k==="friend"))best=AFF_SI.find(c=>c.k==="crush");
- if(!best)return{score:0,k:"none",why:"Không thấy mô tả quan hệ đặc biệt với user → bắt đầu như người lạ.",mask:mask?"Ngoài mặt lạnh lùng":""};
- let sc=best.v;const e=ex[best.k];
- if(e&&e.strong)sc+=sc>0?10:sc<0?-10:0;
- const snip=e?e.s.replace(/\s+/g," ").slice(0,150)+(e.s.length>150?"…":""):"";
- return{score:clamp(sc,-100,100),k:best.k,why:snip?"“"+snip+"”":"",mask:mask?"Ngoài mặt lạnh lùng / giấu cảm xúc":""};
+ const ks=Object.keys(W);
+ if(!ks.length)return{score:0,k:"none",why:"Không thấy mô tả quan hệ đặc biệt với user → bắt đầu như người lạ.",mask:mask>=1?"Ngoài mặt lạnh lùng":""};
+ /* điểm = mức của quan hệ nổi trội nhất, các quan hệ khác chỉ kéo lệch một chút theo tỉ trọng */
+ const LV={hate:-76,cold:-34,friend:25,crush:54,love:82};
+ const top=ks.sort((a,b)=>W[b]-W[a])[0];let sw=0;for(const k of ks)sw+=W[k];
+ let sc=LV[top];for(const k of ks)if(k!==top)sc+=(LV[k]-LV[top])*W[k]/sw*.3;
+ /* nhân vật giấu cảm xúc mà có dấu hiệu thích → điểm thật bên trong là thích, không phải ghét */
+ if(mask>=1&&(W.crush||W.love)&&sc<40)sc=Math.max(sc,W.love>W.crush?60:48);
+ const e=ex[top];if(e&&e.strong)sc+=sc>0?8:sc<0?-8:0;
+ sc=clamp(Math.round(sc),-100,100);
+ const snip=e?e.s.replace(/\s+/g," ").slice(0,160)+(e.s.length>160?"…":""):"";
+ return{score:sc,k:affBand(sc).k,why:snip?"“"+snip+"”":"",mask:mask>=1?"Ngoài mặt lạnh lùng / giấu cảm xúc":""};
 }
-/* --- bước 2: mức đổi từng lượt (ước lượng tại máy, khi AI không gửi thẻ) --- */
+/* --- bước 2: từng lượt — mức đổi nhỏ (d) + "mức thể hiện" của lượt (lv) kéo điểm dần về cách nhân vật thật sự cư xử --- */
 const AFF_CUE=[
  [6,"tỏ tình|thổ lộ tình cảm|(?:anh|em|tớ|tôi|mình|ta) (?:yêu|thương|thích) (?:em|anh|cậu|bạn|nàng|chàng|ngươi)|cầu hôn|nhận lời (?:yêu|cầu hôn)|i love you|confess(?:es|ed)? (?:her|his|their|my) feelings"],
  [4,"bảo vệ|che chở|chắn (?:trước|cho)|đỡ (?:đòn|cho)|cứu (?:lấy|sống|mạng)|liều mình|hy sinh vì|protects?|protected|shields?|shielded|saved (?:her|him|them|you)"],
- [3,"quan tâm|chăm sóc|lo lắng cho|an ủi|vỗ về|dỗ dành|xin lỗi|tha thứ|cảm ơn|biết ơn|trân trọng|món quà|tặng|khen ngợi|tin tưởng|tâm sự|comforts?|comforted|apologi[sz]e[sd]?|thanks?|thanked|gifts?|cares? for|trusts?"],
+ [3,"quan tâm|chăm sóc|lo lắng cho|an ủi|vỗ về|dỗ dành|xin lỗi|tha thứ|cảm ơn|biết ơn|trân trọng|món quà|tặng|khen ngợi|tin tưởng|tâm sự|chiều chuộng|cưng chiều|nuông chiều|comforts?|comforted|apologi[sz]e[sd]?|thanks?|thanked|gifts?|cares? for|trusts?"],
  [2,"ôm|nắm (?:lấy )?tay|hôn(?! nhân| lễ| phu| thê)|đỏ mặt|ửng hồng|tim (?:đập|hẫng|lỡ nhịp)|rung động|xao xuyến|ngượng ngùng|bẽn lẽn|mỉm cười|cười dịu|dịu dàng|ấm áp|hugs?|hugged|kiss(?:es|ed)?|blush(?:es|ed)?|smiles?|smiled|warmly|gently"],
  [-3,"lạnh nhạt|khó chịu|cau mày|nhíu mày|bực bội|bực mình|cáu kỉnh|gắt gỏng|quát|mắng|hất (?:tay|ra)|phớt lờ|làm ngơ|trừng mắt|chán ghét|thất vọng|glares?|glared|annoyed|irritated|scoffs?|scoffed|ignores?|ignored|disappointed"],
  [-6,"phản bội|lừa dối|nói dối|dối trá|xúc phạm|sỉ nhục|lăng mạ|chế giễu|khinh bỉ|tát|làm tổn thương|căm ghét|căm hận|thù hận|betrays?|betrayed|lied to|insults?|insulted|humiliat\\p{L}*|slaps?|slapped|hatred"],
  [-9,"cút đi|biến đi|không bao giờ tha thứ|đồ khốn|ta hận|tôi hận|get out|never forgive|i hate you"]
 ].map(([w,s])=>({w,re:affRx(s)}));
+const AFF_LV=[
+ [78,"yêu|thương|hôn|nụ hôn|ôm chặt|ôm lấy|ôm vào lòng|vòng tay|cưng|chiều chuộng|nuông chiều|cưng chiều|bảo bối|tiểu bảo bối|người của (?:ta|anh|em)|của (?:ta|anh) cả|nhớ (?:em|anh|nàng|chàng|cậu)|xót xa|đau lòng|âu yếm|vuốt ve|nắm (?:lấy )?tay|tựa vào|ghen|kissed?|hug(?:ged)?|darling|sweetheart|beloved"],
+ [46,"quan tâm|chăm sóc|lo lắng|che chở|bảo vệ|an ủi|dỗ dành|nhường|kiên nhẫn|dịu dàng|ấm áp|nhẹ nhàng|mỉm cười|đỏ mặt|tim đập|rung động|xao xuyến|gently|softly|cares?|protects?|blush(?:ed|es)?"],
+ [20,"cảm ơn|vui vẻ|bật cười|trêu chọc|đùa|thân thiện|hợp tác|tin tưởng|tán thưởng|thanks?|laughs?|teases?|friendly"],
+ [-28,"lạnh lùng|lạnh nhạt|thờ ơ|khó chịu|cau mày|nhíu mày|phớt lờ|gắt|bực|xa cách|đề phòng|nghi ngờ|chán ghét|coldly|annoyed|ignores?|suspicious"],
+ [-70,"căm ghét|căm hận|thù hận|giết|khinh bỉ|sỉ nhục|tát|hành hạ|ngược đãi|tra tấn|phản bội|nguyền rủa|cút đi|hatred|despises?|tortures?|betrays?"]
+].map(([v,s])=>({v,re:affRx(s)}));
 function affCues(text){
  const body=nxNorm(text).replace(/```[\s\S]*?```/g," ");let sum=0;const hits=[];
  for(const c of AFF_CUE){
@@ -25352,11 +26029,17 @@ function affCues(text){
  }
  return{sum,hits};
 }
+function affLevel(text){
+ const body=nxNorm(text).replace(/```[\s\S]*?```/g," ");let sn=0,sv=0;
+ for(const c of AFF_LV){c.re.lastIndex=0;let n=0,m;while(n<4&&(m=c.re.exec(body))){if(!AFF_NEG.test(body.slice(Math.max(0,m.index-18),m.index)))n++}if(n){sn+=n;sv+=n*c.v}}
+ return sn?{lv:Math.round(sv/sn),lw:Math.min(1,sn/6)}:null;
+}
 function affEstimate(aiText,userText){
  const a=affCues(aiText),u=affCues(userText);
- let d=a.sum*.45+u.sum*.3;d=clamp(d,-10,8);d=Math.abs(d)<1?0:Math.round(d);
+ let d=a.sum*.35+u.sum*.2;d=clamp(d,-8,6);d=Math.abs(d)<1?0:Math.round(d);
  const hs=[...new Set(u.hits.concat(a.hits))].slice(0,4);
- return{d:clamp(d,-15,15),why:hs.length?"thấy: "+hs.join(", "):"trò chuyện bình thường"};
+ const L=affLevel(aiText);
+ return{d,why:hs.length?"thấy: "+hs.join(", "):"trò chuyện bình thường",lv:L?L.lv:null,lw:L?L.lw:0};
 }
 /* --- thẻ ẩn AI gửi: <!--AFF:{...}--> (hoặc dòng AFF:{...} nếu AI Studio hiện chú thích ra chữ) --- */
 const AFF_TAG=/<!--\s*AFF\s*:?\s*(\{[\s\S]*?\})\s*-->|(?:^|\n)[ \t>*_`]*\[?AFF\]?\s*:\s*(\{[^\n]*\})/i;
@@ -25415,8 +26098,9 @@ function affSiNow(cid){
 function affSetBase(b,si,firstUser){
  if(b.bSrc==="man")return false;
  let r=null,src="";
- if(si&&si.trim()){r=affBaseFrom(si);src="si";b.siSig=ar(si)}
- else if(firstUser&&firstUser.trim()){const x=affBaseFrom(firstUser);if(x&&x.k!=="none"){r=x;src="first"}}
+ let nm=[];try{const sb=stStore[barsId()];if(sb&&sb.chars)nm=Object.values(sb.chars).map(c=>c&&c.name).filter(Boolean)}catch(e){}
+ if(si&&si.trim()){r=affBaseFrom(si,nm);src="si";b.siSig=ar(si)}
+ else if(firstUser&&firstUser.trim()){const x=affBaseFrom(firstUser,nm);if(x&&x.k!=="none"){r=x;src="first"}}
  if(!r){if(b.bSrc)return false;r={score:0,k:"none",why:"",mask:""};src="none"}
  const ch=b.base!==r.score||b.bSrc!==src||b.bWhy!==r.why;
  b.base=r.score;b.bK=r.k;b.bWhy=r.why;b.mask=r.mask||"";b.bSrc=src;
@@ -25431,13 +26115,13 @@ function affBaseCheck(b,cid,force){
  return false;
 }
 function affEntry(b,tid,tn,raw,aiTx,usTx){
- const sig=ar((raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800));
+ const sig=ar("v2|"+(raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800));
  const old=b.t[tid];
  if(old&&old.sig===sig&&old.src!=="man"){if(old.tn!==tn){old.tn=tn;return true}return false}
  const tg=affTag(raw);
  if(tg){b.t[tid]={tn,sig,abs:true,s:tg.s,d:tg.d,why:tg.why,stage:tg.stage,src:"ai"};if(!b.bSrc||b.bSrc==="none"){const c0=Object.keys(b.t).length;if(c0===1&&isNum(tg.d)){b.base=clamp(tg.s-tg.d,-100,100);b.bSrc="ai0";b.bWhy="AI chấm theo System instructions ở lượt đầu tiên có thẻ."}}return true}
  const est=affEstimate(aiTx,usTx);
- b.t[tid]={tn,sig,d:est.d,why:est.why,src:"loc"};
+ b.t[tid]={tn,sig,d:est.d,why:est.why,src:"loc"};if(est.lv!=null){b.t[tid].lv=est.lv;b.t[tid].lw=+est.lw.toFixed(2)}
  return true;
 }
 function affScan(b,cid){
@@ -25638,6 +26322,12 @@ function affPopFill(){
  const seg=h("div",{class:"lmp-affp-seg"},...AFF_B.map((z,i)=>h("i",{class:z===bd?"is-on":"",style:"--c:"+z.c+";flex:"+(i===0?40:z.hi-AFF_B[i-1].hi),title:z.l})),h("b",{class:"lmp-affp-pin",style:"left:"+((score+100)/2)+"%"}));
  kids.push(h("div",{class:"lmp-affp-g"},seg,h("div",{class:"lmp-affp-ax"},xc("span","","−100"),xc("span","","0"),xc("span","","+100"))));
  if(b.mask)kids.push(xc("p","lmp-affp-mask","🎭 Ngoài mặt lạnh lùng, giấu cảm xúc · thật lòng: "+bd.n.toLowerCase()));
+ /* --- mới chấm được ít lượt (tin cũ đang ẩn nên chưa có chữ) → nhắc quét đủ --- */
+ const nT=F(C.turn).length;
+ if(!AF.job&&(!b.scan||!b.scan.at)&&nT>12&&steps.length<nT/2-3){
+  const bn=h("div",{class:"lmp-affp-tip"},xc("span","","Mới chấm "+steps.length+" lượt đang hiện trên màn hình. Quét lại để đọc cả các tin đang ẩn — điểm sẽ chính xác hơn."));
+  const go=h("button",{type:"button",class:"lmp-affp-lk"},"quét ngay");go.addEventListener("click",()=>affRescan(()=>affPopFill()));bn.append(go);kids.push(bn);
+ }
  /* --- diễn biến --- */
  if(steps.length){
   const t0=steps[0].tn+1,t1=steps[steps.length-1].tn+1,ups=steps.filter(s=>s.d>0).length,dns=steps.filter(s=>s.d<0).length;
@@ -25673,8 +26363,8 @@ function affPopFill(){
  }
  /* --- chân bảng --- */
  if(AF.job)kids.push(h("div",{class:"lmp-affp-prog"},h("i",{style:"width:"+(AF.prog&&AF.prog[1]?Math.round(AF.prog[0]/AF.prog[1]*100):5)+"%"}),xc("span","","Đang hiện tạm các tin ẩn để đọc… "+(AF.prog?AF.prog[0]+"/"+AF.prog[1]:""))));
- const set=h("button",{type:"button",class:"lmp-affp-ib",title:"Cài đặt thanh hảo cảm","aria-label":"Cài đặt thanh hảo cảm"},ico("sliders",14));
- set.addEventListener("click",()=>{affPopClose();try{openDrawer("sys")}catch(e){Rt(e)}});
+ const set=h("button",{type:"button",class:"lmp-affp-ib",title:"Cài đặt (thanh hảo cảm)","aria-label":"Cài đặt thanh hảo cảm"},ico("sliders",14));
+ set.addEventListener("click",()=>{affPopClose();try{Fp()}catch(e){Rt(e)}});
  kids.push(h("div",{class:"lmp-affp-ft"},
   AF.job?j("dừng","is-sm",()=>{AF.stop=true}):j("quét lại từ đầu phiên","primary is-sm",()=>affRescan(()=>affPopFill())),
   j(AF.popMan?"đóng chỉnh tay":"chỉnh tay","is-sm",()=>{AF.popMan=!AF.popMan;affPopFill()}),h("span",{class:"lmp-sp"}),set));
@@ -25984,26 +26674,46 @@ function mkOff(){
  if(MKS.title0!=null){if(document.title===MKS.title1)document.title=MKS.title0;MKS.title0=null}
 }
 const mkToggle=()=>MKS.on?mkOff():mkOn();
-/* --- bảng Ngụy trang (mở từ nút nổi → “ngụy trang”, hoặc Studio → Hệ thống) --- */
+/* --- bảng Ngụy trang (mở từ nút nổi → “ngụy trang”) --- */
+const mkWords=d=>String(d.b||"").split(/\s+/).filter(Boolean).length;
+const MK_CAT=[["study","Học tập"],["office","Văn phòng"],["own","Của tôi"]];
+function mkCatOf(d){return MK.own.includes(d)?"own":d.cat||"study"}
+function mkThumb(d){
+ const L=String(d.b||"").split("\n").map(x=>x.replace(/^[#>\-*\d.)\s|]+/,"").replace(/\*\*|==|\*/g,"").trim()).filter(x=>x&&!/^[-:|\s]+$/.test(x)).slice(1,5);
+ return h("div",{class:"lmp-mk-thumb is-"+MK.st},xc("b","",d.t),...L.map(x=>xc("span","",x.slice(0,70))));
+}
 function mkPanel(fromDoc){
  if(fromDoc&&MKS.on)mkOff();
- const box=h("div",{class:"lmp-col"});
+ const box=h("div",{class:"lmp-mk"});
+ if(!MKS.cat)MKS.cat=mkCatOf(mkGet(MK.cur));
  const paint=()=>{
-  const cards=h("div",{class:"lmp-mk-list"});
-  const card=d=>{const b=h("button",{type:"button",class:"lmp-mk-card"+(d.id===MK.cur?" is-on":"")},xc("b","",d.t),xc("small","",(d.sub||"Tài liệu của tôi")));
-   b.addEventListener("click",()=>{MK.cur=d.id;mkSave();paint()});return b};
-  cards.append(xc("div","lmp-mk-h","Tài liệu mẫu"),...MK_TPL.map(card));
-  if(MK.own.length)cards.append(xc("div","lmp-mk-h","Tài liệu của tôi"),...MK.own.map(card));
-  box.replaceChildren(
-   rowSeg("Che nhanh bằng cách chạm vào tin nhắn",[[0,"Tắt"],[2,"Chạm 2 lần"],[3,"Chạm 3 lần"]],()=>MK.tap,v=>{MK.tap=v;mkSave()}),
-   h("p",{class:"lmp-hint2"},"Chạm nhanh liên tiếp vào chữ của một tin nhắn là tài liệu phủ kín màn hình ngay. Chạm đúng số lần đó lên trang tài liệu để quay lại."),
-   rowSeg("Kiểu tài liệu",[["office","Văn phòng (.docx)"],["plain","Ghi chú thuần"]],()=>MK.st,v=>{MK.st=v;mkSave()}),
-   cards,
-   h("div",{class:"lmp-acts"},j("xem thử","primary is-sm",()=>{ct();mkOn()}),j("＋ thêm tài liệu","is-sm",()=>mkEdit({})),MK.own.some(x=>x.id===MK.cur)?j("sửa tài liệu này","is-sm",()=>mkEdit(MK.own.find(x=>x.id===MK.cur))):null,
-    MK.own.some(x=>x.id===MK.cur)?j("xóa","is-sm",async()=>{const d=MK.own.find(x=>x.id===MK.cur);if(!(await Ti({title:"Xóa “"+d.t+"”?",ok:"xóa",danger:true})))return;MK.own=MK.own.filter(x=>x!==d);MK.cur="t1";mkSave();mkPanel()}):null),
-   rowSwitch("Đổi cả tên tab","Đang che thì tên tab trình duyệt là tên file tài liệu.",()=>MK.tab,v=>{MK.tab=v;mkSave()}),
-   rowSwitch("Nút che nhanh","Nút tròn nhỏ ở góc dưới bên trái: chạm là che.",()=>MK.fab,v=>{MK.fab=v;mkSave();mkFabSync()}),
-   h("p",{class:"lmp-hint2"},"Máy tính: Ctrl+Shift+X bật / tắt (Mac dùng ⌘)."));
+  const cur=mkGet(MK.cur);
+  /* đầu bảng: tài liệu đang dùng */
+  const hero=h("div",{class:"lmp-mk-hero"},mkThumb(cur),h("div",{class:"lmp-mk-hi"},
+   xc("small","lmp-mk-k","Đang dùng"),xc("b","",cur.t),xc("span","lmp-mk-m",(cur.ic||"📄")+" "+(cur.sub||"Tài liệu của tôi")+" · "+mkWords(cur).toLocaleString("vi-VN")+" chữ · "+Math.max(1,Math.round(mkWords(cur)/230))+" phút đọc"),
+   h("div",{class:"lmp-acts"},j("xem thử","primary is-sm",()=>{ct();mkOn()}),MK.own.includes(cur)?j("sửa","is-sm",()=>mkEdit(cur)):null)));
+  /* cách che */
+  const how=h("div",{class:"lmp-mk-how"},
+   rowSeg("Che nhanh",[[0,"Tắt"],[2,"Chạm 2 lần"],[3,"Chạm 3 lần"]],()=>MK.tap,v=>{MK.tap=v;mkSave()}),
+   rowSeg("Kiểu tài liệu",[["office","Văn phòng .docx"],["plain","Ghi chú thuần"]],()=>MK.st,v=>{MK.st=v;mkSave();paint()}),
+   xc("p","lmp-mk-note","Chạm nhanh liên tiếp lên chữ của một tin nhắn là tài liệu phủ kín màn hình. Chạm đúng số lần đó lên trang tài liệu để quay lại. Máy tính: Ctrl+Shift+X."));
+  /* thư viện */
+  const tabs=h("div",{class:"lmp-mk-tabs",role:"tablist"});
+  for(const[k,n]of MK_CAT){const c=k==="own"?MK.own.length:MK_TPL.filter(x=>(x.cat||"study")===k).length;const b=h("button",{type:"button",role:"tab",class:MKS.cat===k?"is-on":""},n,xc("small","",String(c)));b.addEventListener("click",()=>{MKS.cat=k;paint()});tabs.append(b)}
+  const list=MKS.cat==="own"?MK.own:MK_TPL.filter(x=>(x.cat||"study")===MKS.cat);
+  const grid=h("div",{class:"lmp-mk-grid"});
+  for(const d of list){
+   const b=h("button",{type:"button",class:"lmp-mk-card"+(d.id===MK.cur?" is-on":"")},
+    h("span",{class:"lmp-mk-ci"},d.ic||"📄"),h("span",{class:"lmp-mk-ct"},xc("b","",d.t),xc("small","",(d.sub||"Tài liệu của tôi")+" · "+Math.max(1,Math.round(mkWords(d)/230))+" phút")),
+    d.id===MK.cur?xc("i","lmp-mk-ck","✓"):null);
+   b.addEventListener("click",()=>{MK.cur=d.id;mkSave();paint()});grid.append(b);
+  }
+  if(MKS.cat==="own")grid.append((()=>{const b=h("button",{type:"button",class:"lmp-mk-card is-add"},h("span",{class:"lmp-mk-ci"},"＋"),h("span",{class:"lmp-mk-ct"},xc("b","","Thêm tài liệu"),xc("small","","dán bài của bạn, có bảng")));b.addEventListener("click",()=>mkEdit({}));return b})());
+  const own=MK.own.includes(cur);
+  box.replaceChildren(...[hero,how,tabs,grid,
+   own?h("div",{class:"lmp-acts"},j("xóa tài liệu đang chọn","is-sm",async()=>{if(!(await Ti({title:"Xóa “"+cur.t+"”?",ok:"xóa",danger:true})))return;MK.own=MK.own.filter(x=>x!==cur);MK.cur="t1";mkSave();mkPanel()})):null,
+   h("div",{class:"lmp-mk-sw"},rowSwitch("Đổi cả tên tab","Đang che thì tên tab là tên file tài liệu.",()=>MK.tab,v=>{MK.tab=v;mkSave()}),
+    rowSwitch("Nút che nhanh","Nút tròn nhỏ ở góc dưới bên trái: chạm là che.",()=>MK.fab,v=>{MK.fab=v;mkSave();mkFabSync()}))].filter(Boolean));
  };
  paint();
  De("Ngụy trang",[box],[h("span",{class:"lmp-sp"}),j("đóng","primary",()=>ct())],true);
@@ -26059,7 +26769,7 @@ const FD=(()=>{const v=sget("fold",null)||{};
  const f=Array.isArray(v.f)?v.f.filter(x=>x&&typeof x.id==="string").map(x=>({id:x.id,n:xpS(x.n,40)||"Thư mục",e:xpS(x.e,4)||"📁",open:x.open!==false})).slice(0,40):[];
  const m={};if(v.m&&typeof v.m==="object")for(const k in v.m){const x=v.m[k];if(x&&typeof x.f==="string"&&f.some(y=>y.id===x.f))m[k]={f:x.f,t:xpS(x.t,90)}}
  return{f,m,hide:v.hide!==false,on:v.on!==false,shut:v.shut===true}})();
-const fdSave=()=>{sset("fold",{f:FD.f,m:FD.m,hide:FD.hide,on:FD.on,shut:FD.shut});FDS.sig=""};
+const fdSave=()=>{sset("fold",{f:FD.f,m:FD.m,hide:FD.hide,on:FD.on,shut:FD.shut});FDS.sig="";try{DV.sig="";lmpAP("dv",()=>{try{dvScan()}catch(e){}})}catch(e){}};
 const FDS={el:null,sig:"",last:0,lp:null,swallow:0};
 const FD_EMO=["📁","💗","🌙","⭐","🌸","🍀","🔥","📚","🎭","🗡️","☕","🦋"];
 const fdPid=a=>{const m=/\/prompts\/([^/?#]+)/.exec(a&&a.getAttribute&&a.getAttribute("href")||"");return m&&m[1].toLowerCase()!=="new_chat"?m[1]:""};
@@ -26214,6 +26924,174 @@ function nxSec2(){
   h("div",{class:"lmp-acts"},j("tìm trong chat","is-sm",()=>{closeDrawer();fsOpen()}),j("ngụy trang…","is-sm",()=>{closeDrawer();mkPanel()})),
   h("p",{class:"lmp-hint2"},"Tìm trong chat: nút nổi → “tìm tin” hoặc Ctrl+Shift+F. Ngụy trang: chạm 2 / 3 lần vào tin nhắn (chọn trong bảng Ngụy trang) hoặc Ctrl+Shift+X; trên Mac dùng ⌘ thay Ctrl."));
 }
+/* thẻ trong bảng Cài đặt (nút nổi → cài đặt): bật / tắt thanh hảo cảm, AI chấm, thu gọn */
+function nxSetCards(){
+ const ic=(a,r)=>h("span",{class:"lmp-bt-ic"+(r?" is-"+r:""),"aria-hidden":"true"},ico(a,17));
+ const tg=(get,set,icn,tone,tt,cap,wide)=>{const l=h("input",{type:"checkbox",role:"switch","aria-label":tt});l.checked=!!get();l.addEventListener("change",ev=>set(ev.target.checked));
+  return h("label",{class:"lmp-bt lmp-bt-tg"+(wide?" is-wide":"")},l,ic(icn,tone),h("span",{class:"lmp-bt-tx"},h("b",{class:"lmp-bt-tt"},tt),h("small",{class:"lmp-bt-cap"},cap)),h("span",{class:"lmp-bt-sw","aria-hidden":"true"}))};
+ return[
+  tg(()=>AFC.on,v=>{AFC.on=v;affCfgSave();v?affTick():affBarHide()},"heart","pop","Thanh hảo cảm","Điểm −100 … +100 của nhân vật với bạn, nằm ngay dưới thanh tiêu đề; chạm vào thanh để xem chi tiết.",true),
+  tg(()=>AFC.ai,v=>{AFC.ai=v;affCfgSave();affTagWatch(v)},"sparkle","butter","AI chấm hảo cảm","Gửi kèm dòng dặn ẩn để AI tự chấm theo tính cách — chính xác nhất."),
+  tg(()=>AFC.mini,v=>{AFC.mini=v;affCfgSave();AF.pos="";AF.lastPaint="";try{affTick()}catch(e){}},"heart",null,"Thu gọn thanh","Chỉ còn viên nhỏ ở góc phải.")];
+}
+/* ============================================================================
+   6 · THƯ MỤC KIỂU DRIVE Ở TRANG HISTORY (/library)
+   Lưới thư mục phía trên danh sách thẻ phiên chat. Kéo một thẻ (máy tính: giữ chuột kéo; điện thoại: giữ lâu rồi kéo)
+   thả lên thư mục để cất vào. Chạm thư mục để mở: thấy các phiên trong đó, kéo ra “Tất cả” để bỏ khỏi thư mục.
+   Dùng chung dữ liệu với khối thư mục ở cánh trái. Khóa của một phiên = id trong đường dẫn /prompts/… (nếu đọc được),
+   không thì theo tên phiên.
+   ========================================================================== */
+Object.assign(As,{nxchat:[mp("M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5A1.5 1.5 0 0 1 3.5 15.5V7A1.5 1.5 0 0 1 5 5.5z")]});
+const DV={el:null,open:"",box:null,sig:"",drag:null,swallow:0,lp:0};
+const dvOn=()=>FD.on&&/\/library(\/|$)/.test(location.pathname);
+const dvNorm=s=>deaccent(s).replace(/\s+/g," ").trim();
+function dvTitle(card){
+ const h0=card.querySelector("h1,h2,h3,h4,[class*=title i],[class*=name i]");
+ let t=h0&&(h0.textContent||"").trim();
+ if(!t){const L=(card.innerText||"").split("\n").map(x=>x.trim()).filter(x=>x&&!/^[a-z_]+$/.test(x)&&x.length>1);t=L[0]||""}
+ return xpS(t,90);
+}
+function dvPid(card){
+ const a=card.matches('a[href*="/prompts/"]')?card:card.querySelector('a[href*="/prompts/"]');
+ const p=a&&fdPid(a);if(p)return p;
+ const m=/\/prompts\/([A-Za-z0-9_-]{8,})/.exec(card.innerHTML.slice(0,20000));
+ return m&&m[1].toLowerCase()!=="new_chat"?m[1]:"";
+}
+const dvKey=card=>{const p=dvPid(card);if(p)return p;const t=dvTitle(card);return t?"t:"+dvNorm(t):""};
+function dvCards(){return[...document.querySelectorAll('[data-lmp-lib="card"]')].filter(c=>!c.closest("[data-lmp]"))}
+function dvKeyOf(c){if(!c.__lmpK||c.__lmpKt!==(c.textContent||"").length){c.__lmpK=dvKey(c);c.__lmpKt=(c.textContent||"").length}return c.__lmpK}
+function dvFind(key){return dvCards().find(c=>dvKeyOf(c)===key)||null}
+function dvOpenChat(key){
+ const c=dvFind(key);
+ if(c){const a=c.matches("a")?c:c.querySelector('a[href*="/prompts/"]')||c;a.click();return}
+ if(!key.startsWith("t:"))location.assign("/prompts/"+encodeURIComponent(key));
+ else toast("Không thấy phiên này trong danh sách — cuộn xuống để History tải thêm rồi thử lại.");
+}
+function dvFolderTile(f,n){
+ const t=h("button",{type:"button",class:"lmp-dv-t","data-f":f.id,title:f.n},h("span",{class:"lmp-dv-ti"},xc("i","",""),xc("b","",f.e)),h("span",{class:"lmp-dv-tx"},xc("b","",f.n),xc("small","",n?n+" phiên":"trống")));
+ t.addEventListener("click",ev=>{if(E()-DV.swallow<700)return;ev.preventDefault();DV.open=f.id;dvRender(true)});
+ t.addEventListener("contextmenu",ev=>{ev.preventDefault();fdFolderMenu(t,f)});
+ return t;
+}
+function dvRender(force){
+ const el=DV.el;if(!el)return;
+ const keys=Object.keys(FD.m);
+ const sig=JSON.stringify([FD.f,FD.m,DV.open]);
+ if(!force&&sig===DV.sig)return;DV.sig=sig;
+ const f=DV.open&&FD.f.find(x=>x.id===DV.open);
+ if(DV.open&&!f)DV.open="";
+ if(!f){
+  const add=h("button",{type:"button",class:"lmp-dv-new"},ico("plus",14),xc("span","","Thư mục mới"));
+  add.addEventListener("click",()=>fdNew());
+  const grid=h("div",{class:"lmp-dv-grid"});
+  for(const x of FD.f)grid.append(dvFolderTile(x,keys.filter(k=>FD.m[k].f===x.id).length));
+  el.replaceChildren(h("div",{class:"lmp-dv-hd"},h("span",{class:"lmp-dv-h"},ico("folder",15),xc("b","","Thư mục"),FD.f.length?xc("small","",String(FD.f.length)):null),add),
+   FD.f.length?grid:xc("p","lmp-dv-empty","Tạo thư mục rồi giữ lâu (điện thoại) hoặc giữ chuột (máy tính) một thẻ phiên bên dưới và kéo thả vào thư mục."));
+  document.documentElement.removeAttribute("data-lmp-dvin");
+ }else{
+  const back=h("button",{type:"button",class:"lmp-dv-back","data-out":"1"},ico("prev",14),xc("span","","Tất cả"));
+  back.addEventListener("click",()=>{if(E()-DV.swallow<700)return;DV.open="";dvRender(true)});
+  const more=h("button",{type:"button",class:"lmp-dv-ib",title:"Tùy chọn thư mục","aria-label":"Tùy chọn thư mục"},"⋯");
+  more.addEventListener("click",ev=>{ev.stopPropagation();fdFolderMenu(more,f)});
+  const ks=keys.filter(k=>FD.m[k].f===f.id);
+  const list=h("div",{class:"lmp-dv-ls"});
+  for(const k of ks){
+   const c=h("div",{class:"lmp-dv-c","data-k":k,role:"button",tabindex:"0"},h("span",{class:"lmp-dv-ci"},ico("nxchat",16)),h("span",{class:"lmp-dv-ct"},xc("b","",FD.m[k].t||k),xc("small","",k.startsWith("t:")?"phiên chat":"/prompts/"+k.slice(0,10)+"…")));
+   c.addEventListener("click",()=>{if(E()-DV.swallow<700)return;dvOpenChat(k)});
+   const rm=h("button",{type:"button",class:"lmp-dv-rm",title:"Bỏ khỏi thư mục","aria-label":"Bỏ khỏi thư mục"},ico("x",12));
+   rm.addEventListener("click",ev=>{ev.stopPropagation();delete FD.m[k];fdSave();dvRender(true)});
+   c.append(rm);list.append(c);
+  }
+  if(!ks.length)list.append(xc("p","lmp-dv-empty","Thư mục trống. Về “Tất cả” rồi kéo thẻ phiên chat thả vào thư mục này."));
+  const others=FD.f.filter(x=>x!==f);
+  el.replaceChildren(h("div",{class:"lmp-dv-hd"},back,h("span",{class:"lmp-dv-crumb"},xc("i","","›"),xc("b","",f.e+" "+f.n),xc("small","",ks.length+" phiên")),more),
+   list,...(others.length?[h("div",{class:"lmp-dv-mini"},xc("small","","Kéo sang thư mục khác:"),...others.map(x=>h("span",{class:"lmp-dv-chip","data-f":x.id},x.e+" "+x.n)))]:[]));
+  document.documentElement.setAttribute("data-lmp-dvin","");
+ }
+}
+function dvScan(){
+ if(!dvOn()){if(DV.el&&DV.el.isConnected)DV.el.remove();document.documentElement.removeAttribute("data-lmp-dvin");return}
+ const cards=dvCards();if(!cards.length)return;
+ let box=cards[0].parentElement;while(box&&box!==document.body&&!cards.every(c=>box.contains(c)))box=box.parentElement;
+ if(!box||box===document.body)return;
+ nxCss();
+ if(!DV.el){DV.el=h("div",{class:"lmp-dv","data-lmp":""});DV.sig=""}
+ /* khối thư mục đứng ngay trước thẻ đầu tiên, cùng hàng với danh sách */
+ const first=fdItemOf(cards[0],box);
+ if(DV.el.parentElement!==box||DV.el.nextElementSibling!==first){try{box.insertBefore(DV.el,first);DV.sig=""}catch(e){return}}
+ DV.box=box;box.setAttribute("data-lmp-dvbox","1");
+ /* cập nhật tên + ẩn thẻ đã cất vào thư mục khỏi “Tất cả” */
+ let dirty=false;
+ for(const c of cards){
+  const k=dvKeyOf(c);if(!k)continue;
+  if(!c.hasAttribute("data-lmp-dvc"))c.setAttribute("data-lmp-dvc","1");
+  const x=FD.m[k];
+  if(x){const t=dvTitle(c);if(t&&t!==x.t){x.t=t;dirty=true}}
+  const hide=!!(x&&FD.hide);
+  if(hide!==c.hasAttribute("data-lmp-fdh"))hide?c.setAttribute("data-lmp-fdh","1"):c.removeAttribute("data-lmp-fdh");
+ }
+ if(dirty)sset("fold",{f:FD.f,m:FD.m,hide:FD.hide,on:FD.on,shut:FD.shut});
+ dvRender(false);
+}
+/* --- kéo thả (chuột: giữ & kéo · cảm ứng: giữ lâu ~0,4 giây rồi kéo) --- */
+function dvDragStart(src,key,title,x,y){
+ const g=h("div",{class:"lmp-dv-ghost","data-lmp":""},ico("nxchat",14),xc("span","",title||"Phiên chat"));
+ document.body.append(g);
+ DV.drag={key,title,g,hot:null,src};src.classList.add("lmp-dv-dragging");document.documentElement.setAttribute("data-lmp-dvdrag","");
+ if(DV.el)DV.el.classList.add("is-drag");
+ try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}
+ dvDragMove(x,y);
+}
+function dvTarget(x,y){
+ const e=document.elementFromPoint(x,y);if(!e||!e.closest)return null;
+ return e.closest(".lmp-dv-t[data-f],.lmp-dv-chip[data-f],.lmp-dv-back[data-out]");
+}
+function dvDragMove(x,y){
+ const d=DV.drag;if(!d)return;
+ d.g.style.transform="translate("+Math.round(x+12)+"px,"+Math.round(y-18)+"px)";
+ const t=dvTarget(x,y);
+ if(t!==d.hot){if(d.hot)d.hot.classList.remove("is-hot");d.hot=t;if(t)t.classList.add("is-hot")}
+ /* gần mép trên/dưới thì cuộn danh sách */
+ const sc=document.scrollingElement;const pane=DV.box&&(function(){let p=DV.box;while(p&&p!==document.body){const cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight)return p;p=p.parentElement}return sc})();
+ if(pane){if(y<90)pane.scrollTop-=12;else if(y>innerHeight-70)pane.scrollTop+=12}
+}
+function dvDragEnd(cancel){
+ const d=DV.drag;if(!d)return;DV.drag=null;DV.swallow=E();
+ d.g.remove();d.src.classList.remove("lmp-dv-dragging");document.documentElement.removeAttribute("data-lmp-dvdrag");
+ if(DV.el)DV.el.classList.remove("is-drag");
+ if(d.hot)d.hot.classList.remove("is-hot");
+ if(cancel||!d.hot)return;
+ if(d.hot.hasAttribute("data-out")){if(FD.m[d.key]){delete FD.m[d.key];fdSave();toast("Đã bỏ “"+(d.title||"phiên")+"” khỏi thư mục.")}}
+ else{const fid=d.hot.getAttribute("data-f"),f=FD.f.find(x=>x.id===fid);if(f){FD.m[d.key]={f:fid,t:d.title||(FD.m[d.key]&&FD.m[d.key].t)||""};fdSave();toast("Đã cất vào “"+f.n+"”.")}}
+ dvScan();dvRender(true);
+}
+function dvBind(){
+ const pick=t=>{if(!dvOn()||!t||!t.closest)return null;const own=t.closest(".lmp-dv-c[data-k]");if(own&&!t.closest(".lmp-dv-rm"))return{el:own,key:own.getAttribute("data-k"),title:(FD.m[own.getAttribute("data-k")]||{}).t||""};
+  const c=t.closest('[data-lmp-dvc]');if(!c||t.closest("button,input,[role=menu]"))return null;const k=dvKeyOf(c);return k?{el:c,key:k,title:dvTitle(c)}:null};
+ let P=null;
+ /* chuột */
+ gt(document,"mousedown",ev=>{if(ev.button!==0)return;const s=pick(ev.target);if(!s)return;P={s,x:ev.clientX,y:ev.clientY,m:true}},{capture:true});
+ gt(document,"mousemove",ev=>{if(DV.drag){ev.preventDefault();dvDragMove(ev.clientX,ev.clientY);return}if(P&&P.m&&Math.hypot(ev.clientX-P.x,ev.clientY-P.y)>7){dvDragStart(P.s.el,P.s.key,P.s.title,ev.clientX,ev.clientY);P=null}},{capture:true});
+ gt(document,"mouseup",()=>{P=null;if(DV.drag)dvDragEnd(false)},{capture:true});
+ /* cảm ứng */
+ let tm=0;
+ gt(document,"touchstart",ev=>{if(ev.touches.length!==1)return;const s=pick(ev.target);if(!s)return;const t=ev.touches[0];P={s,x:t.clientX,y:t.clientY,m:false};clearTimeout(tm);tm=setTimeout(()=>{if(P&&!P.m){const q=P;P=null;dvDragStart(q.s.el,q.s.key,q.s.title,q.x,q.y)}},420)},{capture:true,passive:true});
+ gt(document,"touchmove",ev=>{const t=ev.touches[0];if(DV.drag){if(ev.cancelable)ev.preventDefault();dvDragMove(t.clientX,t.clientY);return}if(P&&Math.hypot(t.clientX-P.x,t.clientY-P.y)>10){clearTimeout(tm);P=null}},{capture:true,passive:false});
+ gt(document,"touchend",ev=>{clearTimeout(tm);P=null;if(DV.drag){if(ev.cancelable)ev.preventDefault();dvDragEnd(false)}},{capture:true,passive:false});
+ gt(document,"touchcancel",()=>{clearTimeout(tm);P=null;if(DV.drag)dvDragEnd(true)},{capture:true,passive:true});
+ gt(document,"click",ev=>{if(E()-DV.swallow<700&&ev.target&&ev.target.closest&&ev.target.closest("[data-lmp-dvc],.lmp-dv")){ev.preventDefault();ev.stopImmediatePropagation()}},{capture:true});
+ let lastT=0;gt(document,"touchstart",()=>{lastT=E()},{capture:true,passive:true});
+ gt(document,"contextmenu",ev=>{
+  if(!dvOn())return;const t=ev.target,c=t&&t.closest&&t.closest("[data-lmp-dvc],.lmp-dv-c");if(!c&&!DV.drag)return;
+  ev.preventDefault();
+  if(DV.drag||E()-lastT<1500||!c.hasAttribute("data-lmp-dvc"))return; /* giữ lâu trên điện thoại = kéo thả, không mở menu */
+  const k=dvKeyOf(c),ti=dvTitle(c),cur=FD.m[k]&&FD.m[k].f;
+  nxMenu(c,[...FD.f.map(f=>({e:f.e,t:f.n,on:f.id===cur,fn:()=>{FD.m[k]={f:f.id,t:ti};fdSave()}})),{e:"＋",t:"Thư mục mới…",fn:()=>fdNew(id=>{FD.m[k]={f:id,t:ti};fdSave()})},cur?{e:"↩",t:"Bỏ khỏi thư mục",fn:()=>{delete FD.m[k];fdSave()}}:null],{title:"Cất “"+(ti.length>26?ti.slice(0,26)+"…":ti)+"” vào",x:ev.clientX,y:ev.clientY});
+ },{capture:true});
+ gt(window,"keydown",ev=>{if(ev.key==="Escape"&&DV.drag)dvDragEnd(true)},{capture:true});
+ gt(document,"dragstart",ev=>{if(dvOn()&&ev.target&&ev.target.closest&&ev.target.closest("[data-lmp-dvc],.lmp-dv"))ev.preventDefault()},{capture:true});
+}
+
 /* ---------- khởi động ---------- */
 let nxIv=0;
 function nxLoop(){
@@ -26222,6 +27100,7 @@ function nxLoop(){
  try{affTick()}catch(e){Rt(e)}
  try{if(CBG.m)cbgMark()}catch(e){}
  try{fdScan(false)}catch(e){Rt(e)}
+ try{dvScan()}catch(e){Rt(e)}
  if(MK.fab&&MKS.fab&&!MKS.fab.isConnected)try{mkFabSync()}catch(e){}
  if(MKS.on&&MKS.el&&!MKS.el.isConnected)document.body.append(MKS.el);
  if(nxMenuEl&&nxMenuEl._a&&nxMenuEl._a.nodeType===1&&!nxMenuEl._a.isConnected)nxMenuClose();
@@ -26230,7 +27109,7 @@ function nxLoop(){
 function nxInit(){
  nxCss();
  try{cbgCss();cbgMark()}catch(e){Rt(e)}
- try{mkHoldBind();mkTapBind();fdBind()}catch(e){Rt(e)}
+ try{mkHoldBind();mkTapBind();fdBind();dvBind()}catch(e){Rt(e)}
  try{mkFabSync()}catch(e){}
  affTagWatch(AFC.on&&AFC.ai);
  gt(window,"keydown",ev=>{
@@ -26246,7 +27125,7 @@ function nxInit(){
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
 
-return{init,tick,compat:cpDiag,kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{affBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},find:fsOpen,mask:()=>mkPanel(),aff:affToggle,hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
+return{init,tick,compat:cpDiag,kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{affBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},find:fsOpen,mask:()=>mkPanel(),aff:affToggle,setCards:nxSetCards,hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
 })();
 /* cầu nối: các hàm này được vá vào những điểm neo của script gốc (hoisted nên gọi được từ mọi nơi trong IIFE) */
 function __stDiag(){let c="";try{c=__ST.compat()+"\n"}catch(e){c="== TƯƠNG THÍCH == lỗi: "+e+"\n"}try{c+=__ST.blank()+"\n"}catch(e){c+="== TIN CŨ == lỗi: "+e+"\n"}try{c+=oocDiag()+"\n"}catch(e){c+="== TỰ XÓA OOC == lỗi: "+e+"\n"}try{return c+__ST.diag()}catch(e){return c+"== ẢNH NỀN == lỗi: "+e}}
