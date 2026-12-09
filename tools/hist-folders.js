@@ -732,7 +732,6 @@ html[data-lmp-hfa]::before{content:"";position:fixed;left:0;right:0;top:0;height
      if(it.length){
       if(!libPanel||!libPanel.isConnected)need=true;
       else if(libSig(it)!==sigL)need=true;
-      else{const fv=!!view&&!!st.f.find(x=>x.id===view);if(!fv&&it.some(n=>!hasBdg(n.el)))need=true}
      }
     }else if(libPanel)need=true;
     if(need)renderAll(true);
