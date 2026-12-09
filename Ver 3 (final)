@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.118.193
+// @version      3.118.194
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.118.193";
+const __VER="3.118.194";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1778,7 +1778,7 @@ break}return!0}As.story=[M("M7 4.5v15"),M("M5.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 
  cp_kao:[M("M4.2 12a7.8 7.8 0 1 0 15.6 0a7.8 7.8 0 1 0-15.6 0"),M("M8.2 10.2l1.6 1l-1.6 1"),M("M15.8 10.2l-1.6 1l1.6 1"),M("M9.4 15.2c1.5 1.3 3.7 1.3 5.2 0")]
 });
 const we=46,Dr=8,Al=6,Ll=[["settings","cp_set","cài đặt","Cài đặt"],["palette","cp_pal","giao diện","Tùy chỉnh giao diện"],["ooc","cp_bolt","quick OOC","Bật / tắt bảng Quick OOC"],["top","cp_top","lên đầu",
-"Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],["search","cp_srch","tìm tin","Tìm trong cuộc chat (Ctrl+Shift+F)"],["cover","cp_cov","ngụy trang","Ngụy trang — phủ văn bản học tập của bạn lên trang (Ctrl+Shift+X)"],...(LITE?[]:[["sticker","cp_stk","sticker","Sticker dán lên màn hình"]]),["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
+"Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],["search","cp_srch","tìm tin","Tìm trong cuộc chat (Ctrl+Shift+F)"],["cover","cp_cov","ngụy trang","Ngụy trang — chạm để che ngay · giữ lâu để chọn văn bản (Ctrl+Shift+X)"],...(LITE?[]:[["sticker","cp_stk","sticker","Sticker dán lên màn hình"]]),["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
  đã thả tim"],["feedback","cp_fb","góp ý","Hòm thư góp ý"],["studio","cp_std","studio","Studio — tùy biến giao diện sâu, preset"],["vault","cp_ph","khám phá","Khám phá — soi điện thoại, túi đồ, quà, nhật ký của nhân vật"],["cmds","cp_cmd","lệnh","Command Hub — kho lệnh, ghim lên Quick OOC"],["music","cp_mus","nhạc","Trình phát nhạc YouTube / MP3"],["fs","cp_exp","toàn màn","Tràn màn hình — ẩn thanh địa chỉ trình duyệt"],["recap","cp_mem","ký ức","Ký ức & Chuyển sinh — mốc truyện tự cập nhật, tóm tắt và sang phiên mới"],["chars","cp_gau","chỉ số","Bảng đo chỉ số nhân vật: sức khỏe, thân mật, hảo cảm, tin tưởng…"],["book","cp_book","xuất sách","Xuất truyện thành sách lật trang"],["kao","cp_kao","kaomoji","Kaomoji — chèn biểu cảm kèm ngữ điệu ẩn cho nhân vật"]];let K=null,bt=null,Ut=!1,Ce=null,Xn=null,ei=0;const Me=(()=>{const t=R.get("lmp:fab",null);return t&&(t.s==="l"||t.s==="r")&&typeof t.y=="number"?{s:t.s,y:T(t.y,
 0,1)}:{s:"r",y:.56}})(),zo=()=>10,Ir=()=>Math.max(zo(),innerHeight-we-10),ni=t=>t==="l"?Dr:Math.max(Dr,innerWidth-we-Dr);function Yn(t,e,n){K&&(K.classList.toggle("is-snap",!!n),K.style.setProperty("left",Math.round(t)+"px"),K.style.setProperty(
 "top",Math.round(e)+"px"),Ce={left:Math.round(t),top:Math.round(e)},n&&setTimeout(()=>K&&K.classList.remove("is-snap"),360))}function oi(t){Yn(ni(Me.s),T(Me.y*innerHeight-we/2,zo(),Ir()),t),ei=innerWidth}function zr(){const t=Ce.left+we/2,e=t<
@@ -24987,16 +24987,322 @@ function srInit(){
    Chỉ là lớp phủ — không đổi dữ liệu chat. Dữ liệu văn bản chỉ lưu trên máy bạn. */
 const CV_ID="lmp:cv1";
 const CV_SAMPLES=[
- {id:"s1",s:1,t:"Ghi chú ôn tập — Sinh học 10, chương 2",x:"# Ghi chú ôn tập — Sinh học 10\n\n## 1. Thành phần hóa học của tế bào\n- Nguyên tố đa lượng: C, H, O, N, Ca, P, K, S… chiếm phần lớn khối lượng tế bào.\n- Nguyên tố vi lượng: Fe, Cu, Zn, Mn… cần rất ít nhưng không thể thiếu.\n- **Nước** là dung môi, tham gia phản ứng, điều hòa nhiệt.\n\n## 2. Các phân tử sinh học\n1. Carbohydrate: cung cấp năng lượng, cấu trúc (cellulose).\n2. Lipid: dự trữ năng lượng, cấu tạo màng tế bào.\n3. Protein: cấu trúc, xúc tác (enzyme), vận chuyển, miễn dịch.\n4. Axit nucleic: DNA lưu giữ thông tin di truyền, RNA tham gia tổng hợp protein.\n\n## 3. Cần nhớ\n> Enzyme có tính đặc hiệu cao; nhiệt độ và pH ảnh hưởng mạnh đến hoạt tính.\n\n- Ôn lại bảng so sánh DNA và RNA.\n- Làm bài tập trang 34–36 và 3 câu vận dụng cuối chương."},
- {id:"s2",s:1,t:"Kế hoạch học tập tuần này",x:"# Kế hoạch học tập tuần này\n\n## Mục tiêu\n- Hoàn thành chương 4 môn Kinh tế vi mô.\n- Ôn 40 từ vựng tiếng Anh mỗi ngày.\n- Nộp bản nháp tiểu luận vào thứ Sáu.\n\n## Lịch cụ thể\n1. **Thứ Hai:** đọc chương 4, ghi chú các khái niệm co giãn của cầu.\n2. **Thứ Ba:** làm bài tập cuối chương, nhờ bạn kiểm tra đáp án.\n3. **Thứ Tư:** viết phần mở bài và dàn ý tiểu luận.\n4. **Thứ Năm:** hoàn thiện nội dung, thêm trích dẫn.\n5. **Thứ Sáu:** soát lỗi, nộp bài.\n\n## Ghi chú\n- Học theo khối 45 phút, nghỉ 10 phút.\n- Ngủ trước 11 giờ đêm để giữ sức."},
- {id:"s3",s:1,t:"Tóm tắt bài — Lịch sử Việt Nam thế kỷ XV",x:"# Tóm tắt bài — Lịch sử Việt Nam thế kỷ XV\n\n## Bối cảnh\nSau chiến thắng quân Minh, nhà Hậu Lê được thành lập và từng bước củng cố bộ máy nhà nước.\n\n## Những điểm chính\n- Cải cách hành chính, chia cả nước thành các đạo.\n- Ban hành bộ luật quan trọng, đề cao việc bảo vệ quyền lợi của người dân.\n- Phát triển giáo dục, khoa cử; nhiều tiến sĩ được khắc tên lên bia đá.\n\n## Câu hỏi ôn\n1. Nêu các biện pháp củng cố bộ máy nhà nước thời Lê sơ.\n2. Vì sao giáo dục khoa cử được coi trọng?\n3. So sánh tổ chức nhà nước thời Lê sơ với thời Trần."}
+ {id:"s1",s:1,t:"Sinh học 10 — Ôn tập chương Tế bào",x:`# Sinh học 10 — Ôn tập chương Tế bào
+
+## 1. Học thuyết tế bào
+- Mọi sinh vật đều được cấu tạo từ một hay nhiều tế bào.
+- Tế bào là đơn vị cấu trúc và chức năng cơ bản của sự sống.
+- Tế bào mới chỉ được sinh ra từ sự phân chia của tế bào có trước.
+
+## 2. Thành phần hóa học của tế bào
+**Nguyên tố hóa học**
+- Nguyên tố đa lượng (C, H, O, N, Ca, P, K, S, Mg…) chiếm trên 0,01% khối lượng chất sống, tham gia cấu tạo các đại phân tử.
+- Nguyên tố vi lượng (Fe, Cu, Zn, Mn, I…) chiếm dưới 0,01% nhưng cần cho hoạt động của enzyme và nhiều quá trình sinh lí.
+
+**Nước**
+- Phân tử nước phân cực, tạo liên kết hiđrô nên có nhiệt dung riêng cao, giúp điều hòa nhiệt độ cho tế bào và cơ thể.
+- Nước là dung môi hòa tan nhiều chất, là môi trường của các phản ứng sinh hóa và tham gia trực tiếp vào nhiều phản ứng.
+
+## 3. Các phân tử sinh học
+1. **Carbohydrate (đường):** đường đơn (glucose, fructose), đường đôi (saccharose, lactose), đường đa (tinh bột, glycogen, cellulose). Vai trò: cung cấp năng lượng, dự trữ, cấu tạo thành tế bào thực vật (cellulose).
+2. **Lipid:** mỡ, dầu, phospholipid, steroid. Mỡ dự trữ năng lượng; phospholipid là thành phần chính của màng sinh chất; một số steroid là hormone.
+3. **Protein:** polymer của các amino acid, có bốn bậc cấu trúc. Chức năng: cấu trúc, xúc tác (enzyme), vận chuyển, bảo vệ (kháng thể), điều hòa (hormone).
+4. **Axit nucleic:** DNA lưu giữ và truyền đạt thông tin di truyền; RNA tham gia tổng hợp protein (mRNA, tRNA, rRNA).
+
+> Cần nhớ: DNA gồm hai mạch đơn song song ngược chiều, các nucleotide liên kết theo nguyên tắc bổ sung A–T, G–C.
+
+## 4. Cấu trúc tế bào
+**Tế bào nhân sơ (vi khuẩn)**
+- Chưa có màng nhân, vùng nhân chứa một phân tử DNA vòng.
+- Không có hệ thống nội màng và bào quan có màng bao bọc; ribosome kích thước nhỏ.
+
+**Tế bào nhân thực**
+- Có nhân với màng nhân, nhân con và chất nhiễm sắc.
+- Ti thể: nơi hô hấp tế bào, tạo phần lớn ATP.
+- Lục lạp (ở thực vật): nơi diễn ra quang hợp.
+- Lưới nội chất hạt tổng hợp protein; lưới nội chất trơn tổng hợp lipid, giải độc.
+- Bộ máy Golgi: hoàn thiện, đóng gói và phân phối sản phẩm.
+- Lysosome: tiêu hóa nội bào.
+
+## 5. Màng sinh chất và vận chuyển các chất
+- Màng được mô tả theo mô hình khảm động: lớp kép phospholipid cùng các protein.
+- **Vận chuyển thụ động:** không tiêu tốn năng lượng, đi theo chiều gradient nồng độ (khuếch tán, thẩm thấu, khuếch tán tăng cường).
+- **Vận chuyển chủ động:** tiêu tốn ATP, đi ngược chiều gradient nồng độ (ví dụ bơm Na⁺ – K⁺).
+- **Nhập bào và xuất bào:** vận chuyển các phân tử lớn nhờ sự biến dạng của màng.
+
+## 6. Enzyme và chuyển hóa năng lượng
+- Enzyme là chất xúc tác sinh học, bản chất phần lớn là protein, làm giảm năng lượng hoạt hóa của phản ứng.
+- Hoạt tính enzyme phụ thuộc nhiệt độ, độ pH, nồng độ cơ chất và chất ức chế.
+- ATP là "đồng tiền năng lượng" của tế bào.
+- Hô hấp tế bào gồm đường phân, chu trình Krebs và chuỗi chuyền electron; quang hợp gồm pha sáng và pha tối (chu trình Calvin).
+
+## 7. Chu kì tế bào và phân bào
+- Chu kì tế bào gồm kì trung gian (G1, S, G2) và quá trình phân bào.
+- **Nguyên phân:** từ một tế bào mẹ tạo hai tế bào con giống nhau, các kì: đầu, giữa, sau, cuối.
+- **Giảm phân:** gồm hai lần phân bào liên tiếp, tạo bốn tế bào con có bộ nhiễm sắc thể giảm một nửa; có trao đổi chéo và phân li độc lập nên tạo đa dạng di truyền.
+
+## Câu hỏi tự kiểm tra
+1. Vì sao nói nước có vai trò đặc biệt với sự sống?
+2. Phân biệt vận chuyển thụ động và chủ động, nêu ví dụ.
+3. So sánh nguyên phân và giảm phân.
+4. Vì sao nhiệt độ quá cao làm enzyme mất hoạt tính?`},
+ {id:"s2",s:1,t:"Kinh tế vi mô — Cung, cầu và độ co giãn",x:`# Kinh tế vi mô — Cung, cầu và độ co giãn
+
+## 1. Cầu (Demand)
+- **Cầu** là lượng hàng hóa người mua sẵn sàng và có khả năng mua tại các mức giá khác nhau trong một khoảng thời gian.
+- **Luật cầu:** khi giá tăng, lượng cầu giảm (các yếu tố khác không đổi), nên đường cầu dốc xuống.
+- Phân biệt: *thay đổi lượng cầu* (di chuyển dọc theo đường cầu do giá đổi) và *thay đổi cầu* (dịch chuyển cả đường cầu).
+
+**Các yếu tố làm dịch chuyển đường cầu**
+1. Thu nhập của người tiêu dùng (hàng thông thường / hàng thứ cấp).
+2. Giá của hàng hóa liên quan (hàng thay thế, hàng bổ sung).
+3. Thị hiếu, sở thích.
+4. Kì vọng về giá trong tương lai.
+5. Số lượng người mua.
+
+## 2. Cung (Supply)
+- **Luật cung:** khi giá tăng, lượng cung tăng, nên đường cung dốc lên.
+- Các yếu tố dịch chuyển đường cung: giá đầu vào, công nghệ, thuế và trợ cấp, kì vọng của người bán, số lượng người bán.
+
+## 3. Cân bằng thị trường
+- Điểm cân bằng là giao điểm của đường cung và đường cầu, tại đó lượng cung bằng lượng cầu (Qe) ở mức giá cân bằng (Pe).
+- Giá cao hơn Pe: dư cung (thặng dư) → giá có xu hướng giảm.
+- Giá thấp hơn Pe: dư cầu (thiếu hụt) → giá có xu hướng tăng.
+
+**Ví dụ:** hàm cầu Qd = 100 − 2P, hàm cung Qs = 20 + 2P. Cân bằng khi Qd = Qs: 100 − 2P = 20 + 2P ⇒ P = 20, Q = 60.
+
+## 4. Độ co giãn của cầu theo giá
+- Công thức: **Ed = (%ΔQ) / (%ΔP)**.
+- |Ed| > 1: cầu co giãn; |Ed| < 1: cầu kém co giãn; |Ed| = 1: co giãn đơn vị.
+- Hàng thiết yếu, ít hàng thay thế thường kém co giãn; hàng xa xỉ, nhiều hàng thay thế thường co giãn.
+- Liên hệ với doanh thu: nếu cầu co giãn thì giảm giá làm tổng doanh thu tăng; nếu cầu kém co giãn thì tăng giá làm tổng doanh thu tăng.
+
+## 5. Các độ co giãn khác
+- Co giãn của cầu theo thu nhập: > 0 là hàng thông thường, < 0 là hàng thứ cấp.
+- Co giãn chéo của cầu: > 0 là hàng thay thế, < 0 là hàng bổ sung.
+- Co giãn của cung theo giá: thời gian càng dài thì cung càng co giãn.
+
+## 6. Chi phí và lợi nhuận
+- Chi phí cố định (FC), chi phí biến đổi (VC), tổng chi phí TC = FC + VC.
+- Chi phí cận biên MC = ΔTC / ΔQ.
+- Doanh nghiệp tối đa hóa lợi nhuận ở mức sản lượng thỏa mãn **MR = MC**.
+
+## 7. Các cấu trúc thị trường
+| Cấu trúc | Số người bán | Sản phẩm | Sức mạnh định giá |
+|---|---|---|---|
+| Cạnh tranh hoàn hảo | rất nhiều | đồng nhất | không có |
+| Độc quyền | một | duy nhất | cao |
+| Cạnh tranh độc quyền | nhiều | khác biệt | một phần |
+| Độc quyền nhóm | ít | đồng nhất hoặc khác biệt | phụ thuộc lẫn nhau |
+
+## Bài tập về nhà
+1. Giá thịt heo tăng, tác động thế nào đến cầu thịt bò? Vẽ đồ thị minh họa.
+2. Với Qd = 100 − 2P, tính Ed tại P = 20.
+3. Chính phủ đặt giá trần thấp hơn giá cân bằng sẽ gây ra hậu quả gì?`},
+ {id:"s3",s:1,t:"Lịch sử Việt Nam — Nhà Hậu Lê (thế kỷ XV)",x:`# Lịch sử Việt Nam — Nhà Hậu Lê (thế kỷ XV)
+
+## 1. Khởi nghĩa Lam Sơn (1418 – 1427)
+- Năm 1418, Lê Lợi dựng cờ khởi nghĩa ở Lam Sơn (Thanh Hóa) chống ách đô hộ của nhà Minh.
+- Những năm đầu nghĩa quân gặp nhiều khó khăn, phải ba lần rút lên núi Chí Linh.
+- Từ năm 1424, nghĩa quân chuyển hướng vào Nghệ An, giải phóng căn cứ này rồi tiến ra Bắc.
+- Cuối năm 1426 – 1427, nghĩa quân giành thắng lợi ở Tốt Động – Chúc Động, Chi Lăng – Xương Giang, buộc quân Minh phải rút về nước.
+
+> Nguyễn Trãi là quân sư kiệt xuất, tác giả *Bình Ngô đại cáo* (1428), được coi là bản tuyên ngôn độc lập thứ hai của dân tộc.
+
+## 2. Thành lập nhà Hậu Lê
+- Năm 1428, Lê Lợi lên ngôi hoàng đế (Lê Thái Tổ), đặt quốc hiệu là **Đại Việt**, đóng đô ở Đông Kinh (Thăng Long).
+- Những năm đầu, nhà nước chú trọng ổn định xã hội, khôi phục sản xuất nông nghiệp.
+
+## 3. Cải cách dưới thời Lê Thánh Tông (1460 – 1497)
+**Hành chính**
+- Năm 1469, chia cả nước thành 12 đạo thừa tuyên (sau thêm đạo thứ 13), đặt các ti phụ trách về hành chính, tư pháp và quân sự.
+- Dưới đạo là phủ, huyện (châu), xã.
+- Bãi bỏ một số chức vụ cao cấp, quyền lực tập trung trong tay nhà vua.
+
+**Pháp luật**
+- Ban hành bộ **Quốc triều hình luật** (Luật Hồng Đức), có nhiều điều khoản bảo vệ quyền lợi của nông dân và phụ nữ.
+
+**Quân đội**
+- Thực hiện chính sách "ngụ binh ư nông": luân phiên cho binh lính về làm ruộng.
+
+## 4. Kinh tế và xã hội
+- Nhà nước khuyến khích khai hoang, ban hành phép quân điền, chú trọng đắp đê, đào kênh.
+- Thủ công nghiệp và thương nghiệp phát triển; các làng nghề nổi tiếng hình thành.
+- Xã hội gồm các tầng lớp: quan lại, địa chủ, nông dân, thợ thủ công, thương nhân và nô tì.
+
+## 5. Giáo dục, khoa cử, văn hóa
+- Mở rộng Quốc Tử Giám, các kì thi hương, hội, đình được tổ chức đều đặn.
+- Năm 1484, dựng bia tiến sĩ ở Văn Miếu – Quốc Tử Giám để tôn vinh người đỗ đạt.
+- Văn học chữ Hán và chữ Nôm phát triển, tiêu biểu là Nguyễn Trãi (*Quốc âm thi tập*), Lê Thánh Tông và hội Tao Đàn.
+- Sử học có *Đại Việt sử kí toàn thư* của Ngô Sĩ Liên, địa lí có *Hồng Đức bản đồ*.
+
+## 6. Nhận xét
+- Thế kỉ XV là giai đoạn cực thịnh của chế độ phong kiến tập quyền ở Việt Nam.
+- Sau thời Lê Thánh Tông, nhà Lê dần suy yếu do tranh chấp trong triều đình và đời sống nhân dân khó khăn.
+
+## Câu hỏi ôn tập
+1. Trình bày những nét chính của cuộc cải cách hành chính của Lê Thánh Tông.
+2. Vì sao Quốc triều hình luật được đánh giá cao?
+3. Nêu ý nghĩa của việc dựng bia tiến sĩ.`},
+ {id:"s4",s:1,t:"Giải tích 1 — Giới hạn, đạo hàm, tích phân",x:`# Giải tích 1 — Giới hạn, đạo hàm, tích phân
+
+## 1. Giới hạn của hàm số
+- lim x→a f(x) = L nghĩa là f(x) tiến tới L khi x tiến tới a.
+- Các giới hạn quan trọng:
+  - lim x→0 (sin x)/x = 1
+  - lim x→0 (1 − cos x)/x² = 1/2
+  - lim x→∞ (1 + 1/x)^x = e
+  - lim x→0 (eˣ − 1)/x = 1
+- Dạng vô định 0/0 hoặc ∞/∞ có thể dùng quy tắc L'Hôpital: lim f/g = lim f'/g'.
+
+## 2. Liên tục
+- f liên tục tại a nếu lim x→a f(x) = f(a).
+- Hàm liên tục trên đoạn [a, b] thì đạt giá trị lớn nhất, nhỏ nhất và nhận mọi giá trị trung gian.
+
+## 3. Đạo hàm
+**Định nghĩa:** f'(a) = lim h→0 [f(a + h) − f(a)] / h.
+
+**Quy tắc tính**
+1. (u ± v)' = u' ± v'
+2. (u·v)' = u'v + uv'
+3. (u/v)' = (u'v − uv') / v²
+4. (f(g(x)))' = f'(g(x)) · g'(x)
+
+**Bảng đạo hàm thường gặp**
+- (xⁿ)' = n·xⁿ⁻¹
+- (eˣ)' = eˣ; (aˣ)' = aˣ·ln a
+- (ln x)' = 1/x
+- (sin x)' = cos x; (cos x)' = −sin x
+- (tan x)' = 1/cos²x
+- (arctan x)' = 1/(1 + x²)
+
+## 4. Ứng dụng của đạo hàm
+- f'(x) > 0 trên một khoảng thì f đồng biến; f'(x) < 0 thì f nghịch biến.
+- Điểm cực trị: tại điểm dừng (f'(x) = 0) xét dấu f' hoặc dùng đạo hàm cấp hai: f'' > 0 là cực tiểu, f'' < 0 là cực đại.
+- Khảo sát hàm số: tập xác định, chiều biến thiên, cực trị, tiệm cận, bảng biến thiên, đồ thị.
+
+**Ví dụ:** tìm cực trị của f(x) = x³ − 3x.
+f'(x) = 3x² − 3 = 0 ⇒ x = ±1. f''(x) = 6x nên f''(1) = 6 > 0 (cực tiểu, f(1) = −2) và f''(−1) = −6 < 0 (cực đại, f(−1) = 2).
+
+## 5. Tích phân
+- Nguyên hàm: F'(x) = f(x). Tích phân xác định: ∫ₐᵇ f(x)dx = F(b) − F(a) (công thức Newton – Leibniz).
+- Các nguyên hàm cơ bản:
+  - ∫xⁿdx = xⁿ⁺¹/(n + 1) + C (n ≠ −1)
+  - ∫(1/x)dx = ln|x| + C
+  - ∫eˣdx = eˣ + C
+  - ∫sin x dx = −cos x + C; ∫cos x dx = sin x + C
+- **Đổi biến:** đặt u = g(x), du = g'(x)dx.
+- **Tích phân từng phần:** ∫u dv = uv − ∫v du.
+
+**Ví dụ:** ∫₀¹ x·eˣ dx. Đặt u = x, dv = eˣdx, khi đó = [x·eˣ]₀¹ − ∫₀¹ eˣdx = e − (e − 1) = 1.
+
+## Bài tập
+1. Tính lim x→0 (eˣ − 1 − x)/x².
+2. Tìm giá trị lớn nhất của f(x) = x·e⁻ˣ trên [0, 3].
+3. Tính ∫₁ᵉ ln x dx.`},
+ {id:"s5",s:1,t:"Tiếng Anh — Tổng hợp các thì (Tenses)",x:`# Tiếng Anh — Tổng hợp các thì (Tenses)
+
+## 1. Nhóm thì hiện tại
+**Present Simple** — thói quen, sự thật hiển nhiên, lịch trình.
+- Cấu trúc: S + V(s/es); phủ định: do/does not + V.
+- Ví dụ: *She studies English every evening.* / *The sun rises in the east.*
+- Dấu hiệu: always, usually, often, every day, never.
+
+**Present Continuous** — hành động đang diễn ra hoặc kế hoạch gần.
+- Cấu trúc: S + am/is/are + V-ing.
+- Ví dụ: *I am reading a book now.* / *We are meeting him tomorrow.*
+
+**Present Perfect** — hành động đã xảy ra, còn liên quan đến hiện tại.
+- Cấu trúc: S + have/has + V3 (quá khứ phân từ).
+- Ví dụ: *I have lived here for five years.* / *She has just finished her homework.*
+- Dấu hiệu: already, yet, just, ever, never, since, for.
+
+**Present Perfect Continuous** — nhấn mạnh quá trình kéo dài.
+- Cấu trúc: S + have/has been + V-ing.
+- Ví dụ: *He has been working since 8 a.m.*
+
+## 2. Nhóm thì quá khứ
+**Past Simple** — hành động đã kết thúc ở thời điểm xác định.
+- Cấu trúc: S + V2/ed; phủ định: did not + V.
+- Ví dụ: *They visited Hue last summer.*
+
+**Past Continuous** — hành động đang diễn ra tại một thời điểm trong quá khứ.
+- Cấu trúc: S + was/were + V-ing.
+- Ví dụ: *I was cooking when the phone rang.*
+
+**Past Perfect** — hành động xảy ra trước một hành động khác trong quá khứ.
+- Cấu trúc: S + had + V3.
+- Ví dụ: *When I arrived, the film had already started.*
+
+## 3. Nhóm thì tương lai
+- **Will + V:** quyết định tức thời, dự đoán. *I will help you.*
+- **Be going to + V:** dự định, dự đoán có căn cứ. *It is going to rain.*
+- **Future Continuous:** will be + V-ing. *This time tomorrow I will be flying to Da Nang.*
+- **Future Perfect:** will have + V3. *By 2030, she will have graduated.*
+
+## 4. Mẹo phân biệt
+1. *For* + khoảng thời gian (for three years); *since* + mốc thời gian (since 2020).
+2. Có mốc thời gian đã qua cụ thể (yesterday, in 2019) → dùng Past Simple, không dùng Present Perfect.
+3. Câu điều kiện loại 1: If + Present Simple, will + V.
+4. Câu điều kiện loại 2: If + Past Simple, would + V.
+
+## 5. Bài tập nhỏ
+Chia động từ trong ngoặc:
+1. She (live) in Hanoi since 2018.
+2. When he called, I (have) dinner.
+3. If I (be) you, I (accept) that offer.
+4. They (finish) the project before the deadline.
+
+**Đáp án:** has lived; was having; were / would accept; had finished.`},
+ {id:"s6",s:1,t:"Kế hoạch & phương pháp học tập hiệu quả",x:`# Kế hoạch & phương pháp học tập hiệu quả
+
+## 1. Đặt mục tiêu theo SMART
+- **S**pecific: cụ thể (ví dụ: hoàn thành chương 4 môn Kinh tế vi mô).
+- **M**easurable: đo lường được (làm 20 bài tập, đạt trên 80% đúng).
+- **A**chievable: khả thi với thời gian hiện có.
+- **R**elevant: liên quan đến mục tiêu học kì.
+- **T**ime-bound: có thời hạn rõ ràng (trước thứ Sáu).
+
+## 2. Kĩ thuật Pomodoro
+1. Chọn một việc cần làm.
+2. Học tập trung 25 phút, tắt thông báo điện thoại.
+3. Nghỉ 5 phút (đứng dậy, uống nước, không lướt mạng xã hội).
+4. Sau 4 chu kì, nghỉ dài 15 – 30 phút.
+
+## 3. Ôn tập ngắt quãng (Spaced Repetition)
+- Ôn lại sau 1 ngày, 3 ngày, 7 ngày, 14 ngày và 30 ngày.
+- Dùng thẻ ghi nhớ (flashcard) cho từ vựng, công thức, định nghĩa.
+- Tự đặt câu hỏi và trả lời trước khi xem đáp án (active recall) hiệu quả hơn đọc lại nhiều lần.
+
+## 4. Phương pháp ghi chú Cornell
+- Chia trang giấy làm ba phần: cột gợi ý (trái), ghi chú chính (phải), tóm tắt (dưới cùng).
+- Sau buổi học, điền cột gợi ý bằng câu hỏi và viết tóm tắt trong 2 – 3 câu.
+
+## 5. Lịch mẫu cho một tuần
+| Ngày | Buổi sáng | Buổi chiều | Buổi tối |
+|---|---|---|---|
+| Thứ Hai | Đọc chương mới | Làm bài tập | Ôn từ vựng |
+| Thứ Ba | Nghe giảng | Tóm tắt sơ đồ tư duy | Ôn từ vựng |
+| Thứ Tư | Làm đề cương | Hỏi bạn / thầy cô | Đọc thêm tài liệu |
+| Thứ Năm | Viết bản nháp | Chỉnh sửa | Ôn từ vựng |
+| Thứ Sáu | Soát lỗi, nộp bài | Nghỉ ngơi | Chơi thể thao |
+
+## 6. Giữ sức khỏe khi học
+- Ngủ đủ 7 – 8 tiếng; hạn chế thức khuya trước ngày thi.
+- Uống đủ nước, ăn sáng đầy đủ.
+- Vận động nhẹ 15 – 20 phút mỗi ngày để đầu óc tỉnh táo.
+
+## 7. Tổng kết tuần
+- Điều làm tốt: ……
+- Điều cần cải thiện: ……
+- Mục tiêu tuần sau: ……`}
 ];
 let cvCfg=(function(){
  const c=R.get(CV_ID,null),o=c&&typeof c==="object"&&!Array.isArray(c)?c:{};
  const docs=Array.isArray(o.docs)?o.docs.filter(d=>d&&typeof d.id==="string"&&typeof d.t==="string"&&typeof d.x==="string").slice(0,20).map(d=>({id:d.id,t:d.t.slice(0,80),x:d.x.slice(0,80000)})):[];
- return{docs,cur:typeof o.cur==="string"?o.cur:"s1",tab:o.tab!==false,quiet:o.quiet!==false,blur:o.blur===true};
+ return{docs,cur:typeof o.cur==="string"?o.cur:"s1",tab:o.tab!==false,quiet:o.quiet!==false,blur:o.blur===true,fab:o.fab===true,fx:Number.isFinite(o.fx)?Math.max(0,Math.min(1,o.fx)):.02,fy:Number.isFinite(o.fy)?Math.max(0,Math.min(1,o.fy)):.62,hint:o.hint===true};
 })();
-const cv={on:false,el:null,inert:[],t0:"",tt:"",ic:[],mo:null,st:null,fk:null,saveT:0};
+const cv={on:false,el:null,inert:[],t0:"",tt:"",ic:[],mo:null,st:null,fk:null,saveT:0,fb:null,lp:0,lpT:0};
 const cvSave=()=>{clearTimeout(cv.saveT);cv.saveT=setTimeout(()=>{try{R.set(CV_ID,cvCfg)}catch(e){Rt(e)}},150)};
 const cvAll=()=>CV_SAMPLES.concat(cvCfg.docs);
 const cvDoc=()=>{const a=cvAll();return a.find(d=>d.id===cvCfg.cur)||a[0]};
@@ -25011,11 +25317,12 @@ function cvInline(s){
  return out;
 }
 function cvRender(text,root){
- let list=null,para=[];
- const fp=()=>{if(para.length){root.append(h("p",{},...cvInline(para.join(" "))));para=[]}};
+ let list=null,para=[],tbl=null;
+ const fp=()=>{tbl=null;if(para.length){root.append(h("p",{},...cvInline(para.join(" "))));para=[]}};
  for(const raw of String(text).replace(/\r/g,"").slice(0,120000).split("\n")){
   const ln=raw.trimEnd();
-  if(!ln.trim()){fp();list=null;continue}
+  if(!ln.trim()){fp();list=null;tbl=null;continue}
+  if(tbl&&!/^\s*\|/.test(ln))tbl=null;
   let m;
   if((m=/^(#{1,4})\s+(.*)$/.exec(ln))){fp();list=null;root.append(h("h"+Math.min(m[1].length+1,5),{},...cvInline(m[2])));continue}
   if((m=/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/.exec(ln))){
@@ -25025,6 +25332,13 @@ function cvRender(text,root){
   }
   if((m=/^>\s?(.*)$/.exec(ln))){fp();list=null;root.append(h("blockquote",{},...cvInline(m[1])));continue}
   if(/^---+$/.test(ln.trim())){fp();list=null;root.append(h("hr",{}));continue}
+  if(/^\s*\|.*\|\s*$/.test(ln)){
+   {const keep=tbl;fp();tbl=keep}list=null;
+   const cells=ln.trim().replace(/^\||\|$/g,"").split("|").map(x=>x.trim());
+   if(cells.every(x=>/^:?-{2,}:?$/.test(x)))continue;
+   if(!tbl){tbl=h("table",{class:"lmp-cv-tb"});root.append(tbl);tbl._h=true}
+   tbl.append(h("tr",{},...cells.map(x=>h(tbl._h?"th":"td",{},...cvInline(x)))));tbl._h=false;continue;
+  }
   list=null;para.push(ln.trim());
  }
  fp();
@@ -25059,8 +25373,14 @@ html body .lmp-cv ul,html body .lmp-cv ol{margin:0 0 14px!important;padding-left
 html body .lmp-cv li{margin:3px 0!important}
 html body .lmp-cv blockquote{margin:14px 0!important;padding:6px 16px!important;border-left:3px solid #9aa4b2!important;color:#444!important}
 html body .lmp-cv code{font-family:Consolas,monospace!important;background:#f1f3f5!important;padding:1px 5px!important;border-radius:3px!important;font-size:.92em!important}
+html body .lmp-cv table{border-collapse:collapse!important;margin:12px 0 18px!important;width:100%!important;font-size:.95em!important}
+html body .lmp-cv th,html body .lmp-cv td{border:1px solid #d7dbe0!important;padding:6px 10px!important;text-align:left!important;vertical-align:top!important}
+html body .lmp-cv th{background:#f3f5f8!important;font-weight:700!important}
 html body .lmp-cv hr{border:0!important;border-top:1px solid #d7dbe0!important;margin:20px 0!important}
 @media (max-width:640px){html body .lmp-cv{padding:10px 6px 60px!important}html body .lmp-cv .lmp-cv-pg{padding:22px 18px 36px!important}html body .lmp-cv .lmp-cv-t{font-size:23px!important}}
+.lmp-cvf{all:unset;box-sizing:border-box;position:fixed;z-index:2147482500;width:34px;height:34px;border-radius:50%;background:rgba(40,44,52,.55);display:grid;place-items:center;cursor:pointer;opacity:.32;touch-action:none;transition:opacity .2s}
+.lmp-cvf:hover,.lmp-cvf:focus-visible,.lmp-cvf:active{opacity:.95}
+.lmp-cvf i{width:12px;height:15px;border-radius:2px;background:#fff;box-shadow:inset 0 5px 0 -3px rgba(40,44,52,.55),inset 0 -4px 0 -3px rgba(40,44,52,.55)}
 .lmp-cvd{display:grid;gap:10px;min-width:0}
 .lmp-cvd-r{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
 .lmp-cvd-r.is-on{border-color:var(--pop-deep,#e58aa8);background:color-mix(in srgb,var(--pop-deep,#e58aa8) 10%,transparent)}
@@ -25072,6 +25392,7 @@ html body .lmp-cv hr{border:0!important;border-top:1px solid #d7dbe0!important;m
 .lmp-cvd textarea.lmp-in{min-height:150px;resize:vertical;font:inherit}
 .lmp-cvd-ac{display:flex;flex-wrap:wrap;gap:6px}
 `;
+function cvStyle(){if(!cv.st||!cv.st.isConnected){cv.st=document.createElement("style");cv.st.setAttribute("data-lmp","cv-css");cv.st.textContent=CV_CSS;(document.head||document.documentElement).appendChild(cv.st)}}
 function cvInertOn(){
  cv.inert=[];
  for(const e of document.body.children){
@@ -25085,7 +25406,7 @@ function cvShow(){
   const d=cvDoc();if(!d)return;
   try{if(sr.el)srClose()}catch(e){}
   try{ct()}catch(e){}
-  if(!cv.st){cv.st=document.createElement("style");cv.st.setAttribute("data-lmp","cv-css");cv.st.textContent=CV_CSS;(document.head||document.documentElement).appendChild(cv.st)}
+  cvStyle();
   const body=h("div",{class:"lmp-cv-b"}),t=h("h1",{class:"lmp-cv-t",title:""},d.t);
   cvRender(d.x,body);
   cv.el=h("div",{class:"lmp-cv","data-lmp":"cv",role:"document"},h("div",{class:"lmp-cv-pg"},t,body));
@@ -25105,15 +25426,43 @@ function cvHide(){
   cv.inert=[];
   if(cv.el){cv.el.remove();cv.el=null}
   cvTab(false);
+  if(!cvCfg.hint){cvCfg.hint=true;cvSave();toast("Mẹo: giữ lâu mục “ngụy trang” ở nút nổi để đổi văn bản; bật “Nút che nhanh” để che chỉ với một chạm.")}
  }catch(e){Rt(e)}
 }
 const cvToggle=()=>{cv.on?cvHide():cvShow()};
+/* nút che nhanh: chấm tròn mờ trên màn hình, chạm một lần là che; kéo để đổi chỗ */
+function cvFabSync(){
+ try{
+  if(!cvCfg.fab){if(cv.fb){cv.fb.remove();cv.fb=null}return}
+  if(cv.fb&&cv.fb.isConnected)return;
+  const b=h("button",{type:"button",class:"lmp-cvf","data-lmp":"cvf","aria-label":"Che nhanh",title:"Che nhanh (kéo để dời)"},h("i",{}));
+  const place=()=>{b.style.left=Math.round(cvCfg.fx*(innerWidth-40))+"px";b.style.top=Math.round(cvCfg.fy*(innerHeight-40))+"px"};
+  place();
+  let d=null;
+  b.addEventListener("pointerdown",e=>{d={x:e.clientX,y:e.clientY,l:b.offsetLeft,t:b.offsetTop,m:false};try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener("pointermove",e=>{
+   if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+   if(!d.m&&Math.hypot(dx,dy)<7)return;
+   d.m=true;e.preventDefault();
+   b.style.left=Math.max(0,Math.min(innerWidth-40,d.l+dx))+"px";b.style.top=Math.max(0,Math.min(innerHeight-40,d.t+dy))+"px";
+  });
+  const end=e=>{
+   if(!d)return;const m=d.m;d=null;
+   if(m){cvCfg.fx=b.offsetLeft/Math.max(1,innerWidth-40);cvCfg.fy=b.offsetTop/Math.max(1,innerHeight-40);cvSave()}
+   else if(e.type==="pointerup")cvShow();
+  };
+  b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
+  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();cvShow()}});
+  document.body.append(b);cv.fb=b;
+ }catch(e){Rt(e)}
+}
 function cvOpen(){
+ cvStyle();
  const body=h("div",{class:"lmp-cvd"});
  let edit=null;
  const paint=()=>{
   const kids=[];
-  kids.push(h("p",{class:"lmp-hint2"},"Phím tắt Ctrl+Shift+X bật / tắt. Trên điện thoại: chạm đúp vào tiêu đề văn bản để thoát. Văn bản chỉ lưu trên máy bạn."));
+  kids.push(h("p",{class:"lmp-hint2"},"Che nhanh: phím Ctrl+Shift+X, hoặc chạm mục “ngụy trang” ở nút nổi (giữ lâu để mở bảng này), hoặc bật “Nút che nhanh” bên dưới. Thoát: bấm lại phím tắt hoặc chạm đúp vào tiêu đề văn bản. Văn bản chỉ lưu trên máy bạn."));
   kids.push(j("Che ngay","primary",()=>{ct();cvShow()}));
   kids.push(h("p",{class:"lmp-hint2",style:"margin:6px 0 0"},"Văn bản hiện ra khi che (chọn một):"));
   for(const d of cvAll()){
@@ -25155,6 +25504,7 @@ function cvOpen(){
    kids.push(h("div",{class:"lmp-field"},ti),ta,h("div",{class:"lmp-cvd-ac"},sv,ca,b1,b2),file);
   }
   kids.push(
+   rowSwitch("Nút che nhanh trên màn hình","Chấm tròn mờ, chạm một lần là che (kéo để dời chỗ) — tiện nhất trên điện thoại",()=>cvCfg.fab,v=>{cvCfg.fab=v;cvSave();cvFabSync()}),
    rowSwitch("Đổi cả tên tab và biểu tượng","Tab hiện tên văn bản thay vì AI Studio",()=>cvCfg.tab,v=>{cvCfg.tab=v;cvSave()}),
    rowSwitch("Im lặng khi đang che","Không chuông, không thông báo “AI đã trả lời xong”",()=>cvCfg.quiet,v=>{cvCfg.quiet=v;cvSave()}),
    rowSwitch("Tự che khi chuyển sang cửa sổ khác","Rời khỏi tab / cửa sổ là phủ văn bản ngay (thoát bằng phím tắt)",()=>cvCfg.blur,v=>{cvCfg.blur=v;cvSave()}));
@@ -25171,11 +25521,24 @@ function cvInit(){
    /* đang che: chặn phím lọt xuống script / trang bên dưới (vẫn cho cuộn và sao chép) */
    if(cv.on&&!/^(Arrow(Up|Down|Left|Right)|Page(Up|Down)|Home|End|Tab| )$/.test(e.key)&&!((e.ctrlKey||e.metaKey)&&/^[cCaA]$/.test(e.key)))e.stopImmediatePropagation();
   },{capture:true});
+  const SEL=".lmp-fm [data-act=cover]",menuOff=()=>{try{Se(false)}catch(e){}};
+  gt(document,"contextmenu",e=>{const b=e.target.closest&&e.target.closest(SEL);if(b){e.preventDefault();e.stopPropagation();menuOff();cvOpen()}},{capture:true});
+  gt(document,"pointerdown",e=>{
+   const b=e.target.closest&&e.target.closest(SEL);if(!b)return;
+   clearTimeout(cv.lpT);cv.lp=0;
+   cv.lpT=setTimeout(()=>{cv.lp=1;menuOff();cvOpen()},520);
+  },{capture:true,passive:true});
+  const lpEnd=()=>clearTimeout(cv.lpT);
+  gt(document,"pointerup",lpEnd,{capture:true,passive:true});gt(document,"pointercancel",lpEnd,{capture:true,passive:true});gt(document,"pointermove",e=>{if(cv.lpT&&e.pointerType!=="mouse"&&Math.abs(e.movementX||0)+Math.abs(e.movementY||0)>6)lpEnd()},{capture:true,passive:true});
+  /* giữ lâu đã mở bảng chỉnh rồi thì nuốt cú chạm nhả, khỏi che luôn */
+  gt(document,"click",e=>{if(cv.lp&&e.target.closest&&e.target.closest(SEL)){cv.lp=0;e.preventDefault();e.stopPropagation()}},{capture:true});
+  cvStyle();cvFabSync();const fi=setInterval(()=>{if(!document.hidden&&cvCfg.fab)cvFabSync()},3000);
+  gt(window,"resize",()=>{if(cv.fb){cv.fb.style.left=Math.round(cvCfg.fx*(innerWidth-40))+"px";cv.fb.style.top=Math.round(cvCfg.fy*(innerHeight-40))+"px"}},{passive:true});
   gt(window,"blur",()=>{if(!cvCfg.blur||cv.on)return;setTimeout(()=>{if(!cv.on&&!document.hasFocus())cvShow()},120)});
-  St(()=>{try{cvHide()}catch(e){}try{cv.st&&cv.st.remove()}catch(e){}clearTimeout(cv.saveT)});
+  St(()=>{clearInterval(fi);clearTimeout(cv.lpT);try{cvHide()}catch(e){}try{cv.st&&cv.st.remove()}catch(e){}try{cv.fb&&cv.fb.remove()}catch(e){}clearTimeout(cv.saveT)});
  }catch(e){Rt(e)}
 }
-return{init,tick,compat:cpDiag,hb:hbInit,srch:srToggle,sri:srInit,cvo:cvOpen,cvi:cvInit,kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
+return{init,tick,compat:cpDiag,hb:hbInit,srch:srToggle,sri:srInit,cvo:cvOpen,cvr:cvToggle,cvi:cvInit,kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
 })();
 /* cầu nối: các hàm này được vá vào những điểm neo của script gốc (hoisted nên gọi được từ mọi nơi trong IIFE) */
 function __stDiag(){let c="";try{c=__ST.compat()+"\n"}catch(e){c="== TƯƠNG THÍCH == lỗi: "+e+"\n"}try{c+=__ST.blank()+"\n"}catch(e){c+="== TIN CŨ == lỗi: "+e+"\n"}try{c+=oocDiag()+"\n"}catch(e){c+="== TỰ XÓA OOC == lỗi: "+e+"\n"}try{return c+__ST.diag()}catch(e){return c+"== ẢNH NỀN == lỗi: "+e}}
@@ -25184,7 +25547,7 @@ function __stTick(t){try{__ST.tick(t)}catch(e){try{Rt(e)}catch(x){}}}
 function __stSpeak(t,e){try{__ST.speak(t,e)}catch(n){try{Rt(n)}catch(o){}}}
 function __stFontLib(){try{return __ST.fontLib()}catch(e){try{Rt(e)}catch(x){}return null}}
 function __stFontReg(w,L){try{__ST.fontReg(w,L)}catch(e){}}
-function __stCover(){try{__ST.cvo()}catch(e){try{Rt(e)}catch(n){}}}
+function __stCover(){try{__ST.cvr()}catch(e){try{Rt(e)}catch(n){}}}
 function __stSearch(){try{__ST.srch()}catch(e){try{Rt(e)}catch(n){}}}
 function __stFs(){try{__ST.fs()}catch(e){try{Rt(e)}catch(n){}}}
 function __stOpen(t){try{t==="music"?__ST.music():t==="recap"||t==="chars"||t==="book"||t==="reborn"||t==="kao"?__ST[t]():__ST.open(t)}catch(e){try{Rt(e)}catch(n){}H("Studio gặp lỗi: "+(e&&e.message||e))}}
