@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.8
+// @version      3.123.9
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.8";
+const __VER="3.123.9";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -10296,7 +10296,7 @@ const TABS=[["look","studio","Giao diện"],["presets","sparkle","Preset"],["vau
 const secOpen=new Set();
 let uxQuiet=false;
 const SEC_SUB={"Độ tinh tế":"Đường khâu, chữ nhãn, bóng, nút","Tương thích AI Studio":"Bản vá nhanh và chẩn đoán","Khung suy nghĩ (Thought)":"Biểu tượng, viền, màu & chữ của nút Thought","Hình nền & khung chat":"Ảnh nền, làm mờ, phủ tối","Chữ & phông chữ":"Font, cỡ chữ, đổ bóng chữ","Khung & bong bóng":"Dáng khung, viền, bo góc, bóng, độ đặc, bề mặt, trang trí, bố cục","Màu & viền riêng User / AI":"Sáng/tối, chuyển sắc, viền, bóng, sticker, ảnh nền","Chữ trong tin nhắn":"Chữ đậm, tiêu đề, trích dẫn, danh sách, liên kết, code","Họa tiết nền trang chat":"Họa tiết, chuyển sắc, hạt phim của nền trang","Cánh trái · menu, nền, ảnh bìa & note":"Nền cánh, tên, ảnh bìa, note, nút menu","Cánh phải · Run settings, nền & bento":"Nền cánh, màu và ảnh các thẻ bento","Nền trang History":"Ảnh hoặc màu nền riêng cho trang lịch sử","Thẻ trang History · ảnh":"1 ảnh chung hoặc 2–5 ảnh lần lượt","Thanh trên & Khung nhập liệu":"Màu nền, tiêu đề phiên, ô nhập, nút Run","Thanh cuộn & vùng chọn":"Thanh cuộn, vùng chọn, con trỏ","Tên & avatar":"Thẻ tên, tab No., cỡ & dáng avatar, ảnh đại diện","Họa tiết & trang trí":"Chấm bi, sticker, mảng màu","Hiệu năng":"Blur & tự giảm tải trên điện thoại"};
-if(LITE)Object.assign(SEC_SUB,{"Khung suy nghĩ (Thought)":"Kiểu khung, màu nền & chữ","Bố cục & khoảng cách":"Khoảng cách tin nhắn, độ rộng bong bóng","Tên & avatar":"Ảnh nhân vật, cỡ avatar, tab tên & No.","Thanh trên & Khung nhập liệu":"Màu nền, ảnh nền, chữ gợi ý","Cánh trái · menu, nền, ảnh bìa & note":"Nền, tên, ảnh bìa, quote","Cánh phải · Run settings, nền & bento":"Nền, ảnh bìa"});
+if(LITE)Object.assign(SEC_SUB,{"Khung suy nghĩ (Thought)":"Kiểu khung, màu nền & chữ","Bố cục & khoảng cách":"Khoảng cách tin nhắn, độ rộng bong bóng","Tên & avatar":"Ảnh nhân vật, cỡ avatar, tab tên & No.","Thanh trên & Khung nhập liệu":"Màu nền, màu nút, ảnh nền, chữ gợi ý","Cánh trái · menu, nền, ảnh bìa & note":"Nền, tên, ảnh bìa, quote","Cánh phải · Run settings, nền & bento":"Nền, ảnh bìa"});
 const uxNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
 
 /* ---------- mảnh ghép UI dùng chung ---------- */
@@ -19012,6 +19012,7 @@ function barsSecBuild(){
    host.append(
     det("Font & màu tên phiên chat",wingTxPanel(()=>B().title,{change:()=>touchLook(),def:16,fontOnly:true,color:true})),
     det("Màu nền · thanh trên & khung nhập",bbgBox()),
+    det("Màu nút & icon · thanh trên & khung nhập",btnBox()),
     barsImgUi("hdr",rng,clr,det),
     barsImgUi("dock",rng,clr,det),
     C("Chữ gợi ý trong khung nhập (thay “Start typing a prompt”)",ph),
@@ -19067,6 +19068,7 @@ function barsSecBuild(){
     rng("Dịch dọc (Y)",-60,60,0,()=>B().tky,v=>{B().tky=v==null?0:v}),
     h("p",{class:"lmp-hint2"},"Chỉ có chữ thì dời chữ; có khung viên thuốc thì dời cả khung lẫn chữ cùng lúc.")),
    det("Màu nền · thanh trên & khung nhập",bbgBox()),
+   det("Màu nút & icon · thanh trên & khung nhập",btnBox()),
    h("span",{class:"lmp-subh"},"Thanh trên"),
    ...barBlocks("hdr","Thanh trên",20,62,8,12),
    barsImgUi("hdr",rng,clr,det),
@@ -25865,6 +25867,82 @@ function bbgBox(){
  return box;
 }
 
+/* ---------- v3.123.9 · MÀU NÚT & ICON · thanh tiêu đề / khung nhập — theo theme / một màu / chuyển sắc / không màu ----------
+   Chỉ tô nền các nút bấm (menu, công cụ, +, ⋮, đính kèm, mic, Run…) và màu icon/chữ bên trong; viền, bóng, cỡ nút giữ nguyên.
+   Chưa chọn màu icon mà đã chọn màu nút (hex) → tự chọn sáng hoặc tối cho đủ rõ. Không quét DOM, không timer: chỉ một thẻ <style>. */
+const BTN_K=["hdr","dock"];
+const btnNorm=v=>{v=v&&typeof v==="object"?v:{};return{m:["solid","grad","none"].includes(v.m)?v.m:"",c1:isHex(v.c1)?v.c1:"",c2:isHex(v.c2)?v.c2:"",ang:isNum(v.ang)?clamp(Math.round(v.ang),0,360):135,rad:v.rad===true,op:isNum(v.op)?clamp(Math.round(v.op),10,100):100,ic:isHex(v.ic)?v.ic:""}};
+const BTN=(()=>{const v=sget("btn",null)||{};return{hdr:btnNorm(v.hdr),dock:btnNorm(v.dock),cur:v.cur==="dock"?"dock":"hdr",run:v.run!==false}})();
+const btnSave=()=>sset("btn",{hdr:BTN.hdr,dock:BTN.dock,cur:BTN.cur,run:BTN.run});
+let btnEl=null;
+const BTN_HB=":is(button[mat-icon-button],.mat-mdc-icon-button,[data-lmp-ib],.mat-mdc-button,.mat-mdc-outlined-button,.mat-mdc-unelevated-button,[mat-stroked-button],[mat-button])";
+const BTN_TL=":not([data-lmp]):not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w)";
+const BTN_KID=" :is(mat-icon,.mat-icon,.material-symbols-outlined,.material-icons,svg,span,.mdc-button__label)";
+function btnInk(c){
+ if(c.ic)return c.ic;
+ if(c.m!=="solid"&&c.m!=="grad")return"";
+ const st=c.m==="solid"?[c.c1]:[c.c1,c.c2],bg=[];
+ for(const x of st){const v=isHex(x)?bbgRgb(x):null;if(!v)return"";bg.push(v)}
+ const L=[255,250,243],D=[38,26,30],mn=t=>Math.min(...bg.map(b=>bbgCR(t,b)));
+ const t=mn(L)>=mn(D)?L:D;
+ return"rgb("+t.join(" ")+")";
+}
+function btnCss(){
+ const on=BTN_K.some(k=>BTN[k].m||BTN[k].ic);
+ if(!on){if(btnEl){btnEl.remove();btnEl=null}return}
+ if(!btnEl||!btnEl.isConnected){btnEl=document.createElement("style");btnEl.setAttribute("data-lmp","btn-css");(document.head||document.documentElement).appendChild(btnEl)}
+ const out=[];
+ for(const k of BTN_K){
+  const c=BTN[k];if(!c.m&&!c.ic)continue;
+  const R="html body [data-lmp-"+k+"] ";
+  const S=[R+BTN_HB+BTN_TL];
+  if(k==="dock"){S.push(R+"button[data-lmp-mic]"+BTN_TL,R+"button[data-lmp-run]"+BTN_TL);if(BTN.run)S.push(R+"run-button button"+BTN_TL,R+"ms-run-button button"+BTN_TL,R+"button.run-button"+BTN_TL)}
+  if(c.m){
+   const c1=c.c1||"var(--bg-card,#ffffff)",c2=c.c2||"var(--pop-soft,#ffe3ea)";
+   const mix=x=>c.op>=100?x:"color-mix(in srgb,"+x+" "+c.op+"%,transparent)";
+   let d;
+   if(c.m==="none")d="background-color:transparent!important;background-image:none!important;box-shadow:none!important";
+   else if(c.m==="solid")d="background-color:"+mix(c1)+"!important;background-image:none!important";
+   else d="background-color:transparent!important;background-image:"+(c.rad?"radial-gradient(circle at 50% 35%,"+mix(c1)+","+mix(c2)+")":"linear-gradient("+c.ang+"deg,"+mix(c1)+","+mix(c2)+")")+"!important;background-size:100% 100%!important;background-repeat:no-repeat!important";
+   out.push(S.join(",")+"{"+d+"}");
+  }
+  const ink=btnInk(c);
+  if(ink)out.push(S.join(",")+","+S.map(x=>x+BTN_KID).join(",")+"{color:"+ink+"!important}");
+ }
+ const t=out.join("\n");if(btnEl.textContent!==t)btnEl.textContent=t;
+}
+function btnApply(){btnSave();btnCss()}
+function btnBox(){
+ const box=h("div",{class:"lmp-col lmp-bbg"});
+ const NM={hdr:"Nút thanh tiêu đề",dock:"Nút khung nhập"};
+ const sw=k=>{const c=BTN[k],i=h("i",{class:"lmp-bbg-sw"});
+  if(c.m==="none")i.classList.add("is-none");
+  else if(c.m==="solid")i.style.background=c.c1||"var(--bg-card,#fff)";
+  else if(c.m==="grad")i.style.background="linear-gradient("+(c.rad?135:c.ang)+"deg,"+(c.c1||"var(--bg-card,#fff)")+","+(c.c2||"var(--pop-soft,#ffe3ea)")+")";
+  else i.classList.add("is-theme");
+  return i};
+ const rows=()=>{
+  const k=BTN.cur,c=BTN[k],ap=()=>{btnApply();head.replaceChildren(...tabs())};
+  const tabs=()=>BTN_K.map(x=>{const b=h("button",{type:"button",class:"lmp-bbg-tab"+(x===k?" is-on":""),"aria-pressed":String(x===k)},sw(x),h("span",{},NM[x]));b.addEventListener("click",()=>{BTN.cur=x;btnSave();paint()});return b});
+  const head=h("div",{class:"lmp-bbg-tabs",role:"group","aria-label":"Chọn nhóm nút để tô màu"},...tabs());
+  const o=BTN_K.find(x=>x!==k);
+  return[head,
+   rowSeg("Kiểu nền nút",[["","Theo theme"],["solid","Một màu"],["grad","Chuyển sắc"],["none","Không màu"]],()=>c.m,v=>{c.m=v;ap();paint()}),
+   c.m==="solid"||c.m==="grad"?rowColor(c.m==="grad"?"Màu thứ nhất":"Màu nút",()=>c.c1,v=>{c.c1=v;ap()},"--bg-card","#ffffff"):null,
+   c.m==="grad"?rowColor("Màu thứ hai",()=>c.c2,v=>{c.c2=v;ap()},"--pop-soft","#ffe3ea"):null,
+   c.m==="grad"?rowSeg("Hướng chuyển sắc",[[90,"→ ngang"],[180,"↓ dọc"],[135,"↘ chéo"],[45,"↗ chéo"],["r","◎ tỏa tròn"]],()=>c.rad?"r":c.ang,v=>{if(v==="r")c.rad=true;else{c.rad=false;c.ang=v}ap()}):null,
+   c.m==="solid"||c.m==="grad"?rowRange({label:"Độ đặc",min:10,max:100,def:100,nullable:false,get:()=>c.op,set:v=>{c.op=v==null?100:v;ap()},fmt:v=>v+"%"}):null,
+   rowColor("Màu icon trong nút",()=>c.ic,v=>{c.ic=v;ap()},"--text-normal","#1d2536"),
+   k==="dock"?rowSwitch("Áp cả cho nút Run","Tắt = nút Run giữ màu như cũ, chỉ các nút còn lại đổi.",()=>BTN.run,v=>{BTN.run=v;btnApply()}):null,
+   h("div",{class:"lmp-wall-btns"},
+    j("chép sang "+NM[o].toLowerCase(),"is-sm",()=>{BTN[o]=btnNorm(JSON.parse(JSON.stringify(c)));btnApply();paint();toast("Đã chép màu sang "+NM[o].toLowerCase()+".")}),
+    c.m||c.ic?j("về theo theme","is-sm",()=>{BTN[k]=btnNorm(null);btnApply();paint()}):null),
+   h("p",{class:"lmp-hint2"},"Chỉ đổi nền nút và màu icon (cả chữ “Run”); viền, bóng, cỡ nút giữ nguyên. Để trống “Màu icon”: nếu đã chọn màu nút thì icon tự sáng hoặc tối cho đủ rõ, chưa chọn thì giữ theo theme. “Không màu” bỏ luôn nền và bóng của nút.")].filter(Boolean)};
+ const paint=()=>{box.replaceChildren(...rows());try{rngSync(box)}catch(e){}};
+ paint();
+ return box;
+}
+
 /* ============================================================================
    3 · TÌM TRONG CHAT — Ctrl+Shift+F hoặc nút nổi → "tìm tin"; không phân biệt dấu; tải đủ tin cũ để tìm
    ========================================================================== */
@@ -26888,6 +26966,7 @@ function nxInit(){
  nxCss();
  try{cbgCss();cbgMark()}catch(e){Rt(e)}
  try{bbgCss()}catch(e){Rt(e)}
+ try{btnCss()}catch(e){Rt(e)}
  try{mkHoldBind();mkTapBind();fdBind();dvBind()}catch(e){Rt(e)}
  setTimeout(()=>{try{mkUnz(mkGet(MK.cur))}catch(e){}},2500); /* v3.123 · giải nén sẵn tài liệu đang chọn để che nhanh tức thì */
  try{mkFabSync()}catch(e){}
@@ -26907,7 +26986,7 @@ function nxInit(){
  gt(window,"resize",()=>{AF.pos="";nxMenuClose();if(AF.pop)affPopPlace();lmpAP("fs-place",fsPlace)},{passive:true});
  gt(window,"keydown",ev=>{if(ev.key==="Escape"){if(nxMenuEl){nxMenuClose();ev.stopPropagation()}else if(AF.pop){affPopClose()}}},{capture:true});
  nxIv=setInterval(()=>{if(document.hidden||DG.idle("nx",5000))return;lmpAP("nx",guard(nxLoop,"nx"))},1100);
- St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
+ St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
 
