@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.17
+// @version      3.123.18
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.17";
+const __VER="3.123.18";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -26833,7 +26833,7 @@ let nxUnT=0;const nxUnSoon=()=>{clearTimeout(nxUnT);nxUnT=setTimeout(()=>{try{nx
 /* mục chẩn đoán: đáy màn hình */
 function nxDiag(){
  const o=["\n== ĐÁY MÀN HÌNH (v3.119.7) =="];
- try{o.push(...bbgDiag())}catch(e){o.push("màu thanh: lỗi "+e)}
+
  try{o.push("quan sát trung tâm: "+OBH.list().length+" tính năng dùng chung 1 bộ ("+OBH.list().join(", ")+")")}catch(e){}
  o.push("gõ nhanh: "+(GN.on?"bật — đã báo AI Studio "+GN.n+" lần":"tắt"));
  o.push("chống zoom: đã trả về 100% "+NZ.n+" lần | tỉ lệ hiện tại "+(window.visualViewport?visualViewport.scale.toFixed(2):"-")+(NZ.pinch?" (bạn đang tự phóng to)":""));
@@ -27153,7 +27153,7 @@ function nxInit(){
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
 
-return{init,tick,compat:()=>{let a="";try{a=cpDiag()}catch(e){}try{a+=nxDiag()}catch(e){}return a},kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{affBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},find:fsOpen,mask:()=>mkPanel(),aff:affToggle,setCards:nxSetCards,hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
+return{init,tick,compat:()=>{let a="";try{a=bbgDiag().join(String.fromCharCode(10))+String.fromCharCode(10)}catch(e){}try{a+=cpDiag()}catch(e){}try{a+=nxDiag()}catch(e){}return a},kao:kmOpen,diag:wallDiag,open:openDrawer,close:closeDrawer,speak:onSpeakerClick,music:musicOpen,fs:fsToggle,fontLib:fontLibBlock,fontReg:flReg,recap:stOpenBoard,chars:stOpenStats,book:stOpenBook,reborn:rbOpen,beforeSend:()=>{try{kmBeforeSend(1)}catch(e){}try{stBeforeSend()}catch(e){}try{affBeforeSend()}catch(e){}try{kmBeforeSend(2)}catch(e){}},find:fsOpen,mask:()=>mkPanel(),aff:affToggle,setCards:nxSetCards,hold:rcHold,blank:rcBlankDiag,hubTexts:()=>hub.cmds.filter(c=>c.cat==="Quick OOC").map(c=>c.text)};
 })();
 /* cầu nối: các hàm này được vá vào những điểm neo của script gốc (hoisted nên gọi được từ mọi nơi trong IIFE) */
 function __stDiag(){let c="";try{c=__ST.compat()+"\n"}catch(e){c="== TƯƠNG THÍCH == lỗi: "+e+"\n"}try{c+=__ST.blank()+"\n"}catch(e){c+="== TIN CŨ == lỗi: "+e+"\n"}try{c+=oocDiag()+"\n"}catch(e){c+="== TỰ XÓA OOC == lỗi: "+e+"\n"}try{return c+__ST.diag()}catch(e){return c+"== ẢNH NỀN == lỗi: "+e}}
