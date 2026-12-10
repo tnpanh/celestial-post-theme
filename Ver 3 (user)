@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.10
+// @version      3.123.11
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.10";
+const __VER="3.123.11";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -18810,6 +18810,7 @@ function barsRunLbl(run){
   const stop=!!hit&&(stopT||stopB);
   for(const e of run.querySelectorAll("[data-lmp-rst]"))if(e!==hit||!stop)e.removeAttribute("data-lmp-rst");
   if(stop&&!hit.hasAttribute("data-lmp-rst"))hit.setAttribute("data-lmp-rst","");
+  try{btnRunMark(b)}catch(e){}
  }catch(e){}
 }
 let barsCovT=0,barsCovSet=new Set();
@@ -25872,8 +25873,28 @@ function bbgBox(){
    Chưa chọn màu icon mà đã chọn màu nút (hex) → tự chọn sáng hoặc tối cho đủ rõ. Không quét DOM, không timer: chỉ một thẻ <style>. */
 const BTN_K=["hdr","dock"];
 const btnNorm=v=>{v=v&&typeof v==="object"?v:{};return{m:["solid","grad","none"].includes(v.m)?v.m:"",c1:isHex(v.c1)?v.c1:"",c2:isHex(v.c2)?v.c2:"",ang:isNum(v.ang)?clamp(Math.round(v.ang),0,360):135,rad:v.rad===true,op:isNum(v.op)?clamp(Math.round(v.op),10,100):100,ic:isHex(v.ic)?v.ic:""}};
-const BTN=(()=>{const v=sget("btn",null)||{};return{hdr:btnNorm(v.hdr),dock:btnNorm(v.dock),cur:v.cur==="dock"?"dock":"hdr",run:v.run!==false}})();
-const btnSave=()=>sset("btn",{hdr:BTN.hdr,dock:BTN.dock,cur:BTN.cur,run:BTN.run});
+/* v3.123.11 · màu chữ nút Run: theo theme / một màu / chuyển sắc (chuyển sắc = tô gradient lên chính nét chữ) */
+const btnRtNorm=v=>{v=v&&typeof v==="object"?v:{};return{m:["solid","grad"].includes(v.m)?v.m:"",c1:isHex(v.c1)?v.c1:"",c2:isHex(v.c2)?v.c2:"",ang:isNum(v.ang)?clamp(Math.round(v.ang),0,360):90}};
+const BTN=(()=>{const v=sget("btn",null)||{};return{hdr:btnNorm(v.hdr),dock:btnNorm(v.dock),cur:v.cur==="dock"?"dock":"hdr",run:v.run!==false,rt:btnRtNorm(v.rt)}})();
+const btnSave=()=>sset("btn",{hdr:BTN.hdr,dock:BTN.dock,cur:BTN.cur,run:BTN.run,rt:BTN.rt});
+/* đánh dấu phần tử chứa chữ Run/Stop (thẻ con của nút) để tô gradient lên nét chữ; gọi khi tô màu và mỗi lần thanh dò lại nút Run */
+function btnRunMark(b){
+ if(!b||!BTN.rt.m)return;
+ let hit=null,fb=null;const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
+ for(let n;(n=w.nextNode());){const v=(n.nodeValue||"").trim();if(!v)continue;const p=n.parentElement;if(!p||p.closest("mat-icon,.mat-icon,.material-symbols-outlined,.material-icons,svg"))continue;
+  if(/^(run|stop|stopping|chạy|dừng|send|gửi)$/i.test(v)){hit=p;break}if(!fb)fb=p}
+ hit=hit||fb;const own=hit===b;if(own)hit=null;
+ /* chữ nằm thẳng trong nút (không có thẻ con): chỉ tô gradient được khi đang dùng chữ Run tùy chọn (hiện qua ::after); còn lại dùng màu thứ nhất */
+ if(own)b.setAttribute("data-lmp-rtxb","");else b.removeAttribute("data-lmp-rtxb");
+ /* chữ thẳng trong nút, không có thẻ con nào: vẽ lại chữ đó qua ::after (cỡ chữ đo từ nút) để tô gradient; Run ↔ Stop cập nhật khi thanh dò lại nút */
+ const tx=own&&BTN.rt.m==="grad"&&!b.children.length?String(b.textContent||"").trim().slice(0,24):"";
+ if(tx){if(!b.style.getPropertyValue("--lmp-rtfs")){const fs=parseFloat(getComputedStyle(b).fontSize);if(fs>0)b.style.setProperty("--lmp-rtfs",fs+"px")}
+  if(b.getAttribute("data-lmp-rtxl")!==tx)b.setAttribute("data-lmp-rtxl",tx)}
+ else if(b.hasAttribute("data-lmp-rtxl"))b.removeAttribute("data-lmp-rtxl");
+ for(const e of b.querySelectorAll("[data-lmp-rtx]"))if(e!==hit)e.removeAttribute("data-lmp-rtx");
+ if(hit&&!hit.hasAttribute("data-lmp-rtx"))hit.setAttribute("data-lmp-rtx","");
+}
+function btnRunMarkAll(){for(const r of document.querySelectorAll("[data-lmp-dock] [data-lmp-run]"))try{btnRunMark(r.querySelector("button")||r)}catch(e){}}
 let btnEl=null;
 const BTN_HB=":is(button[mat-icon-button],.mat-mdc-icon-button,[data-lmp-ib],.mat-mdc-button,.mat-mdc-outlined-button,.mat-mdc-unelevated-button,[mat-stroked-button],[mat-button])";
 const BTN_TL=":not([data-lmp]):not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w)";
@@ -25888,8 +25909,9 @@ function btnInk(c){
  return"rgb("+t.join(" ")+")";
 }
 function btnCss(){
- const on=BTN_K.some(k=>BTN[k].m||BTN[k].ic);
- if(!on){if(btnEl){btnEl.remove();btnEl=null}return}
+ const on=BTN_K.some(k=>BTN[k].m||BTN[k].ic)||!!BTN.rt.m;
+ if(!on){if(btnEl){btnEl.remove();btnEl=null}for(const e of document.querySelectorAll("[data-lmp-rtxl]"))e.removeAttribute("data-lmp-rtxl");return}
+ if(BTN.rt.m)btnRunMarkAll();else for(const e of document.querySelectorAll("[data-lmp-rtxl]"))e.removeAttribute("data-lmp-rtxl");
  if(!btnEl||!btnEl.isConnected){btnEl=document.createElement("style");btnEl.setAttribute("data-lmp","btn-css");(document.head||document.documentElement).appendChild(btnEl)}
  const out=[];
  for(const k of BTN_K){
@@ -25908,6 +25930,20 @@ function btnCss(){
   }
   const ink=btnInk(c);
   if(ink)out.push(S.join(",")+","+S.map(x=>x+BTN_KID).join(",")+"{color:"+ink+"!important}");
+ }
+ const rt=BTN.rt;
+ if(rt.m){
+  const X=":not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w):not(#lmp-v)",RB="html body [data-lmp-dock] [data-lmp-run]";
+  const B=[RB+" button"+X,RB+":is(button)"+X],c1=rt.c1||"var(--pop,#e58aa8)",c2=rt.c2||"var(--sky,#8fb4ff)";
+  const D=B.map(x=>x+" :not(mat-icon):not(.mat-icon):not(.material-symbols-outlined):not(.material-icons):not(svg):not(svg *)"+(rt.m==="grad"?":not([data-lmp-rtx]):not([data-lmp-rtx] *)":""));
+  out.push([...B,...D].join(",")+"{color:"+c1+"!important;-webkit-text-fill-color:"+c1+"!important}");
+  if(rt.m==="grad"){
+   const XL="html:not([data-lmp-rlb]) body [data-lmp-dock] [data-lmp-run] button[data-lmp-rtxl]:not([data-lmp-rl])"+X;
+   out.push(XL+"{font-size:0!important}\n"+XL+"::after{content:attr(data-lmp-rtxl);font-size:var(--lmp-rtfs,14px);line-height:1.2;white-space:nowrap}");
+   const T=[...B.map(x=>x+" [data-lmp-rtx]"),"html[data-lmp-rlb] body [data-lmp-dock] [data-lmp-run] button[data-lmp-rtxb][data-lmp-rl]"+X+"::after",XL+"::after"],g="linear-gradient("+rt.ang+"deg,"+c1+","+c2+")";
+   out.push(T.join(",")+"{background-image:"+g+"!important;background-color:transparent!important;background-size:100% 100%!important;background-repeat:no-repeat!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}");
+   out.push(T.filter(x=>!x.endsWith("::after")).map(x=>x+" *,"+x+"::after").join(",")+"{-webkit-text-fill-color:transparent!important;color:transparent!important}");
+  }
  }
  const t=out.join("\n");if(btnEl.textContent!==t)btnEl.textContent=t;
 }
@@ -25934,10 +25970,15 @@ function btnBox(){
    c.m==="solid"||c.m==="grad"?rowRange({label:"Độ đặc",min:10,max:100,def:100,nullable:false,get:()=>c.op,set:v=>{c.op=v==null?100:v;ap()},fmt:v=>v+"%"}):null,
    rowColor("Màu icon trong nút",()=>c.ic,v=>{c.ic=v;ap()},"--text-normal","#1d2536"),
    k==="dock"?rowSwitch("Áp cả cho nút Run","Tắt = nút Run giữ màu như cũ, chỉ các nút còn lại đổi.",()=>BTN.run,v=>{BTN.run=v;btnApply()}):null,
+   ...(k==="dock"?(()=>{const r=BTN.rt;return[
+    rowSeg("Màu chữ nút Run",[["","Theo theme"],["solid","Một màu"],["grad","Chuyển sắc"]],()=>r.m,v=>{r.m=v;btnApply();paint()}),
+    r.m?rowColor(r.m==="grad"?"Màu chữ thứ nhất":"Màu chữ",()=>r.c1,v=>{r.c1=v;btnApply()},"--pop","#e58aa8"):null,
+    r.m==="grad"?rowColor("Màu chữ thứ hai",()=>r.c2,v=>{r.c2=v;btnApply()},"--sky","#8fb4ff"):null,
+    r.m==="grad"?rowSeg("Hướng chuyển sắc của chữ",[[90,"→ ngang"],[180,"↓ dọc"],[135,"↘ chéo"],[45,"↗ chéo"]],()=>r.ang,v=>{r.ang=v;btnApply()}):null];})():[]),
    h("div",{class:"lmp-wall-btns"},
     j("chép sang "+NM[o].toLowerCase(),"is-sm",()=>{BTN[o]=btnNorm(JSON.parse(JSON.stringify(c)));btnApply();paint();toast("Đã chép màu sang "+NM[o].toLowerCase()+".")}),
-    c.m||c.ic?j("về theo theme","is-sm",()=>{BTN[k]=btnNorm(null);btnApply();paint()}):null),
-   h("p",{class:"lmp-hint2"},"Chỉ đổi nền nút và màu icon (cả chữ “Run”); viền, bóng, cỡ nút giữ nguyên. Để trống “Màu icon”: nếu đã chọn màu nút thì icon tự sáng hoặc tối cho đủ rõ, chưa chọn thì giữ theo theme. “Không màu” bỏ luôn nền và bóng của nút.")].filter(Boolean)};
+    c.m||c.ic||(k==="dock"&&BTN.rt.m)?j("về theo theme","is-sm",()=>{BTN[k]=btnNorm(null);if(k==="dock")BTN.rt=btnRtNorm(null);btnApply();paint()}):null),
+   h("p",{class:"lmp-hint2"},"Chỉ đổi nền nút và màu icon (cả chữ “Run”); viền, bóng, cỡ nút giữ nguyên. Để trống “Màu icon”: nếu đã chọn màu nút thì icon tự sáng hoặc tối cho đủ rõ, chưa chọn thì giữ theo theme. “Không màu” bỏ luôn nền và bóng của nút."+(k==="dock"?" “Màu chữ nút Run” tô riêng chữ Run / Stop (cả chữ tùy chọn như “Gửi ➤”), đè lên màu icon.":""))].filter(Boolean)};
  const paint=()=>{box.replaceChildren(...rows());try{rngSync(box)}catch(e){}};
  paint();
  return box;
@@ -26986,7 +27027,7 @@ function nxInit(){
  gt(window,"resize",()=>{AF.pos="";nxMenuClose();if(AF.pop)affPopPlace();lmpAP("fs-place",fsPlace)},{passive:true});
  gt(window,"keydown",ev=>{if(ev.key==="Escape"){if(nxMenuEl){nxMenuClose();ev.stopPropagation()}else if(AF.pop){affPopClose()}}},{capture:true});
  nxIv=setInterval(()=>{if(document.hidden||DG.idle("nx",5000))return;lmpAP("nx",guard(nxLoop,"nx"))},1100);
- St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
+ St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-rtx],[data-lmp-rtxb]")){e.removeAttribute("data-lmp-rtx");e.removeAttribute("data-lmp-rtxb");e.removeAttribute("data-lmp-rtxl")}for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
 
