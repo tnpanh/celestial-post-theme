@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.12
+// @version      3.123.13
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.12";
+const __VER="3.123.13";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -9576,6 +9576,25 @@ function hubMatch(c,q){
  const hay=deaccent(c.title+" "+c.text+" "+(c.cat||"")+" "+c.tags.join(" "));
  return deaccent(q).split(/\s+/).filter(Boolean).every(t=>hay.includes(t));
 }
+let hubSiBusy=false;
+async function hubSi(c){
+ if(hubSiBusy)return;hubSiBusy=true;
+ const t=String(c.text||"").trim();
+ try{
+  if(!t){toast("Lệnh này đang trống.");return}
+  toast("Đang mở System instructions…");
+  const o=await Promise.race([rbSiOpen(),rbSleep(7000).then(()=>null)]);
+  if(!o||!o.ta){toast("Không mở được System instructions — mở một cuộc trò chuyện rồi thử lại, hoặc chép lệnh (nút ⧉) và dán tay.");return}
+  const v=String(siVal(o.ta)||"");let nv,had=false;
+  if(v.includes(t)){had=true;nv=v.replace(t,"").replace(/\n{3,}/g,"\n\n").trim()}
+  else nv=v.trim()?v.replace(/\s+$/,"")+"\n\n"+t:t;
+  Bp(o.ta,nv);o.ta.dispatchEvent(new Event("input",{bubbles:true}));o.ta.dispatchEvent(new Event("change",{bubbles:true}));o.ta.blur();
+  await rbSiClose(o);
+  if(nv.trim())try{siRemember(nv)}catch(e){}
+  toast(had?"Đã gỡ “"+c.title+"” khỏi System instructions.":"Đã thêm “"+c.title+"” vào cuối System instructions.");
+ }catch(e){Rt(e);toast("Không ghi được System instructions — chép lệnh rồi dán tay nhé.")}
+ finally{hubSiBusy=false}
+}
 function hubInsert(c){
  if(!sn()){toast("Không tìm thấy ô nhập của AI Studio — mở một cuộc trò chuyện trước nhé.");return}
  _p({id:pinKey(c),label:c.title,text:c.text});
@@ -14892,7 +14911,7 @@ function cmdList(redraw){
   const pinned=hub.cmds.filter(isPinned).length;
   const mk=(v,t)=>h("button",{class:"lmp-fchip"+(hs.cat===v?" is-on":""),type:"button","data-c":v},t);
   chips.replaceChildren(mk("__all","Tất cả ("+hub.cmds.length+")"),mk("__pin","📌 Đã ghim ("+pinned+")"),...hub.cats.map(c=>mk(c,c+" ("+hub.cmds.filter(x=>x.cat===c).length+")")),...(hub.cmds.some(c=>!c.cat)?[mk("__none","Chưa phân loại")]:[]),h("button",{class:"lmp-fchip is-ghost",type:"button","data-mg":"1"},"⚙ Danh mục"));
-  pinInfo.textContent="“chèn / gỡ” gắn lệnh vào tin đang soạn. “ghim ⚡” đưa lệnh lên thanh Quick OOC (nút ⚡ cạnh khung chat)"+(pinned?" — đang có "+pinned+" lệnh trên thanh.":".");
+  pinInfo.textContent="“chèn / gỡ” gắn lệnh vào tin đang soạn. “SI ＋/−” thêm lệnh vào cuối System instructions (bấm lần nữa để gỡ). “ghim ⚡” đưa lệnh lên thanh Quick OOC (nút ⚡ cạnh khung chat)"+(pinned?" — đang có "+pinned+" lệnh trên thanh.":".");
  };
  chips.addEventListener("click",ev=>{if(ev.target.closest("[data-mg]")){openCatManager(()=>{paintChips();paintList()});return}const b=ev.target.closest("[data-c]");if(!b)return;hs.cat=b.dataset.c;paintChips();paintList()});
  const paintList=()=>{
@@ -14911,6 +14930,7 @@ function cmdList(redraw){
     tx,
     h("div",{class:"lmp-card-f"},
      j("chèn / gỡ","primary is-sm",()=>hubInsert(c)),
+     j("SI ＋/−","is-sm",()=>hubSi(c)),
      j(pinned?"bỏ ghim":"ghim ⚡","is-sm"+(pinned?" is-on":""),()=>{pinSet(c,!pinned);paintChips();paintList()}),
      h("span",{class:"lmp-sp2"}),
      ib("copy","Chép nội dung",()=>po(c.text,"Đã chép lệnh.")),
