@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.119.8
+// @version      3.119.9
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.119.8";
+const __VER="3.119.9";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1704,7 +1704,7 @@ d content"),p("span",{},"AI Studio đã chặn lượt tạo lại này nên kh�
 a===0?pl():document.createDocumentFragment()):e.f&&e.f.length===n.length?r.replaceChildren(e.f[a].cloneNode(!0)):r.replaceChildren(a===0?wr(e.m):document.createDocumentFragment()),o.setAttribute("data-lmp-swapped","")})}function xe(t){for(const e of F(
 ".lmp-variant",t))e.remove();for(const e of F("[data-lmp-swapped]",t))e.removeAttribute("data-lmp-swapped")}function Un(t,e,n,o){const a=e.v[n];if(!a)return!1;const r=ja(t);return r.length?(zt(()=>{n===e.r?xe(t):ml(t,a),e.a=n,Ao(t)}),o&&!rr()&&
 r.forEach(s=>s.animate&&s.animate([{opacity:.15,transform:"translateX("+(o>0?14:-14)+"px)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"})),!0):!1}const $t=t=>F(C.turn).find(e=>e.dataset.lmpKey===t)||null;let Bo=!1;
-const Lt=t=>{Bo=!0;try{t.click()}finally{Bo=!1}};let Kn=null;function Wt(){return DG.memo("wt",Wt0)}function Wt0(){if(nt(C.stoppable))return!0;if((!Kn||!Kn.isConnected)&&(Kn=nt(C.run)),Kn){const t=At(Kn);if(/\bstop\b|dừng/i.test(t)&&!/editing/i.test(t))return!0}return!1}const dl=(t,e)=>{
+const Lt=t=>{Bo=!0;try{t.click()}finally{Bo=!1}};let Kn=null;let wtC=0,wtV=!1;function Wt(){const n=E();if(n-wtC<120)return wtV;wtC=n;return wtV=DG.memo("wt",Wt0)} /* v3.119.9 · trạng thái "AI đang viết" đọc lại tối đa ~8 lần/giây */function Wt0(){if(nt(C.stoppable))return!0;if((!Kn||!Kn.isConnected)&&(Kn=nt(C.run)),Kn){const t=At(Kn);if(/\bstop\b|dừng/i.test(t)&&!/editing/i.test(t))return!0}return!1}const dl=(t,e)=>{
 let n;try{n=new MouseEvent(e,{bubbles:!0,cancelable:!0})}catch(o){n=new Event(e,{bubbles:!0,cancelable:!0})}try{t.dispatchEvent(n)}catch(o){}};async function Sr(t){for(const e of["pointerover","pointerenter","mouseover","mouseenter","mousem\
 ove"])dl(t,e);await Ft(130)}const Ha=new WeakMap;function Wa(t){const e={edit:null,rerun:null,up:null,down:null,more:null};e.edit=nt("button.toggle-edit-button",t),e.rerun=nt("button.rerun-button",t),e.more=nt("ms-chat-turn-options button",
 t);const n=F("button.response-feedback-button",t);for(const o of n){const a=At(o);!e.up&&Et.up.test(a)?e.up=o:!e.down&&Et.down.test(a)&&(e.down=o)}if(n.length>=2&&(e.up||(e.up=n.find(o=>o!==e.down)||null),e.down||(e.down=n.find(o=>o!==e.up)||
@@ -2698,7 +2698,11 @@ let co=0,ta=0,os=0,Ie=0,mo=!1,Zo=0,ea=!1,na=!1,rs=0,oa=null;const ra=[];
 function as(){try{__ST.beforeSend()}catch(n){}const t=sn(),e=t?Qo(t):"";const q=!!(Zt.autoOoc&&e&&Ri(e)!==e);q&&ra.push({n:F(C.turn).length,ts:E()});oocDbg("bấm Run · tự xóa="+(Zt.autoOoc?"bật":"TẮT")+" · ô chat "+(e?e.length:0)+" ký tự · "+(q?"có OOC → xếp hàng":"không có OOC cần xóa"))}const is=new WeakSet;let pn=[];const uo=[],Rt=t=>{const e=t&&(t.name||t.message)?(t.name||"Error")+": "+String(t.message||"").slice(0,140):
 String(t).slice(0,140),n=String(t&&t.stack||"").split("\n").map(o=>o.replace(/@.*?([^\/@]*:\d+:\d+)$/,"@$1")).slice(0,2).join(" | ");uo.push((e+(n?" ← "+n:"")).slice(0,300)),uo.length>6&&uo.shift(),console.error("[LMP]",t)};function ic(t){
 t.classList.add("lmp-fresh"),setTimeout(()=>t.classList.remove("lmp-fresh"),900)}function ss(){const t=F(C.turn);for(let e=t.length-1;e>=0;e--){const n=t[e];if(n.classList.contains("lmp-user"))return null;if(n.dataset.lmpKey)return n}return null}
-function aa(){Cr();const t=pn=tl(F(C.turn)),e=Wt(),n=E()<Zo;for(let o=0;o<t.length;o++){const a=t[o],r=a.t;if(is.has(r)||(is.add(r),n&&o>=t.length-2&&ic(r)),a.txt&&a.key)try{r.dataset.lmpKey!==a.key&&(r.dataset.lmpKey=a.key);const s=ge(r),i=tn.
+const aaSg=new WeakMap;let aaFull=0;
+/* v3.119.9 · MÁT MÁY — vòng quét chính chạy ~4 lần/giây khi AI đang viết. Lượt đang bị ẩn (Đã ẩn N tin cũ, display:none) không cần
+   vẽ lại nút / sticker / avatar mỗi nhịp: chỉ xử lý lại khi lượt đó đổi nội dung, đổi khóa, AI bắt đầu/ngừng viết, hoặc 3 giây một lần. */
+function aaSkip(r,a,e,full){if(full||!r.hasAttribute("data-lmp-old"))return false;const g=Fo(r)+"|"+a.key+"|"+(e?1:0);if(aaSg.get(r)===g)return true;aaSg.set(r,g);return false}
+function aa(){Cr();const t=pn=tl(F(C.turn)),e=Wt(),n=E()<Zo,full=E()-aaFull>3000;full&&(aaFull=E());for(let o=0;o<t.length;o++){const a=t[o],r=a.t;if(aaSkip(r,a,e,full))continue;if(is.has(r)||(is.add(r),n&&o>=t.length-2&&ic(r)),a.txt&&a.key)try{r.dataset.lmpKey!==a.key&&(r.dataset.lmpKey=a.key);const s=ge(r),i=tn.
 has(r);if(s&&!i){tn.add(r);const l=$.get(a.key);l&&l.editIdx==null&&!Nt.has(a.key)&&(l.editIdx=l.r),qa(r)&&!Nt.has(a.key)&&!ke.has(r)&&zt(()=>xe(r))}else!s&&i&&!ke.has(r)&&(tn.delete(r),Nt.has(a.key)||wl(r,a.key));He(r,a.key,e),An(r)}catch(s){
 Rt(s)}else r.dataset.lmpKey&&delete r.dataset.lmpKey,qt.has(r)&&Ya(r),tn.delete(r);try{mi(r)}catch(s){Rt(s)}try{avEnsure(r)}catch(s){Rt(s)}try{__stTick(r)}catch(s){Rt(s)}}try{di()}catch(o){Rt(o)}try{pgScan()}catch(o){Rt(o)}try{pnScan()}catch(o){Rt(o)}}function Dt(t){if(Ht.aborted)return;if(Ie){if(!t||mo)return;clearTimeout(Ie)}mo=!!t;const e=t?0:Math.max(0,
 Cs-(E()-os));Ie=setTimeout(()=>{Ie=0;const n=mo;mo=!1,ls(n)},e)}function ls(t){if(document.documentElement.hasAttribute("data-lmp-prune")){sc();return}if(!Ht.aborted&&!document.hidden){if(!t&&E()-ta<or){sc();return}os=E();try{aa()}catch(e){Rt(e)}}}function sc(){Ie||(mo=!1,Ie=setTimeout(()=>{Ie=0,ls(!1)},or))}St(
@@ -22653,7 +22657,7 @@ function bnMark(el,k,t){
  if(bnS.info.length<6)bnS.info.push(k+":"+el.tagName.toLowerCase()+(typeof el.className==="string"&&el.className.trim()?"."+el.className.trim().split(/\s+/).slice(0,2).join("."):""));
 }
 function bnScan(){
- const n=E();if(n-bnS.last<900||document.hidden)return;bnS.last=n;
+ const n=E();if(n-bnS.last<(ea?2500:900)||document.hidden)return;bnS.last=n;
  const vh=innerHeight;
  for(const t of document.querySelectorAll("ms-chat-turn:not([data-lmp-old])")){
   if(t.closest("[data-lmp]")||t.classList.contains("lmp-thought-only"))continue;
@@ -24007,7 +24011,7 @@ function tick(turn){
  if(!inited)return;
  if(turn&&turn.nodeType===1){try{ensureDeco(turn)}catch(e){}}
  if(document.documentElement.hasAttribute("data-lmp-prune"))return; /* v3.118.160 · đang dọn thinking: nghỉ, dọn xong làm bù */
- const now=E();if(now-lastTick<140)return;lastTick=now;
+ const now=E();if(now-lastTick<(ea?450:140))return;lastTick=now; /* v3.119.9 · AI đang viết: 0,45 giây/lần thay vì 0,14 (mát máy) */
  syncBusy();ttsTick();
  try{wingScan(false)}catch(e){}
  try{rcvScan()}catch(e){}
@@ -24860,6 +24864,9 @@ html[data-lmp-dvdrag],html[data-lmp-dvdrag] *{cursor:grabbing!important}
 @media (pointer:fine){.lmp-aff{cursor:grab}}
 html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 @media (pointer:coarse){html,html>body{overflow-x:clip!important}}
+/* v3.119.9 · mát máy: nút Stop "thở" bằng đổ bóng → trình duyệt phải vẽ lại nút 60 lần/giây suốt lúc AI viết (nóng máy).
+   Trên máy cảm ứng: giữ một vầng sáng tĩnh cùng màu thay cho nhịp thở. */
+@media (pointer:coarse){html body :is(run-button,ms-run-button) button:is(.stoppable,[data-lmp-rsb]),html body button.run-button:is(.stoppable,[data-lmp-rsb]){animation:none!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .4),0 0 0 3px color-mix(in srgb,var(--lmp-drc,var(--pop,#e58aa8)) 30%,transparent)!important}}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 const MK_TPL=[
