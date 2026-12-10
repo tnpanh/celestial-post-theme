@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.120.5
+// @version      3.120.6
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -36,6 +36,7 @@
 /* v3.118.111 · Safari trước iOS 16.4 không hiểu "nhìn ngược" (?<= / (?<!) trong biểu thức tìm chữ: viết thẳng trong mã là cả script hỏng ngay khi tải
    (bấm "luôn cho phép" xong trang tải lại mà không hiện gì). Mọi biểu thức loại này đi qua LMP_RX: máy hỗ trợ thì dùng nguyên, máy cũ thì bỏ phần nhìn ngược. */
 const LMP_LB=(()=>{try{return new RegExp("(?<!a)b").test("cb")}catch(e){return false}})();
+const lmpNavQ=()=>{try{return document.querySelector("nav:has(ms-nav-items-v2)")}catch(e){const x=document.querySelector("ms-nav-items-v2");return x?x.closest("nav"):null}};
 const LMP_RX=(src,fl)=>{if(LMP_LB){try{return new RegExp(src,fl)}catch(e){}}return new RegExp(String(src).replace(/\(\?<[=!](?:[^()]|\([^()]*\))*\)/g,""),fl)};
 /* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
    bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
@@ -58,7 +59,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.120.5";
+const __VER="3.120.6";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1896,7 +1897,7 @@ const i2=mk("feImage",{x:"-.6",y:"0",width:".6",height:"1",preserveAspectRatio:"
 mk("feComposite",{in:"b0",in2:"SourceAlpha",operator:"in",result:"band"},fl);
 const mg=mk("feMerge",{},fl);for(const n of["solid","grad","band"])mk("feMergeNode",{in:n},mg);
 (document.body||document.documentElement).appendChild(sv);lgFlt=sv}
-function lgPick(){const nav=document.querySelector("nav:has(ms-nav-items-v2)");if(!nav)return null;const r=nav.getBoundingClientRect();if(r.width<120||r.right<=8||r.left>innerWidth*.5||r.top<44)return null;
+function lgPick(){const nav=lmpNavQ();if(!nav)return null;const r=nav.getBoundingClientRect();if(r.width<120||r.right<=8||r.left>innerWidth*.5||r.top<44)return null;
 const px=Math.max(r.left,0)+Math.min(48,r.width*.3),py=r.top-30;let e=null;
 for(const x of document.elementsFromPoint(px,py)){if(nav.contains(x)||x===document.body||x===document.documentElement||/^(MS-NAVBAR|MAT-SIDENAV|MAT-SIDENAV-CONTAINER|MS-APP|APP-ROOT|MAT-DRAWER|MAT-DRAWER-CONTAINER|NAV|ASIDE|HTML|BODY)$/i.test(x.tagName)||/backdrop|scrim/i.test(typeof x.className=="string"?x.className:""))continue;e=x;break}
 if(!e)return null;let s=e.closest("svg");if(s){while(s.parentElement&&s.parentElement.closest("svg"))s=s.parentElement.closest("svg");e=s}
@@ -2298,7 +2299,7 @@ const m=i.
 find(c=>c.querySelector(C.thought));m&&(t.push("\n== KHỐI THINKING (cấu trúc) =="),t.push("thuộc tính: "+Array.from(m.attributes).map(c=>c.name+(c.name==="id"?"="+c.value.slice(0,14)+"…":"")).join(" ")+" | vị trí="+e.indexOf(m)),
 t.push(Pn(m,7,50)),t.push("nút ⋮ trong khối: "+F("ms-chat-turn-options button",m).length+" | nút khác: "+F("button",m).map(c=>At(c).slice(0,22)).slice(0,6).join(" | ")))}t.push("vuốt ngang: "+(Zt.touch?"bật":"TẮT")+" | "+Pt.n+"\
  lần chạm | gần nhất: "+Pt.last),t.push("pending="+(rt?rt.key.slice(0,12)+" started="+rt.started:"—")+" | stable="+(jt?jt.key.slice(0,12):"—")+" | slots="+$.size),t.push("lỗi gần nhất: "+(uo.length?"\n  "+uo.join("\n  "):"\
-không")),(()=>{const a=nt("ms-navbar, mat-sidenav, nav"),b=nt("ms-run-settings, ms-right-side-panel");a&&(t.push("\n== MENU TRÁI (cấu trúc) =="),t.push(Pn(a,6,70))),b&&(t.push("\n== RUN SETTINGS (cấu trúc) =="),t.push(Pn(b,6,80)))})(),(()=>{const nv=document.querySelector("nav:has(ms-nav-items-v2)");if(!nv)return;const r=nv.getBoundingClientRect();t.push("\n== ĐẦU MENU TRÁI / LOGO =="),t.push("nav rect: "+[r.left,r.top,r.width,r.height].map(Math.round).join(","));let p=nv.parentElement;for(let i=0;i<3&&p&&p!==document.body;i++,p=p.parentElement)for(const c of p.children){if(c===nv||c.contains(nv))continue;t.push("[anh em tầng "+i+"]"),t.push(Pn(c,5,22))}
+không")),(()=>{const a=nt("ms-navbar, mat-sidenav, nav"),b=nt("ms-run-settings, ms-right-side-panel");a&&(t.push("\n== MENU TRÁI (cấu trúc) =="),t.push(Pn(a,6,70))),b&&(t.push("\n== RUN SETTINGS (cấu trúc) =="),t.push(Pn(b,6,80)))})(),(()=>{const nv=lmpNavQ();if(!nv)return;const r=nv.getBoundingClientRect();t.push("\n== ĐẦU MENU TRÁI / LOGO =="),t.push("nav rect: "+[r.left,r.top,r.width,r.height].map(Math.round).join(","));let p=nv.parentElement;for(let i=0;i<3&&p&&p!==document.body;i++,p=p.parentElement)for(const c of p.children){if(c===nv||c.contains(nv))continue;t.push("[anh em tầng "+i+"]"),t.push(Pn(c,5,22))}
 try{t.push("điểm dò logo: "+document.elementsFromPoint(Math.max(r.left,0)+48,r.top-30).slice(0,6).map(e=>{const b=e.getBoundingClientRect();return e.tagName.toLowerCase()+(typeof e.className=="string"&&e.className?"."+e.className.trim().split(/\s+/).slice(0,3).join("."):"")+"{"+Math.round(b.width)+"x"+Math.round(b.height)+" "+getComputedStyle(e).fontFamily.slice(0,24)+"}"}).join(" < "))}catch(e){}
 const lg=document.querySelector("[data-lmp-lg]");t.push("logo đã gắn: "+(lg?lg.tagName.toLowerCase()+" kiểu="+lg.getAttribute("data-lmp-lg"):"CHƯA"))})(),(()=>{if(document.documentElement.getAttribute("data-lmp-page")!=="library")return;const c=document.querySelector('[data-lmp-lib="card"]');t.push("\n== LIBRARY (History) =="),t.push("thẻ="+document.querySelectorAll('[data-lmp-lib="card"]').length+" | nền trang="+document.querySelectorAll('[data-lmp-lib="page"]').length+" | nhóm lọc="+document.querySelectorAll('[data-lmp-lib="seg"]').length+" | ô lọc="+document.querySelectorAll("[data-lmp-seg]").length),c&&t.push(Pn(c,6,40))})(),t.push("\n== CHỮ NGHIÊNG / CODE TRONG TIN ==");try{const it=[],cd=[];for(const e of document.querySelectorAll("ms-chat-turn:not([data-lmp-old]) *")){if(e.closest("[data-lmp]")||!e.firstChild)continue;const cs=getComputedStyle(e),pc=e.parentElement?getComputedStyle(e.parentElement):cs;const d=x=>{let a=[],q=x;for(let i=0;i<4&&q&&q.tagName!=="MS-CHAT-TURN";i++,q=q.parentElement)a.unshift(q.tagName.toLowerCase()+(q.className&&typeof q.className=="string"?"."+q.className.trim().split(/\s+/).slice(0,2).join("."):"")+(q.hasAttribute("data-lmp-em")?"[em]":"")+(q.hasAttribute("data-lmp-cd")?"[cd]":""));return a.join(">")};if(it.length<4&&cs.fontStyle!=="normal"&&pc.fontStyle==="normal")it.push(d(e)+" {màu "+cs.color+"}");if(cd.length<4&&(e.tagName==="CODE"||/code/i.test(typeof e.className=="string"?e.className:"")||/mono|courier|consolas|menlo/i.test(cs.fontFamily)&&!/mono|courier|consolas|menlo/i.test(pc.fontFamily))&&!e.closest("pre,ms-code-block"))cd.push(d(e)+" {nền "+cs.backgroundColor+" · viền "+cs.borderTopStyle+" · bo "+cs.borderRadius+"}")}t.push("nghiêng: "+(it.join(" | ")||"không thấy"));t.push("code: "+(cd.join(" | ")||"không thấy"))}catch(x){}t.push("\n== THANH MỐC BÊN PHẢI ==");const s=nt("ms-prompt-scrollbar");t.push("ms-items-scrollbar: "+F("ms-items-scrollbar").length+" | dấu chấm="+F(".items-scrollbar-dot").length),t.push("ms-prompt-scrollbar: "+(s?"CÓ":
 "KHÔNG")+" | tìm theo vị trí → "+ze.length+" khung, mốc="+F("[data-lmp-tlm]").length+", thanh trượt="+F("[data-lmp-tlt]").length);for(const i of ze)t.push(Pn(i,4,30));for(const i of[.3,.5,.7])for(const l of[10,22,36]){const m=document.
@@ -7185,7 +7186,7 @@ function styCss(L,T,out,k){
   else if(S.cd==="marker")out.push(CD+"{"+imp({"background":"linear-gradient(transparent 45%,"+styMx(c,45)+" 45%)","border":"0","border-radius":"3px","padding":"0 .28em"})+"}");}
   {const EMh=sel+" :is(em,i,[data-lmp-em]):not(code *,.lmp-thx-i,ms-thought-chunk *,[data-lmp] *)";
    if(S.em.hl==="none")out.push(EMh+"{"+imp({"background":"none","padding":"0"})+"}");
-   else if(S.em.h)out.push(EMh+"{"+imp({"background":"linear-gradient(transparent 58%,"+styMx(S.em.h,Math.round(hlA(S.em.h,.6,role,L)*100))+" 58% 92%,transparent 92%)"})+"}");}
+   else if(S.em.h||S.em.hl==="marker"){const eh=S.em.h||"#f5dc93";out.push(EMh+"{"+imp({"background":"linear-gradient(transparent 58%,"+styMx(eh,Math.round(hlA(eh,.6,role,L)*100))+" 58% 92%,transparent 92%)"})+"}")}}
   if(S.em.t){
    /* v3.118.155 · áp theo khung lượt như chữ đậm (AI Studio thật không luôn bọc chữ trong ms-cmark-node); "theo theme" = màu nhấn hồng như ô màu đang hiện */
    const ec=S.em.c||"var(--pop,#e58aa8)",EM=sel+" :is(em,i,[data-lmp-em]):not(code *,.lmp-thx-i,ms-thought-chunk *,[data-lmp] *)";   if(S.em.t==="tint")out.push(EM+"{"+imp({"color":ec,"font-style":"italic"})+"}");
@@ -12153,7 +12154,7 @@ function xpNavWatch(){
   if(document.hidden||DG.idle("nav"))return;
   if(++bandT%5===0)try{bandScan()}catch(e){}
   if(innerWidth>820){if(R.hasAttribute("data-lmp-navopen"))R.removeAttribute("data-lmp-navopen");clr();navDeco(false);return}
-  if(!nav||!nav.isConnected)nav=document.querySelector("nav:has(ms-nav-items-v2)")||document.querySelector("ms-navbar nav, nav.mat-drawer, nav");
+  if(!nav||!nav.isConnected)nav=lmpNavQ()||document.querySelector("ms-navbar nav, nav.mat-drawer, nav");
   let open=false;
   if(nav&&innerWidth<=820){const r=nav.getBoundingClientRect();open=r.width>120&&r.right>28&&r.left<innerWidth-40&&getComputedStyle(nav).visibility!=="hidden"}
   if(open!==R.hasAttribute("data-lmp-navopen")){if(open)R.setAttribute("data-lmp-navopen","");else R.removeAttribute("data-lmp-navopen")}
@@ -16422,7 +16423,7 @@ function wingPanDrag(cover){
 /* ---------- v3.12 · di chuyển tự do: tên · ảnh bìa · quote (toạ độ theo bề rộng menu) ---------- */
 let wingMoveOn=false,wingMoveBarEl=null;
 const WING_PK=["nm","cv","q","n2"];
-const wingNavEl=()=>document.querySelector("nav:has(ms-nav-items-v2)");
+const wingNavEl=()=>lmpNavQ();
 function wingMvEl(k){
  const c=wingCard;if(!c||!c._q)return null;
  if(k==="cv")return c._q.cover;
@@ -16876,7 +16877,7 @@ function wingCollapse(nav){
  }
 }
 function wingSide(){
- const nav=document.querySelector("nav:has(ms-nav-items-v2)");
+ const nav=lmpNavQ();
  if(!look.side.on||!nav){if(!wingPopEl||wingPopEl._k!=="rcover")wingPopClose();wingMoveSet(false);if(wingCard){try{wingCard._q&&(wingCard._q.n2.remove(),wingHiDrop())}catch(x){}wingCard.remove();wingCard=null;{const r=document.documentElement;for(const v of["--lmp-n2-push","--lmp-cd-x","--lmp-cd-y","--lmp-nv-x","--lmp-nv-y"])r.style.removeProperty(v);r.removeAttribute("data-lmp-cdo");r.removeAttribute("data-lmp-nvo")}}return}
  if(!wingCard||!wingCard.isConnected||wingCard.parentElement!==nav){
   if(wingCard){try{wingCard._q&&(wingCard._q.n2.remove(),wingHiDrop())}catch(x){}wingCard.remove()}
@@ -16890,7 +16891,7 @@ let wingPre=null;
 function wingHosts(side){
  if(wingPre&&side in wingPre.H)return wingPre.H[side];
  if(side==="l"){
-  const nav=document.querySelector("nav:has(ms-nav-items-v2)");if(!nav)return null;
+  const nav=lmpNavQ();if(!nav)return null;
   const nb=nav.closest("ms-navbar");
   /* v3.118.36 · AI Studio mới: <ms-navbar> có thể không có kích thước (tấm menu là div.nav-content nằm ngoài luồng) → lớp ảnh / kính gắn vào nó chỉ cao vài chục px,
      còn nav bị làm trong suốt nên cả cánh trái trong suốt. Nếu ms-navbar không phải một khung cao cỡ menu thì lấy tổ tiên ngoài cùng của nav có bề ngang cỡ cột menu và đủ cao. */
@@ -17000,13 +17001,13 @@ function wingStale(){
   if(H.host.getAttribute("data-lmp-wing-host")!==side)return true;
   if(isImg){const el=side==="l"?wingBgL:wingBgR;if(!el||!el.isConnected||el.parentElement!==H.host)return true}
  }
- if(look.side.on){const nav=document.querySelector("nav:has(ms-nav-items-v2)");if(nav&&(!wingCard||!wingCard.isConnected||wingCard.parentElement!==nav))return true}
+ if(look.side.on){const nav=lmpNavQ();if(nav&&(!wingCard||!wingCard.isConnected||wingCard.parentElement!==nav))return true}
  return !wingStyleEl||!wingStyleEl.isConnected;
 }
 function wingScan(force){
  const n=E();if(!force&&n-wingLastScan<450)return;wingLastScan=n;
  if(!look.side.on){wingUnmark();try{navWideSync(true);qaShift()}catch(e){}if(wingStale())wingSync();return}
- const nav=document.querySelector("nav:has(ms-nav-items-v2)");
+ const nav=lmpNavQ();
  if(nav){
   const path=location.pathname.replace(/\/+$/,"");let newDone=false;
   for(const a of nav.querySelectorAll("a[href],button")){
@@ -17032,7 +17033,7 @@ function wingScan(force){
 function wingSync(){
  if(!document.body)return;
  try{
-  const nav=document.querySelector("nav:has(ms-nav-items-v2)"),pre={H:{},pos:new Map(),sz:new Map(),nav,navW:nav?nav.getBoundingClientRect().width:0};
+  const nav=lmpNavQ(),pre={H:{},pos:new Map(),sz:new Map(),nav,navW:nav?nav.getBoundingClientRect().width:0};
   for(const sd of["l","r"]){const H=wingHosts(sd);pre.H[sd]=H;if(H&&!pre.pos.has(H.host)){pre.pos.set(H.host,getComputedStyle(H.host).position);const r=H.host.getBoundingClientRect();pre.sz.set(H.host,{w:r.width,h:r.height,sh:H.host.scrollHeight})}}
   wingPre=pre;
  }catch(e){wingPre=null}
@@ -17087,7 +17088,7 @@ function navWideSync(force){
  if(!NW)NW={t:0,w:0,key:""};
  if(!force&&now-NW.t<900)return;
  NW.t=now;
- const nav=look.side.on?document.querySelector("nav:has(ms-nav-items-v2)"):null;
+ const nav=look.side.on?lmpNavQ():null;
  if(!nav){if(R.hasAttribute("data-lmp-navw")||document.querySelector("[data-lmp-nw]"))navWideClear();return}
  const tgt=look.side.w||226;
  const nkey=r=>[innerWidth,innerHeight,tgt,Math.round(r.width),Math.round(r.left),R.hasAttribute("data-lmp-navw")?1:0,document.querySelectorAll("[data-lmp-nw]").length].join("|");
@@ -17142,7 +17143,7 @@ function navWideSync(force){
 function qaShift(){
  const qa=document.querySelector(".lmp-qa");if(!qa)return;
  let nx=0;
- const nav=look.side.on?document.querySelector("nav:has(ms-nav-items-v2)"):null;
+ const nav=look.side.on?lmpNavQ():null;
  if(nav){
   const r=nav.getBoundingClientRect();
   if(r.width>=120&&r.right>16&&r.left<innerWidth*.5&&getComputedStyle(nav).visibility!=="hidden"){
@@ -17443,7 +17444,7 @@ function lfTagNav(nav,img){
 }
 function lfScan(){
  const img=look.side.nav.img,want=Object.keys(img).length;
- const named=lfTagNav(want?document.querySelector("nav:has(ms-nav-items-v2)"):null,img);
+ const named=lfTagNav(want?lmpNavQ():null,img);
  for(const e of document.querySelectorAll("[data-lmp-nk]"))if(!named.has(e))e.removeAttribute("data-lmp-nk");
  const R=look.rp,rn=R.imgs.length,marked=new Set();
  if(R.model||rn){
@@ -20695,7 +20696,7 @@ function pvHistDom(){
 /* chọn đoạn cần thấy trong xem trước menu: "top" (tên, ảnh bìa) hoặc "items" (các nút) */
 function pvFocus(at){if(PV.mode==="nav"&&Date.now()-(PV.ut||0)<60000)return;PV.focus=at;if(PV.mode!=="nav")pvSet("nav");else pvSoon()}
 function pvNavDom(){
- const nav=document.querySelector("nav:has(ms-nav-items-v2)");
+ const nav=lmpNavQ();
  const host=nav&&(nav.closest("ms-navbar")||nav);
  if(host)PV.navKeep=host.cloneNode(true);
  if(!PV.navKeep)return h("p",{class:"lmp-lv-none"},"Mở menu trái (nút ☰) một lần để có hình xem trước.");
@@ -26525,7 +26526,7 @@ function affBaseFrom(text,extraNames){
  const sents=[];
  for(const blk of blocks){
   const bu=AFF_USER.test(blk);
-  for(const x of blk.split(/(?<=[.!?…;。])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3)){
+  for(const x of blk.replace(/([.!?…;。])\s+/g,"$1\n").split(/\n+/).map(x=>x.trim()).filter(x=>x.length>3)){
    if(sents.length>5000)break;
    const parts=x.split(/,?\s+(?:nhưng|nhưng mà|tuy nhiên|song|but|however)\s+/i);
    parts.forEach((p,i)=>sents.push({s:p,k:i<parts.length-1?.5:1,full:x,bu}));
@@ -27426,7 +27427,7 @@ const FD_EMO=["📁","💗","🌙","⭐","🌸","🍀","🔥","📚","🎭","�
 const fdPid=a=>{const m=/\/prompts\/([^/?#]+)/.exec(a&&a.getAttribute&&a.getAttribute("href")||"");return m&&m[1].toLowerCase()!=="new_chat"?m[1]:""};
 const fdTitle=a=>{let t=(a.getAttribute("title")||a.getAttribute("aria-label")||"").trim();if(!t){const c=a.cloneNode(true);for(const x of c.querySelectorAll("mat-icon,.material-symbols-outlined,.material-symbols-rounded,.material-icons,[data-lmp],button,svg"))x.remove();t=(c.textContent||"").replace(/\s+/g," ").trim()}return xpS(t,90)};
 function fdAnchors(){
- const nav=document.querySelector("nav:has(ms-nav-items-v2)")||document.querySelector("ms-navbar nav")||document.querySelector("nav");
+ const nav=lmpNavQ()||document.querySelector("ms-navbar nav")||document.querySelector("nav");
  if(!nav)return{nav:null,list:[]};
  return{nav,list:[...nav.querySelectorAll('a[href*="/prompts/"]')].filter(a=>!a.closest("[data-lmp]")&&fdPid(a))};
 }
