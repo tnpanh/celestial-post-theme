@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.120.6
+// @version      3.121.0
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -59,7 +59,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.120.6";
+const __VER="3.121.0";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1788,7 +1788,7 @@ break}return!0}As.story=[M("M7 4.5v15"),M("M5.2 6.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 
 });
 const we=46,Dr=8,Al=6,Ll=[["settings","cp_set","cài đặt","Cài đặt"],["palette","cp_pal","giao diện","Tùy chỉnh giao diện"],["ooc","cp_bolt","quick OOC","Bật / tắt bảng Quick OOC"],["top","cp_top","lên đầu",
 "Cuộn lên tin nhắn đầu tiên"],["bottom","cp_bot","xuống cuối","Cuộn xuống tin nhắn cuối cùng"],...(LITE?[]:[["sticker","cp_stk","sticker","Sticker dán lên màn hình"]]),["archive","cp_arc","phong bì","Phong bì lưu trữ — các tin\
- đã thả tim"],["feedback","cp_fb","góp ý","Hòm thư góp ý"],["studio","cp_std","studio","Studio — tùy biến giao diện sâu, preset"],["vault","cp_ph","khám phá","Khám phá — soi điện thoại, túi đồ, quà, nhật ký của nhân vật"],["cmds","cp_cmd","lệnh","Command Hub — kho lệnh, ghim lên Quick OOC"],["music","cp_mus","nhạc","Trình phát nhạc YouTube / MP3"],["fs","cp_exp","toàn màn","Tràn màn hình — ẩn thanh địa chỉ trình duyệt"],["recap","cp_mem","ký ức","Ký ức & Chuyển sinh — mốc truyện tự cập nhật, tóm tắt và sang phiên mới"],["chars","cp_gau","chỉ số","Bảng đo chỉ số nhân vật: sức khỏe, thân mật, hảo cảm, tin tưởng…"],["book","cp_book","xuất sách","Xuất truyện thành sách lật trang"],["kao","cp_kao","kaomoji","Kaomoji — chèn biểu cảm kèm ngữ điệu ẩn cho nhân vật"],["find","search","tìm tin","Tìm trong chat — không cần dấu (Ctrl+Shift+F)"],["mask","eye","ngụy trang","Ngụy trang — chọn tài liệu, cách che nhanh (chạm 2 / 3 lần vào tin nhắn)"]];let K=null,bt=null,Ut=!1,Ce=null,Xn=null,ei=0;const Me=(()=>{const t=R.get("lmp:fab",null);return t&&(t.s==="l"||t.s==="r")&&typeof t.y=="number"?{s:t.s,y:T(t.y,
+ đã thả tim"],["feedback","cp_fb","góp ý","Hòm thư góp ý"],["studio","cp_std","studio","Studio — tùy biến giao diện sâu, preset"],["vault","cp_ph","khám phá","Khám phá — soi điện thoại, túi đồ, quà, nhật ký của nhân vật"],["cmds","cp_cmd","lệnh","Command Hub — kho lệnh, ghim lên Quick OOC"],["music","cp_mus","nhạc","Trình phát nhạc YouTube / MP3"],["fs","cp_exp","toàn màn","Tràn màn hình — ẩn thanh địa chỉ trình duyệt"],["recap","cp_mem","ký ức","Ký ức & Chuyển sinh — mốc truyện tự cập nhật, tóm tắt và sang phiên mới"],["chars","cp_gau","chỉ số","Bảng đo chỉ số nhân vật: sức khỏe, thân mật, hảo cảm, tin tưởng…"],["book","cp_book","xuất sách","Xuất truyện thành sách lật trang"],["kao","cp_kao","kaomoji","Kaomoji — chèn biểu cảm kèm ngữ điệu ẩn cho nhân vật"],["find","search","tìm tin","Tìm trong chat — không cần dấu (Ctrl+Shift+F)"],["mask","eye","ngụy trang","Ngụy trang — chọn tài liệu, cách che nhanh (chạm 2 / 3 lần vào chỗ trống)"]];let K=null,bt=null,Ut=!1,Ce=null,Xn=null,ei=0;const Me=(()=>{const t=R.get("lmp:fab",null);return t&&(t.s==="l"||t.s==="r")&&typeof t.y=="number"?{s:t.s,y:T(t.y,
 0,1)}:{s:"r",y:.56}})(),zo=()=>10,Ir=()=>Math.max(zo(),innerHeight-we-10),ni=t=>t==="l"?Dr:Math.max(Dr,innerWidth-we-Dr);function Yn(t,e,n){K&&(K.classList.toggle("is-snap",!!n),K.style.setProperty("left",Math.round(t)+"px"),K.style.setProperty(
 "top",Math.round(e)+"px"),Ce={left:Math.round(t),top:Math.round(e)},n&&setTimeout(()=>K&&K.classList.remove("is-snap"),360))}function oi(t){Yn(ni(Me.s),T(Me.y*innerHeight-we/2,zo(),Ir()),t),ei=innerWidth}function zr(){const t=Ce.left+we/2,e=t<
 innerWidth/2?"l":"r",n=T(Ce.top,zo(),Ir());Me.s=e,Me.y=(n+we/2)/innerHeight,R.set("lmp:fab",{s:e,y:+Me.y.toFixed(4)}),K.dataset.side=e,Yn(ni(e),n,!0)}function ri(){if(!bt||!K)return;const t=K.getBoundingClientRect(),e=Math.min(292,innerWidth-
@@ -3069,6 +3069,28 @@ function guard(fn,tag){return function(){try{return fn.apply(this,arguments)}cat
    Các vòng quét (chỉ số, Khám phá, chữ đậm/nghiêng, lời thoại, emoji, hảo cảm, tìm tin) so số đời thay vì đọc lại textContent của mọi lượt
    → chat dài trăm tin, mỗi nhịp quét chỉ đụng tới lượt vừa đổi. Phần tử do theme tự chèn (có data-lmp) không tính là "đổi".
    Trình duyệt không có MutationObserver → TD.on() = false, các vòng quét tự quay về cách so chữ cũ. */
+/* v3.121 · HỘP QUAN SÁT TRUNG TÂM — một MutationObserver duy nhất (childList + characterData trên cả trang) phát cho các tính năng đăng ký:
+   đánh dấu lượt đổi, hướng chữ, icon trong chữ, hảo cảm, bộ kiểm tra tương thích. Trước đây mỗi tính năng tự gắn một bộ quan sát
+   theo dõi cả trang → mỗi chữ AI viết ra bị 5 bộ cùng ghi nhận. Mỗi tính năng nhận đúng loại thay đổi như trước (lỗi của một
+   tính năng không chặn tính năng khác). flush() = đọc ngay các thay đổi còn chờ và phát cho TẤT CẢ (không giành mất của ai). */
+const OBH=(()=>{
+ const subs=new Set();let mo=null;
+ const fire=ms=>{if(!subs.size)return;let bd=null;
+  for(const s of [...subs]){
+   let L=ms;
+   if(s.body){if(!bd){const H=document.head,R=document.documentElement;bd=ms.filter(m=>m.target!==R&&!(H&&(m.target===H||H.contains(m.target))))}L=bd}
+   if(s.cl)L=L.filter(m=>m.type==="childList");
+   if(!L.length)continue;
+   try{s.f(L)}catch(e){try{Rt(e)}catch(x){}}
+  }};
+ const ensure=()=>{if(mo)return true;if(typeof MutationObserver!=="function"||!document.documentElement)return false;
+  try{mo=new MutationObserver(fire);mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true});return true}catch(e){mo=null;return false}};
+ return{
+  on(f,o){if(!ensure())return null;o=o||{};const s={f,cl:!!o.childOnly,body:!!o.body,name:o.name||""};subs.add(s);return{off(){subs.delete(s)}}},
+  flush(){if(!mo)return;try{const r=mo.takeRecords();if(r.length)fire(r)}catch(e){}},
+  list:()=>[...subs].map(s=>s.name||"?"),
+  stop(){try{mo&&mo.disconnect()}catch(e){}mo=null;subs.clear()}};
+})();
 const TD=(()=>{
  const gen=new WeakMap();let mo=null,on=false,n=0;
  const own=x=>x&&x.nodeType===1&&x.hasAttribute("data-lmp");
@@ -3080,13 +3102,13 @@ const TD=(()=>{
   }};
  function start(){
   if(on||typeof MutationObserver!=="function"||!document.body)return on;
-  try{mo=new MutationObserver(take);mo.observe(document.body,{childList:true,subtree:true,characterData:true});on=true;
-   St(()=>{try{mo&&mo.disconnect()}catch(e){}mo=null;on=false})}catch(e){on=false}
+  try{mo=OBH.on(take,{body:true,name:"đánh dấu lượt"});on=!!mo;
+   St(()=>{try{mo&&mo.off()}catch(e){}mo=null;on=false;OBH.stop()})}catch(e){on=false}
   return on;
  }
  return{start,on:()=>on,gen:t=>gen.get(t)||0,
   /* gom ngay các thay đổi còn chờ (vd. vừa tự bọc chữ) để số đời đọc ra là mới nhất */
-  sync(){if(mo)try{const r=mo.takeRecords();if(r.length)take(r)}catch(e){}}};
+  sync(){if(mo)OBH.flush()}};
 })();
 const tdSig=(t,fb)=>TD.on()?"g"+TD.gen(t):fb();
 
@@ -12824,7 +12846,7 @@ function stDirChk(p){
 let stDirMO=null;
 function stDirWatch(){
  if(stDirMO||typeof MutationObserver!=="function")return;
- stDirMO=new MutationObserver(ms=>{
+ stDirMO=OBH.on(ms=>{
   for(const m of ms){
    const tg=m.type==="characterData"?m.target.parentElement:null;
    if(tg){const q=tg.closest("p,li");if(q)stDirChk(q);continue}
@@ -12836,10 +12858,9 @@ function stDirWatch(){
     else{const q=n.closest("p,li");if(q)stDirChk(q)}
    }
   }
- });
- stDirMO.observe(document.body,{childList:true,subtree:true,characterData:true});
+ },{body:true,name:"hướng chữ"});
  for(const x of document.querySelectorAll("ms-chat-turn p, ms-chat-turn li"))stDirChk(x);
- St(()=>{try{stDirMO.disconnect()}catch(e){}stDirMO=null});
+ St(()=>{try{stDirMO&&stDirMO.off()}catch(e){}stDirMO=null});
 }
 function stGenEnd(){try{return bgS.genEnd||0}catch(e){return 0}}
 const stTS=new WeakMap();
@@ -19551,7 +19572,7 @@ function cpScan(){
 function cpQueue(){if(!cpT)cpT=setTimeout(()=>afterPaint("cpScan",cpScan),120)}
 function cpStart(){
  if(!document.documentElement){setTimeout(cpStart,50);return}
- const mo=new MutationObserver(l=>{cpNote(l);if(cpDirty.size||cpOutside)cpQueue()});mo.observe(document.documentElement,{childList:true,subtree:true});
+ OBH.on(l=>{cpNote(l);if(cpDirty.size||cpOutside)cpQueue()},{childOnly:true,name:"tương thích"});
  cpFixApply();cpQueue();
  const t0=setTimeout(()=>{cpFixFetch(false);afterPaint("cpNear",()=>{cpNear();cpQueue()})},3000);
  const i1=setInterval(()=>{if(document.hidden)return;afterPaint("cpNear",()=>{cpNear();cpQueue()});cpFixFetch(false)},5000);
@@ -19998,7 +20019,7 @@ function cpiWalk(root){
 }
 const cpiQ=new Set();let cpiT=0;
 function cpiQueue(n){const el=n.nodeType===1?n:n.parentElement;if(!el||!el.closest)return;const sc=el.closest(CPI_SCOPE)||(el.matches&&el.matches(CPI_SCOPE)?el:null)||(el.querySelector&&el.querySelector(CPI_SCOPE));if(!sc)return;cpiQ.add(n);if(!cpiT)cpiT=requestAnimationFrame(()=>{cpiT=0;const a=[...cpiQ];cpiQ.clear();for(const x of a)if(x.isConnected)try{cpiWalk(x)}catch(e){}})}
-function cpiStart(){try{if(cpiStart.mo||!document.body)return;cpiStart.mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")cpiQueue(m.target);else for(const n of m.addedNodes)cpiQueue(n)}});cpiStart.mo.observe(document.body,{childList:!0,subtree:!0,characterData:!0});St(()=>{try{cpiStart.mo&&cpiStart.mo.disconnect()}catch(e){}cpiStart.mo=null});document.querySelectorAll(CPI_SCOPE).forEach(cpiWalk)}catch(e){}}
+function cpiStart(){try{if(cpiStart.mo||!document.body)return;cpiStart.mo=OBH.on(ms=>{for(const m of ms){if(m.type==="characterData")cpiQueue(m.target);else for(const n of m.addedNodes)cpiQueue(n)}},{body:true,name:"icon trong chữ"});St(()=>{try{cpiStart.mo&&cpiStart.mo.off()}catch(e){}cpiStart.mo=null});document.querySelectorAll(CPI_SCOPE).forEach(cpiWalk)}catch(e){}}
 const CPI_CSS=`
 html body .lmp-ci{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;vertical-align:-.24em;line-height:1;flex:none}
 html body .lmp-ci>svg{width:100%;height:100%;overflow:visible}
@@ -26637,15 +26658,14 @@ function affHideIn(root){
 }
 let affMO=null;
 function affTagWatch(on){
- if(!on){if(affMO){try{affMO.disconnect()}catch(e){}affMO=null}return}
- if(affMO||typeof MutationObserver!=="function"||!document.body)return;
- affMO=new MutationObserver(ms=>{
+ if(!on){if(affMO){try{affMO.off()}catch(e){}affMO=null}return}
+ if(affMO||!document.body)return;
+ affMO=OBH.on(ms=>{
   let hit=null;
   for(const m of ms){const nd=m.type==="characterData"?m.target:m.addedNodes[0];if(!nd)continue;const tx=nd.nodeType===3?nd.data:nd.nodeType===1?(nd.textContent||""):"";if(tx.indexOf("AFF")<0)continue;const e=nd.nodeType===1?nd:nd.parentElement;const t=e&&e.closest&&e.closest("ms-chat-turn");if(t){hit=t;break}}
   if(hit)try{affHideIn(hit)}catch(e){}
- });
- affMO.observe(document.body,{childList:true,subtree:true,characterData:true});
- St(()=>{try{affMO&&affMO.disconnect()}catch(e){}affMO=null});
+ },{body:true,name:"hảo cảm"});
+ St(()=>{try{affMO&&affMO.off()}catch(e){}affMO=null});
 }
 /* --- chỉ thị ẩn gắn vào tin gửi đi (chỉ khi bật "AI chấm bằng thẻ ẩn") — 1 dòng, bắt đầu bằng "(OOC — [LMP]" nên được giấu như mọi lệnh ẩn khác --- */
 function affBeforeSend(){
@@ -27234,7 +27254,7 @@ async function fsGo(i){
 
 /* ============================================================================
    4 · NGỤY TRANG — phủ một trang tài liệu nghiêm túc lên màn hình chat
-   Che nhanh: chạm 2 hoặc 3 lần liên tiếp vào một tin nhắn (chọn trong bảng), Ctrl+Shift+X, hoặc nút che nhanh.
+   Che nhanh: chạm 2 hoặc 3 lần liên tiếp vào chỗ trống bất kỳ (chọn trong bảng), Ctrl+Shift+X, hoặc nút che nhanh.
    Thoát: chạm đúng số lần đó lên trang tài liệu, Ctrl+Shift+X, hoặc ⋮ → Trở lại.
    Trang tài liệu cố ý KHÔNG mang màu theme: trông như một file văn phòng / ghi chú thường.
    ========================================================================== */
@@ -27348,7 +27368,7 @@ function mkPanel(fromDoc){
   const how=h("div",{class:"lmp-mk-how"},
    rowSeg("Che nhanh",[[0,"Tắt"],[2,"Chạm 2 lần"],[3,"Chạm 3 lần"]],()=>MK.tap,v=>{MK.tap=v;mkSave()}),
    rowSeg("Kiểu tài liệu",[["office","Văn phòng .docx"],["plain","Ghi chú thuần"]],()=>MK.st,v=>{MK.st=v;mkSave();paint()}),
-   xc("p","lmp-mk-note","Chạm nhanh liên tiếp lên chữ của một tin nhắn là tài liệu phủ kín màn hình. Chạm đúng số lần đó lên trang tài liệu để quay lại. Máy tính: Ctrl+Shift+X."));
+   xc("p","lmp-mk-note","Chạm nhanh liên tiếp vào chỗ trống bất kỳ (chữ tin nhắn, nền chat, thanh tiêu đề…) là tài liệu phủ kín màn hình; chạm lên nút hay ô nhập thì không tính. Chạm đúng số lần đó lên trang tài liệu để quay lại. Máy tính: Ctrl+Shift+X."));
   /* thư viện */
   const tabs=h("div",{class:"lmp-mk-tabs",role:"tablist"});
   for(const[k,n]of MK_CAT){const c=k==="own"?MK.own.length:MK_TPL.filter(x=>(x.cat||"study")===k).length;const b=h("button",{type:"button",role:"tab",class:MKS.cat===k?"is-on":""},n,xc("small","",String(c)));b.addEventListener("click",()=>{MKS.cat=k;paint()});tabs.append(b)}
@@ -27379,7 +27399,8 @@ function mkEdit(ed){
   [j("chép tài liệu mẫu đang chọn","",()=>{const d=mkGet(MK.cur);b.value=b.value.trim()?b.value.replace(/\s+$/,"")+"\n\n"+d.b:d.b;if(!t.value)t.value=d.t;if(!sb.value)sb.value=d.sub||""}),h("span",{class:"lmp-sp"}),j("hủy","",()=>mkPanel()),
    j("lưu","primary",()=>{const v={id:ed.id||"o"+uid(),t:xpS(t.value,80)||"Tài liệu của tôi",sub:xpS(sb.value,40),b:String(b.value||"").slice(0,80000)};const i=MK.own.findIndex(x=>x.id===v.id);if(i>=0)MK.own[i]=v;else MK.own.unshift(v);MK.own=MK.own.slice(0,40);MK.cur=v.id;mkSave();toast("Đã lưu “"+v.t+"”.");mkPanel()})],true);
 }
-/* chạm 2 / 3 lần liên tiếp vào tin nhắn → che; chạm đúng số lần đó lên tài liệu → bỏ che */
+/* chạm 2 / 3 lần liên tiếp vào chỗ trống bất kỳ (tin nhắn, nền, thanh tiêu đề…) → che; chạm đúng số lần đó lên tài liệu → bỏ che */
+const MK_TAP_NO="[data-lmp-hdr] :is(h1,h2,[class*=title]),textarea,label,summary,option,video,audio,iframe,[data-lmp]:not(.lmp-st-wall):not(.lmp-root),.cdk-overlay-container,[role=dialog],[role=menu],[role=listbox],[role=slider],[role=switch],[role=tab],ms-prompt-input-wrapper,ms-prompt-box,[data-lmp-dock],footer,mat-slider,mat-slide-toggle,mat-select,.mat-mdc-slider";
 function mkTapBind(){
  const T={n:0,t:0,x:0,y:0,dx:0,dy:0};
  const SKIP="button,a,textarea,input,select,[contenteditable],[role=button],ms-chat-turn-options,.actions-container,.lmp-ctl,.lmp-stc,mat-icon,ms-thought-chunk";
@@ -27389,7 +27410,7 @@ function mkTapBind(){
   const tg=ev.target;if(!tg||!tg.closest)return;
   const onDoc=MKS.on&&MKS.el&&MKS.el.contains(tg);
   if(onDoc){if(tg.closest("button,.lmp-mkd-top,.lmp-mkd-menu"))return}
-  else{if(MKS.on||!tg.closest("ms-chat-turn")||tg.closest(SKIP)||tg.closest("ms-chat-turn textarea"))return}
+  else{if(MKS.on||tg.closest(SKIP)||tg.closest(MK_TAP_NO))return} /* v3.121 · chạm ở bất kỳ chỗ trống nào (tin nhắn, nền chat, thanh tiêu đề trống…), trừ nút / ô nhập / bảng của theme */
   if(Math.hypot(ev.clientX-T.dx,ev.clientY-T.dy)>12){T.n=0;return} /* đang vuốt / cuộn */
   const now=E();
   if(now-T.t>420||Math.hypot(ev.clientX-T.x,ev.clientY-T.y)>40)T.n=0;
@@ -27574,7 +27595,7 @@ function nxSec(){
 function nxSec2(){
  return sec("Tìm tin · ngụy trang","search",
   h("div",{class:"lmp-acts"},j("tìm trong chat","is-sm",()=>{closeDrawer();fsOpen()}),j("ngụy trang…","is-sm",()=>{closeDrawer();mkPanel()})),
-  h("p",{class:"lmp-hint2"},"Tìm trong chat: nút nổi → “tìm tin” hoặc Ctrl+Shift+F. Ngụy trang: chạm 2 / 3 lần vào tin nhắn (chọn trong bảng Ngụy trang) hoặc Ctrl+Shift+X; trên Mac dùng ⌘ thay Ctrl."));
+  h("p",{class:"lmp-hint2"},"Tìm trong chat: nút nổi → “tìm tin” hoặc Ctrl+Shift+F. Ngụy trang: chạm 2 / 3 lần vào chỗ trống bất kỳ (chọn trong bảng Ngụy trang) hoặc Ctrl+Shift+X; trên Mac dùng ⌘ thay Ctrl."));
 }
 /* thẻ trong bảng Cài đặt (nút nổi → cài đặt): bật / tắt thanh hảo cảm, AI chấm, thu gọn */
 function nxSetCards(){
@@ -27757,6 +27778,7 @@ function nxFillOff(){const e=NXB.el;NXB.el=null;if(!e)return;try{NXB.h0?e.style.
    Bản trước tự đưa vị trí cuộn của trang / .layout-main về 0 mỗi 1 giây kể cả khi không có khoảng trống
    → có lúc chặn luôn việc kéo xuống cuối. Giờ: không trống thì không đụng gì. */
 function nxUnshift(){
+ if(uiBusy())return; /* v3.121 · đang chạm / vuốt / trang còn trôi → không đụng vị trí cuộn */
  const vv=window.visualViewport;
  if(nxTyping()||(vv&&innerHeight-vv.height>80)){if(NXB.el)nxFillOff();return}
  const D=document.querySelector("[data-lmp-dock]");if(!D)return;
@@ -27794,6 +27816,7 @@ function nxUnshift(){
    Giờ thanh được kéo lên (lề trên âm) cho tới sát thanh hảo cảm, nên cuộn lên chạm thanh là hết. Chỉ khi phía trên thật sự trống. */
 const NXO={el:null,e:0,key:""};
 function nxOlder(){
+ if(uiBusy())return; /* v3.121 · không đổi lề / bù vị trí khi bạn đang lướt (kể cả lúc trang còn trôi theo đà) */
  const B=document.querySelector(".lmp-older");
  if(NXO.el&&NXO.el!==B){try{NXO.el.style.removeProperty("margin-top")}catch(x){}NXO.el=null;NXO.e=0}
  if(!B||!B.isConnected||!(B.offsetHeight>0))return;
@@ -27822,6 +27845,7 @@ let nxUnT=0;const nxUnSoon=()=>{clearTimeout(nxUnT);nxUnT=setTimeout(()=>{try{nx
 /* mục chẩn đoán: đáy màn hình */
 function nxDiag(){
  const o=["\n== ĐÁY MÀN HÌNH (v3.119.7) =="];
+ try{o.push("quan sát trung tâm: "+OBH.list().length+" tính năng dùng chung 1 bộ ("+OBH.list().join(", ")+")")}catch(e){}
  o.push("chống zoom: đã trả về 100% "+NZ.n+" lần | tỉ lệ hiện tại "+(window.visualViewport?visualViewport.scale.toFixed(2):"-")+(NZ.pinch?" (bạn đang tự phóng to)":""));
  o.push("sửa đáy: "+(NXB.note||"chưa cần")+(NXB.el?" (đang giữ)":"")+" | thanh Đã ẩn kéo lên: "+NXO.e+"px");
  try{
