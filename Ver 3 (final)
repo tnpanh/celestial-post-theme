@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.13
+// @version      3.123.14
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.13";
+const __VER="3.123.14";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1439,7 +1439,8 @@ function lmpModeSeg(after,bare){
  seg.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;lmpModeSet(b.dataset.v);paint();try{after&&after()}catch(x){}});
  paint();
  const hint=p("p",{class:"lmp-hint2"},"Tự động = theo AI Studio. Chọn Sáng hoặc Tối để ép riêng cho theme (AI Studio cũng đổi theo).");
- return p("div",{class:"lmp-modebox"},bare?p("span",{class:"lmp-lb"},"Chế độ sáng / tối"):p("div",{class:"lmp-sec lmp-sec-first"},"chế độ ",p("small",{},"tự động · sáng · tối")),seg,hint);
+ let ms=null;try{ms=globalThis.__lmpMsUi&&globalThis.__lmpMsUi()}catch(x){}
+ return p("div",{class:"lmp-modebox"},bare?p("span",{class:"lmp-lb"},"Chế độ sáng / tối"):p("div",{class:"lmp-sec lmp-sec-first"},"chế độ ",p("small",{},"tự động · sáng · tối")),seg,hint,...(ms?[ms]:[]));
 }
 
 function XFONT(){
@@ -1474,7 +1475,7 @@ function XFONT(){
   mk("ubuntu-mono","Ubuntu Mono","","Ubuntu+Mono:wght@400;700",MO),
   mk("overpass-mono","Overpass Mono","","Overpass+Mono:wght@400;600;700",MO)]);
 }
-function Qe(){const t=document.documentElement;if(!t)return;lmpModeSync();lmpPhoneSync();const e=zn(B.palette),n=lmpWant(),o=Ds(va(e,n),n),a=t.style;for(const l in o)a.setProperty(l,o[l],"important");a.setProperty("color-scheme",lmpCsVal(n),"important")/* v3.118.30 · chặn trình duyệt ép tối trang sáng */;lmpSchemeLock(n);const r=sr("body",B.body),s=sr("head",B.head),i=sr("code",B.code);a.setProperty("--font-ui",r.stack,"important"),a.setProperty("--font-display",s.stack,"important"),a.setProperty("--font-code",i.stack,"importan\
+function Qe(){const t=document.documentElement;if(!t)return;lmpModeSync();lmpPhoneSync();try{globalThis.__lmpMs&&globalThis.__lmpMs(lmpWant())}catch(x){}const e=zn(B.palette),n=lmpWant(),o=Ds(va(e,n),n),a=t.style;for(const l in o)a.setProperty(l,o[l],"important");a.setProperty("color-scheme",lmpCsVal(n),"important")/* v3.118.30 · chặn trình duyệt ép tối trang sáng */;lmpSchemeLock(n);const r=sr("body",B.body),s=sr("head",B.head),i=sr("code",B.code);a.setProperty("--font-ui",r.stack,"important"),a.setProperty("--font-display",s.stack,"important"),a.setProperty("--font-code",i.stack,"importan\
 t"),ne(a),t.setAttribute("data-lmp-theme",e.id),t.setAttribute("data-lmp-mode",n?"dark":"light"),So(),avApply(),La=n,hn(r),hn(s),hn(i)}function Hs(){const t=()=>{lmpModeSync();const o=Ca();if(B.mode==="auto"){try{Yt.set("lmp:mode",o?"dark":"light")}catch(a){}}lmpWant()!==La&&
 Qe()},e=new MutationObserver(t),n={attributes:!0,attributeFilter:["class"]};e.observe(document.documentElement,n),document.body&&e.observe(document.body,n),St(()=>e.disconnect()),t()}const Eo=[];function Ws(t){if(typeof GM_addStyle=="functi\
 on")try{const n=GM_addStyle(t);n&&Eo.push(n);return}catch(n){}try{const n=new CSSStyleSheet;n.replaceSync(t),document.adoptedStyleSheets=[...document.adoptedStyleSheets,n],Eo.push(n);return}catch(n){}const e=()=>{const n=document.createElement(
@@ -3353,6 +3354,7 @@ function imgPrune(){
  for(const f of FL)if(f.src)mark(f.src);
  for(const pr of presets)eachSrc(pr.look,mark);
  if(meta&&meta.chatBase)eachSrc(normLook(meta.chatBase.look),mark);
+ try{for(const x of[MS.L,MS.D])if(x&&x.look)eachSrc(normLook(x.look),mark)}catch(e){}
  let ch=false;for(const id of Object.keys(imgs))if(!used.has(id)){delete imgs[id];ch=true}
  if(ch)saveImgs(true);
 }
@@ -8977,7 +8979,7 @@ async function lookResetAll(after){
  if(!bk&&!(await Ti({title:"Không lưu được bản sao",text:"Máy hết chỗ lưu nên không tạo được preset dự phòng. Nếu đặt lại, giao diện hiện tại sẽ mất (trừ khi bạn đã có preset hoặc mã của nó).",ok:"vẫn đặt lại",danger:true})))return;
  const av=look.av?JSON.parse(JSON.stringify(look.av)):{user:null,ai:null};
  try{applyUi({palette:_n.palette,body:_n.body,head:_n.head,code:_n.code,size:_n.size,lh:_n.lh,ls:_n.ls,pg:_n.pg,custom:_n.custom})}catch(e){Rt(e)}
- try{lmpModeSet("auto")}catch(e){Rt(e)}
+ try{msHold(()=>lmpModeSet("auto"))}catch(e){Rt(e)}
  try{sset("refine",true);rfApply()}catch(e){Rt(e)}
  look=keepPerf(normLook(null));look.av=av;
  try{roleSnapTake()}catch(e){Rt(e)}
@@ -27027,6 +27029,70 @@ function gnBind(){
  St(()=>{try{gnFlush()}catch(e){}});
 }
 function gnSet(v){GN.on=!!v;sset("gn:on",GN.on);if(!GN.on)gnFlush()}
+/* ---------- v3.123.14 · TÙY CHỈNH RIÊNG CHO CHẾ ĐỘ SÁNG / TỐI ----------
+   Mỗi chế độ giữ một bộ: bảng màu & font (ui), toàn bộ giao diện (look), màu nền khung chat / thanh / nút.
+   Đổi chế độ → cất bộ đang dùng vào ô của chế độ cũ, nạp ô của chế độ mới (như áp preset). Không timer, chỉ chạy khi chế độ thật sự đổi.
+   Lần đầu: cả hai ô = bộ hiện tại. Tắt = dùng chung một bộ như cũ. */
+const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:v.on!==false,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
+const msSave=()=>sset("msplit",{on:MS.on,last:MS.last,L:MS.L,D:MS.D});
+let msBusy=false,msT=0;
+const msKey=()=>{try{return lmpWant()?"D":"L"}catch(e){return""}};
+const msClone=v=>JSON.parse(JSON.stringify(v));
+function msSnap(){return{ui:snapshotUi(),look:msClone(look),nx:{cbg:msClone(CBG),bbg:msClone(BBG),btn:msClone(BTN)}}}
+function msLoad(s){
+ if(!s)return;
+ msBusy=true;
+ try{
+  if(s.ui)try{applyUi(s.ui)}catch(e){Rt(e)}
+  if(s.look){look=keepPerf(normLook(msClone(s.look)));saveLook(true);try{roleSnapTake()}catch(e){}if(inited){try{avSync(true)}catch(e){}try{applyLook()}catch(e){Rt(e)}}}
+  const x=s.nx||{};
+  if(x.cbg&&typeof x.cbg==="object"){Object.assign(CBG,x.cbg);try{cbgApply()}catch(e){}}
+  if(x.bbg&&typeof x.bbg==="object"){BBG.hdr=bbgNorm(x.bbg.hdr);BBG.dock=bbgNorm(x.bbg.dock);BBG.cur=x.bbg.cur==="dock"?"dock":"hdr";try{bbgApply()}catch(e){}}
+  if(x.btn&&typeof x.btn==="object"){BTN.hdr=btnNorm(x.btn.hdr);BTN.dock=btnNorm(x.btn.dock);BTN.cur=x.btn.cur==="dock"?"dock":"hdr";BTN.run=x.btn.run!==false;BTN.rt=btnRtNorm(x.btn.rt);try{btnApply()}catch(e){}}
+ }finally{msBusy=false}
+}
+/* gọi từ Qe() (mỗi lần tô lại bảng màu) với chế độ sắp áp */
+function msHook(dark){
+ if(!MS.on||msBusy)return;
+ const k=dark?"D":"L";
+ if(!MS.last||!MS.L||!MS.D){const sn=msSnap();MS.L=MS.L||sn;MS.D=MS.D||msClone(sn);MS.last=k;msSave();return}
+ if(k===MS.last)return;
+ /* chống đổi qua đổi lại liên tục (giao diện ép chế độ) */
+ if(E()-msT<1200)return;
+ msT=E();
+ try{MS[MS.last]=msSnap()}catch(e){Rt(e);return}
+ MS.last=k;
+ try{msSave()}catch(e){}
+ msLoad(MS[k]);
+ try{if(document.querySelector(".lmp-sd"))setTimeout(()=>{try{renderPane()}catch(e){}},0)}catch(e){}
+}
+/* chạy fn mà không đổi bộ (vd “Về giao diện gốc” tự đặt chế độ Tự động): bộ hiện tại thuộc về chế độ sau khi chạy */
+function msHold(fn){msBusy=true;try{fn()}finally{msBusy=false;if(MS.on){MS.last=msKey()||MS.last;try{msSave()}catch(e){}}}}
+function msUi(){
+ const box=h("div",{class:"lmp-col lmp-ms","data-lmp":""});
+ const NM={L:"☀ sáng",D:"☾ tối"};
+ const paint=()=>{
+  const k=msKey()||"L",o=k==="L"?"D":"L";
+  box.replaceChildren(
+   rowSwitch("Tùy chỉnh riêng cho sáng / tối","Bật: chỉnh ở chế độ nào chỉ đổi chế độ đó (màu, hình nền, bong bóng, thanh, font…). Tắt: dùng chung một bộ cho cả hai.",()=>MS.on,v=>{
+    MS.on=v;
+    if(v){const sn=msSnap();MS.L=sn;MS.D=msClone(sn);MS.last=msKey()||"L";toast("Đã tách riêng: hai chế độ bắt đầu bằng bộ hiện tại.")}
+    else toast("Đã dùng chung một bộ cho cả sáng và tối.");
+    msSave();paint()}),
+   MS.on?h("div",{class:"lmp-wall-btns"},
+    j("chép "+NM[k]+" → "+NM[o],"is-sm",async()=>{
+     if(!(await Ti({title:"Chép sang chế độ "+NM[o].slice(2)+"?",text:"Bộ tùy chỉnh của chế độ "+NM[o].slice(2)+" sẽ được thay bằng bộ đang dùng.",ok:"chép"})))return;
+     MS[k]=msSnap();MS[o]=msClone(MS[k]);msSave();toast("Đã chép bộ "+NM[k].slice(2)+" sang chế độ "+NM[o].slice(2)+".")}),
+    j("chép "+NM[o]+" → "+NM[k],"is-sm",async()=>{
+     if(!MS[o]){toast("Chưa có bộ của chế độ "+NM[o].slice(2)+".");return}
+     if(!(await Ti({title:"Lấy bộ của chế độ "+NM[o].slice(2)+"?",text:"Bộ đang dùng ("+NM[k].slice(2)+") sẽ được thay bằng bộ của chế độ "+NM[o].slice(2)+".",ok:"lấy"})))return;
+     const t=msClone(MS[o]);msLoad(t);MS[k]=msClone(t);msSave();toast("Đã lấy bộ "+NM[o].slice(2)+" cho chế độ "+NM[k].slice(2)+".");try{renderPane()}catch(e){}})):null,
+   MS.on?h("p",{class:"lmp-hint2"},"Đang chỉnh bộ của chế độ "+NM[k].slice(2)+". Preset áp vào chế độ đang dùng. Nhạc, lệnh, nhân vật, sticker… vẫn dùng chung."):null);
+ };
+ paint();
+ return box;
+}
+try{globalThis.__lmpMs=msHook;globalThis.__lmpMsUi=msUi}catch(e){}
 function nxInit(){
  nxCss();
  try{cbgCss();cbgMark()}catch(e){Rt(e)}
