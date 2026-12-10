@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.119.3
+// @version      3.119.4
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.119.3";
+const __VER="3.119.4";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -25918,7 +25918,7 @@ function affBoard(cid,make){
  if(!b||typeof b!=="object"||Array.isArray(b)){if(!make)return null;b=affStore[cid]={v:1,base:0,bSrc:"",bWhy:"",bK:"none",mask:"",siSig:"",t:{},up:E()}}
  if(!b.t||typeof b.t!=="object"||Array.isArray(b.t))b.t={};
  /* v3.119.2 · công thức đọc System instructions mới → đọc lại khởi điểm (trừ khi bạn đặt tay) */
- if(b.v!==2){b.v=2;if(b.bSrc!=="man")b.bSrc=""}
+ if(b.v!==3){b.v=3;if(b.bSrc!=="man")b.bSrc=""}
  return b;
 }
 /* điểm hiện tại = điểm khởi đầu + lần lượt từng lượt (thẻ AI = số tuyệt đối, ước lượng = cộng/trừ, có hãm khi gần hai đầu thang) */
@@ -25975,40 +25975,58 @@ function affSentW(s,names){
  if(/^\s*[\[【(]/.test(s)||slashes>=2||AFF_TROPE.test(s))w*=.15;
  return{w,u};
 }
+/* v3.119.4 · từ ngữ tận tụy / si mê / phục tùng / bám người: rõ ràng là yêu, dù câu không gọi tên user */
+const AFF_DEVOTE=affRx("yêu đến(?: mức)?|yêu (?:say mê|điên cuồng|cuồng nhiệt|mù quáng|chết đi sống lại)|tôn thờ|phục tùng|chó liếm|liếm cẩu|bám (?:người|lấy|riết)|dính người|thuộc về (?:cô|anh|em|nàng|chàng|người đó|\\{\\{\\s*user\\s*\\}\\})|đánh mất bản ngã|khao khát (?:được|cảm giác)|được .{0,30}sở hữu|chiếm hữu|ghen tuông|yandere|obsess\\p{L}*|clingy|devotion|devoted|worship\\p{L}*|skin[- ]?hunger|đói khát đụng chạm|bao nuôi|sẵn sàng (?:hy sinh|vứt bỏ|từ bỏ)|si mê|mê muội|cuồng si|nghiện (?:cô|anh|em|nàng|chàng)|không thể sống thiếu|lẽ sống");
+const AFF_SUBJ=/^\s*(?:[-*•\d.)]+\s*)?(?:cậu|anh|hắn|cô|nàng|chàng|gã|y|anh ấy|cô ấy|cậu ấy|he|she|they)\b/i;
+const AFF_QUOTE=/^\s*["“'‘「『(]|["“”].{12,}["“”]|^\s*(?:ví dụ|example|vd|e\.g)\b|(?:first message|lời mở đầu|tin nhắn đầu|đoạn mẫu|mẫu hội thoại|sample)/i;
 function affBaseFrom(text,extraNames){
  const src=nxNorm(text).replace(/\r/g,"");if(!src.trim())return null;
  const names=affCharNames(src).concat((extraNames||[]).map(x=>String(x).toLowerCase()).filter(Boolean));
- /* tách câu; trong câu có "nhưng / tuy nhiên / but", vế sau là thái độ thật nên nặng hơn */
+ /* chia khối theo dòng trống / tiêu đề; khối nào có nhắc user thì mọi câu trong khối được hiểu là nói về quan hệ với user */
+ const blocks=src.split(/\n\s*\n|\n(?=\s*(?:#|\d+(?:\.\d+)*\s*[—–-]|[A-ZÀ-Ỹ0-9 .&()—–-]{8,}$))/m);
  const sents=[];
- for(const x of src.split(/(?<=[.!?…;。])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3).slice(0,4000)){
-  const parts=x.split(/,?\s+(?:nhưng|nhưng mà|tuy nhiên|song|but|however)\s+/i);
-  parts.forEach((p,i)=>sents.push({s:p,k:i<parts.length-1?.5:1,full:x}));
+ for(const blk of blocks){
+  const bu=AFF_USER.test(blk);
+  for(const x of blk.split(/(?<=[.!?…;。])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3)){
+   if(sents.length>5000)break;
+   const parts=x.split(/,?\s+(?:nhưng|nhưng mà|tuy nhiên|song|but|however)\s+/i);
+   parts.forEach((p,i)=>sents.push({s:p,k:i<parts.length-1?.5:1,full:x,bu}));
+  }
  }
  const W={},ex={};let mask=0;
+ const hit=(k,ww,it,strong)=>{W[k]=(W[k]||0)+ww;if(!ex[k]||ww>ex[k].w)ex[k]={w:ww,s:it.full,strong}};
  for(const it of sents){
-  const s=it.s;let{w,u}=affSentW(it.full,names);w*=it.k;if(!u&&AFF_USER.test(s))u=true;
+  const s=it.s;let{w,u}=affSentW(it.full,names);w*=it.k;
+  const subj=AFF_SUBJ.test(s)||names.some(n=>s.toLowerCase().includes(n));
+  if(!u&&AFF_USER.test(s))u=true;
+  if(!u&&it.bu&&subj){u=true;w*=3}           /* câu về nhân vật, trong khối đang nói về user */
+  else if(!u&&it.bu)w*=1.6;
+  if(AFF_QUOTE.test(it.full))w*=.3;          /* lời thoại mẫu, ví dụ, tin mở đầu */
   if(AFF_MASK.test(s))mask+=w;
+  const strong=AFF_STRONG.test(s);
+  AFF_DEVOTE.lastIndex=0;const dv=AFF_DEVOTE.exec(s);
+  if(dv&&!AFF_NEG.test(s.slice(Math.max(0,dv.index-18),dv.index))&&(u||subj||it.bu))hit("love",w*1.4*(strong?1.3:1),it,strong);
   const seen=new Set();
   for(const c of AFF_SI){
-   if(seen.has(c.k)||(c.needU&&!u))continue;
+   if(seen.has(c.k)||(c.needU&&!(u||(it.bu&&subj))))continue;
    c.re.lastIndex=0;let m;
    while((m=c.re.exec(s))){
     if(AFF_NEG.test(s.slice(Math.max(0,m.index-18),m.index)))continue;
-    const ww=w*(AFF_STRONG.test(s)?1.3:1)*(c.needU?.6:1);
-    W[c.k]=(W[c.k]||0)+ww;seen.add(c.k);
-    if(!ex[c.k]||ww>ex[c.k].w)ex[c.k]={w:ww,s:it.full,strong:AFF_STRONG.test(s)};
+    hit(c.k,w*(strong?1.3:1)*(c.needU?.6:1),it,strong);seen.add(c.k);
     break;
    }
   }
  }
  const ks=Object.keys(W);
  if(!ks.length)return{score:0,k:"none",why:"Không thấy mô tả quan hệ đặc biệt với user → bắt đầu như người lạ.",mask:mask>=1?"Ngoài mặt lạnh lùng":""};
- /* điểm = mức của quan hệ nổi trội nhất, các quan hệ khác chỉ kéo lệch một chút theo tỉ trọng */
  const LV={hate:-76,cold:-34,friend:25,crush:54,love:82};
- const top=ks.sort((a,b)=>W[b]-W[a])[0];let sw=0;for(const k of ks)sw+=W[k];
- let sc=LV[top];for(const k of ks)if(k!==top)sc+=(LV[k]-LV[top])*W[k]/sw*.3;
- /* nhân vật giấu cảm xúc mà có dấu hiệu thích → điểm thật bên trong là thích, không phải ghét */
- if(mask>=1&&(W.crush||W.love)&&sc<40)sc=Math.max(sc,W.love>W.crush?60:48);
+ let top=ks.sort((a,b)=>W[b]-W[a])[0];
+ /* tình cảm lứa đôi lấn quan hệ bạn bè / đồng đội: bạn bè vẫn có thể là người yêu */
+ const rom=(W.love||0)+(W.crush||0);
+ if((top==="friend"||top==="cold")&&rom>=.35*W[top])top=(W.love||0)>=(W.crush||0)?"love":"crush";
+ let sw=0;for(const k of ks)sw+=W[k];
+ let sc=LV[top];for(const k of ks)if(k!==top&&!(k==="friend"&&(top==="love"||top==="crush")))sc+=(LV[k]-LV[top])*W[k]/sw*.3;
+ if(mask>=1&&rom&&sc<40)sc=Math.max(sc,(W.love||0)>(W.crush||0)?60:48);
  const e=ex[top];if(e&&e.strong)sc+=sc>0?8:sc<0?-8:0;
  sc=clamp(Math.round(sc),-100,100);
  const snip=e?e.s.replace(/\s+/g," ").slice(0,160)+(e.s.length>160?"…":""):"";
