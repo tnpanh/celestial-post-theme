@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.121.6
+// @version      3.121.7
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -59,7 +59,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.121.6";
+const __VER="3.121.7";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -27980,6 +27980,21 @@ function pvpBind(){
  try{if(PV.segM&&!PV.segM.__lmpPick){PV.segM.__lmpPick=true;PV.segM.addEventListener("click",ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest("button[data-v]");if(!b)return;const t=PVP_MODE[b.dataset.v];if(t)setTimeout(()=>{try{pvpOpen(t)}catch(e){}},30)})}}catch(e){}
  if(!sget("pvp:hint",false)){sset("pvp:hint",true);setTimeout(()=>{try{toast("Mẹo: chạm vào phần nào trong khung xem trước là mở đúng mục chỉnh phần đó.")}catch(e){}},600)}
 }
+/* ---------- v3.121.7 · THANH CUỘN CHẤM MỐC CỦA AI STUDIO × "ĐÃ ẨN N TIN CŨ" ----------
+   Thanh cuộn của AI Studio có chấm cho mọi lượt, kể cả lượt đang bị ẩn (display:none) → chạm chấm của lượt ẩn không nhảy được,
+   tay cầm tính theo chiều cao đã bị rút ngắn nên chạy lung tung. Giờ: vừa chạm vào thanh (trước khi AI Studio xử lý cú chạm)
+   là hiện lại toàn bộ tin cũ một cách lặng lẽ (giữ nguyên chỗ đang đọc) → chấm nào cũng nhảy đúng, tay cầm đúng tỉ lệ.
+   Cuộn về cuối chat thì tin cũ tự ẩn lại như mọi khi. Trong lúc đang chạm / kéo thanh, các bộ tự ẩn / tự hiện thêm đều đứng yên. */
+function nxNativeBarBind(){
+ gt(document,"pointerdown",ev=>{
+  const t=ev.target;if(!t||!t.closest||!t.closest("ms-items-scrollbar,ms-prompt-scrollbar"))return;
+  try{
+   if(!RC.on||rcS.all||rcHoldN)return;
+   if(!rcTurns().some(x=>x.hasAttribute("data-lmp-old")))return;
+   rcS.all=true;rcS.top=true;rcS.away=false;rcRun(true);try{rcUnlock()}catch(e){}
+  }catch(e){Rt(e)}
+ },{capture:true,passive:true});
+}
 /* ---------- khởi động ---------- */
 let nxIv=0;
 function nxLoop(){
@@ -28006,6 +28021,7 @@ function nxInit(){
  try{mkFabSync()}catch(e){}
  affTagWatch(AFC.on&&AFC.ai);
  try{nxZoomBind()}catch(e){Rt(e)}
+ try{nxNativeBarBind()}catch(e){Rt(e)}
  {const pv=setInterval(()=>{try{if(PV&&PV.doc&&!PV.doc.__lmpPick)pvpBind()}catch(e){}},700);St(()=>clearInterval(pv))}
  gt(window,"keydown",ev=>{
   if(!(ev.ctrlKey||ev.metaKey)||!ev.shiftKey||ev.altKey)return;
