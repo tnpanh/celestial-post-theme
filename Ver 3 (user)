@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.121.7
+// @version      3.121.8
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -37,6 +37,7 @@
    (bấm "luôn cho phép" xong trang tải lại mà không hiện gì). Mọi biểu thức loại này đi qua LMP_RX: máy hỗ trợ thì dùng nguyên, máy cũ thì bỏ phần nhìn ngược. */
 const LMP_LB=(()=>{try{return new RegExp("(?<!a)b").test("cb")}catch(e){return false}})();
 const lmpNavQ=()=>{try{return document.querySelector("nav:has(ms-nav-items-v2)")}catch(e){const x=document.querySelector("ms-nav-items-v2");return x?x.closest("nav"):null}};
+const lmpSgMarkG=()=>{try{globalThis.__lmpSgMark&&globalThis.__lmpSgMark()}catch(e){}};
 const LMP_RX=(src,fl)=>{if(LMP_LB){try{return new RegExp(src,fl)}catch(e){}}return new RegExp(String(src).replace(/\(\?<[=!](?:[^()]|\([^()]*\))*\)/g,""),fl)};
 /* v3.118.84 · BẢN NGƯỜI DÙNG: false = bản đầy đủ (của tác giả). Script tools/build-user.js đổi thành true để sinh
    bản người dùng: bảng Giao diện chỉ giữ phần chỉnh cơ bản, giao diện chi tiết đến từ preset tác giả gửi. */
@@ -59,7 +60,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.121.7";
+const __VER="3.121.8";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -1650,14 +1651,14 @@ n.scrollHeight>n.clientHeight+1)return Rn=n,n}return document.scrollingElement||
  const go=()=>{
   const t=F(C.turn).find(x=>!x.hasAttribute("data-lmp-old")&&!x.closest("[data-lmp]"))||nt(C.turn);if(!t)return;
   const e=xn(t),n=za(e)?0:e.getBoundingClientRect().top,d=Math.max(0,e.scrollTop+t.getBoundingClientRect().top-n-10),o=d<=24?0:d;
-  sgMark();try{e.scrollTo({top:o,behavior:k>=2?"auto":"smooth"})}catch(a){e.scrollTop=o}
+  lmpSgMarkG();try{e.scrollTo({top:o,behavior:k>=2?"auto":"smooth"})}catch(a){e.scrollTop=o}
   if(++k<=3&&!Ht.aborted)setTimeout(()=>{try{if(Math.abs(e.scrollTop-o)>6)go()}catch(a){}},k===1?650:450);
  };
  setTimeout(go,op?80:0);
 }function nl(){
  try{globalThis.__lmpRcBack&&globalThis.__lmpRcBack()}catch(a){}
  const t=F(C.turn),e=t[t.length-1],n=xn(e||null),
-o=()=>Math.max(0,n.scrollHeight-n.clientHeight);sgMark();try{n.scrollTo({top:o(),behavior:"smooth"})}catch(s){n.scrollTop=o()}let a=0;const r=()=>{if(!(Ht.aborted||a++>=3)&&o()-n.scrollTop>4){sgMark();try{n.scrollTo({top:o(),behavior:a===3?"auto":"smooth"})}catch(s){
+o=()=>Math.max(0,n.scrollHeight-n.clientHeight);lmpSgMarkG();try{n.scrollTo({top:o(),behavior:"smooth"})}catch(s){n.scrollTop=o()}let a=0;const r=()=>{if(!(Ht.aborted||a++>=3)&&o()-n.scrollTop>4){lmpSgMarkG();try{n.scrollTo({top:o(),behavior:a===3?"auto":"smooth"})}catch(s){
 n.scrollTop=o()}setTimeout(r,450)}};setTimeout(r,520)}function kr(t,e){const n=t.trim();return n?t.match(/^\s*/)[0]+e+n+e+t.match(/\s*$/)[0]:t}function jn(t,e){if(t.nodeType===3)return e?t.nodeValue:t.nodeValue.replace(/\s+/g," ");if(t.nodeType!==
 1)return"";const n=t.tagName.toLowerCase();if(t.hasAttribute("data-lmp")||/^(button|svg|mat-icon|style|script|noscript|img)$/.test(n)||t.classList.contains("material-symbols-outlined")||t.classList.contains("material-icons"))return"";const o=()=>Array.
 from(t.childNodes).map(a=>jn(a,e)).join("");switch(n){case"br":return"  \n";case"hr":return"\n\n---\n\n";case"strong":case"b":return kr(o(),"**");case"em":case"i":return kr(o(),"*");case"del":case"s":return kr(o(),"~~");case"code":return e?
@@ -1730,7 +1731,7 @@ return!1;vaWhy="";const a=await ul(o,"edit");if(!a)return vaWhy="không thấy n
 value&&(Fr(r,s),await Ft(180),r.dispatchEvent(new Event("change",{bubbles:!0})));let i=await Xt(()=>{const m=t();return m&&Er(m,Et.stopEdit)},1200);if(i||(i=Vn(t()||o).edit),!i)return vaWhy="không thấy nút Lưu/Xong khi sửa",!1;Lt(i);const l=await Xt(()=>{const m=t();return m&&!F("\
 textarea",m).some(c=>!c.closest("[data-lmp]"))},2500);return vaWhy=l?"":"đã bấm Lưu nhưng ô sửa vẫn còn mở",hl(n),!!l}let Ga=Promise.resolve();function Xa(t){const e=Ga.then(t);return Ga=e.catch(()=>{}),e}function Ar(t,e=450){if(!t||!t.isConnected)return{fix(){},stop(){}};const n=xn(t),
 o=t.getBoundingClientRect().top,a=n.style.overflowAnchor;let r=!1,s=!0,i=0;const l={passive:!0,capture:!0,signal:Ht},m=()=>{r=!0};n.addEventListener("wheel",m,l),n.addEventListener("touchmove",m,l),n.style.overflowAnchor="none";const c=()=>{
-if(!s||r||!t.isConnected)return;const f=t.getBoundingClientRect().top-o;if(Math.abs(f)>.5)try{sgMark();n.scrollTo({top:Math.max(0,n.scrollTop+f),behavior:"instant"})}catch(b){n.scrollTop=Math.max(0,n.scrollTop+f)}},d=E(),u=()=>{s&&(c(),E()-d<e?i=requestAnimationFrame(
+if(!s||r||!t.isConnected)return;const f=t.getBoundingClientRect().top-o;if(Math.abs(f)>.5)try{lmpSgMarkG();n.scrollTo({top:Math.max(0,n.scrollTop+f),behavior:"instant"})}catch(b){n.scrollTop=Math.max(0,n.scrollTop+f)}},d=E(),u=()=>{s&&(c(),E()-d<e?i=requestAnimationFrame(
 u):h())},h=()=>{s=!1,cancelAnimationFrame(i),n.removeEventListener("wheel",m,l),n.removeEventListener("touchmove",m,l),n.style.overflowAnchor=a};return u(),{fix:c,stop:h}}function Lr(t){const e=t.offsetHeight;return t.classList.add("lmp-syn\
 cing"),t.style.minHeight=e+"px",()=>{t.classList.remove("lmp-syncing"),t.style.minHeight=""}}const qt=new WeakMap,tn=new WeakSet,ke=new WeakSet;let Pr=0,Gn=null;function fl(){const t=(m,c,d,u)=>p("button",{class:"lmp-ib"+(u?" "+u:""),type:"\
 button","data-act":m,title:d,"aria-label":d},it(c,15)),e=t("prev","prev","Bản trước"),n=t("next","next","Bản sau"),o=p("span",{class:"lmp-count"}),a=p("div",{class:"lmp-swipe"},e,o,n),r=t("stk","sticker","Sticker","lmp-stkbtn");LITE&&(r.style.display="none");r.setAttribute(
@@ -1740,7 +1741,7 @@ get(t);e&&(e.row.remove(),qt.delete(t),t.classList.remove("lmp-has-ctl"))}functi
 a.a+1:1,i=ge(t),l=!!(rt&&rt.key===e)||Nt.has(e)||ke.has(t),m=[r,s,l?1:0,i?1:0].join("|");if(m===o.sig)return;o.sig=m;const c=o.nodes;zt(()=>{c.count.replaceChildren(p("span",{class:"lmp-cur"},String(s)),"/"+r),c.prev.disabled=!(r>1&&s>1)||l||
 i,c.next.disabled=!(r>1&&s<r)||l||i,c.swipe.classList.toggle("is-busy",l)})}function Do(t,e,n,o){const a=Oa(t,e);if(!a||rt||Nt.has(e)||ke.has(t)||tn.has(t)||ge(t))return!1;const r=a.a+n;return r<0||r>=a.v.length?!1:(bl(t,a,r,n,o),!0)}let ye=null;
 const We={n:0,max:0,at:0};function gl(t,e){ye&&ye.stop();const n=t();if(!n||!n.isConnected)return null;const o=xn(n),a=o.style.overflowAnchor;o.style.overflowAnchor="none";const r=n.getBoundingClientRect().top;let s=!0,i=!1,l=0;const m=E(),
-c={passive:!0,capture:!0},d=()=>{i=!0},u=za(o)?window:o,h=()=>{if(!s||i)return;const v=t();if(!v||!v.isConnected)return;const k=v.getBoundingClientRect().top-r;if(!(Math.abs(k)<=.5)){sgMark();try{o.scrollTo({top:Math.max(0,o.scrollTop+k),behavior:"i\
+c={passive:!0,capture:!0},d=()=>{i=!0},u=za(o)?window:o,h=()=>{if(!s||i)return;const v=t();if(!v||!v.isConnected)return;const k=v.getBoundingClientRect().top-r;if(!(Math.abs(k)<=.5)){lmpSgMarkG();try{o.scrollTo({top:Math.max(0,o.scrollTop+k),behavior:"i\
 nstant"})}catch(y){o.scrollTop=Math.max(0,o.scrollTop+k)}We.n++,We.at=E(),Math.abs(k)>We.max&&(We.max=Math.round(Math.abs(k)))}},f=()=>{if(s){s=!1,cancelAnimationFrame(l);for(const v of["wheel","touchmove","keydown"])window.removeEventListener(
 v,d,c);u.removeEventListener("scroll",h,c),o.style.overflowAnchor=a,ye===x&&(ye=null)}},b=()=>{s&&(h(),E()-m<e?l=requestAnimationFrame(b):f())};for(const v of["wheel","touchmove","keydown"])window.addEventListener(v,d,c);u.addEventListener(
 "scroll",h,c);const x={fix:h,stop:f};return ye=x,l=requestAnimationFrame(b),x}St(()=>{ye&&ye.stop()});function bl(t,e,n,o,a){const r=t.dataset.lmpKey;gl(()=>{if(a&&a.isConnected)return a;const i=t.isConnected&&t||$t(r),l=i&&qt.get(i);return l&&
@@ -22523,7 +22524,7 @@ const RC_ANCH=(()=>{try{return CSS.supports("overflow-anchor","auto")}catch(e){r
    · Tất cả đo đạc gộp vào MỘT requestAnimationFrame, listener đều passive. */
 let sgOwn=0,sgScrollAt=0,sgUserAt=0,sgRaf=0,sgEvT=null;
 const SG={auto:true};
-const sgMark=()=>{sgOwn=E()};
+const sgMark=()=>{sgOwn=E()};globalThis.__lmpSgMark=sgMark;
 /* ghi tức thì (không chịu scroll-behavior:smooth) nhưng KHÔNG đánh dấu là Celestial tự cuộn — dùng cho thao tác của chính bạn (kéo thanh mốc, lăn chuột trên thanh mốc) */
 function sgInstant(sc,y){try{sc.scrollTo({top:Math.max(0,y),behavior:"instant"})}catch(e){sc.scrollTop=Math.max(0,y)}}
 function sgScrollBy(sc,dy){sgMark();const to=Math.max(0,sc.scrollTop+dy);try{sc.scrollTo({top:to,behavior:"instant"})}catch(e){sc.scrollTop=to}}
