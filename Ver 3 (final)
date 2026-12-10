@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.24
+// @version      3.123.25
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -47,7 +47,7 @@ const LITE=false;
    (sau mỗi thay đổi vẫn quét đủ nhịp 2,5 giây; trang đứng yên thì cứ 4 giây vẫn quét lại một lần cho chắc). */
 /* v3.118.161 · chạy fn ngay sau khi khung hình kế vẽ xong: bố cục đã tính sẵn → đo không ép tính lại cả trang; tab ẩn thì tự nghỉ; gộp lần gọi trùng khóa */
 let lmpTyT=0;window.__lmpTy=false;try{document.addEventListener("input",e=>{const t=e.target;if(!t||t.nodeType!==1||!(t.tagName==="TEXTAREA"||t.isContentEditable))return;window.__lmpTy=true;clearTimeout(lmpTyT);lmpTyT=setTimeout(()=>{window.__lmpTy=false},1200)},{capture:true,passive:true})}catch(e){} /* v3.123.5 · đang gõ */
-const lmpAPQ=new Map(),lmpAPL=new Map(),lmpAPS={emo:1500,lb:1500,lf:1500,lg:1800,xp:1400,gi:1500,pn:1500,maint:1500},lmpAPT={emo:3000,lb:3000,lf:3000,lg:3000,xp:3000,gi:3000,pn:3000,maint:4000,nx:2500},lmpAP=(k,fn)=>{const lim=window.__lmpTy?(lmpAPT[k]||0):(window.__lmpBusy||window.__lmpLite)?(lmpAPS[k]||0):0;if(lim){const n=performance.now();if(n-(lmpAPL.get(k)||0)<lim)return;lmpAPL.set(k,n)}if(lmpAPQ.has(k)){lmpAPQ.set(k,fn);return}lmpAPQ.set(k,fn);requestAnimationFrame(()=>setTimeout(()=>{const f=lmpAPQ.get(k);lmpAPQ.delete(k);try{f&&f()}catch(e){}},0))};
+const lmpAPQ=new Map(),lmpAPL=new Map(),lmpAPS={emo:2500,lb:2500,lf:2500,lg:2500,xp:2500,gi:2500,pn:2500,maint:3000,nx:2500},lmpAPT={emo:3000,lb:3000,lf:3000,lg:3000,xp:3000,gi:3000,pn:3000,maint:4000,nx:2500},lmpAP=(k,fn)=>{const lim=window.__lmpTy?(lmpAPT[k]||0):(window.__lmpBusy||window.__lmpLite)?(lmpAPS[k]||0):0;if(lim){const n=performance.now();if(n-(lmpAPL.get(k)||0)<lim)return;lmpAPL.set(k,n)}if(lmpAPQ.has(k)){lmpAPQ.set(k,fn);return}lmpAPQ.set(k,fn);requestAnimationFrame(()=>setTimeout(()=>{const f=lmpAPQ.get(k);lmpAPQ.delete(k);try{f&&f()}catch(e){}},0))};
 const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()=>performance.now(),bump=()=>{D.g++;D.hot=P()+2500};D.bump=bump;
  try{D.mo=new MutationObserver(bump);D.mo.observe(document,{childList:true,subtree:true,attributes:true,characterData:true})}catch(e){D.on=false}
  const o={capture:true,passive:true};
@@ -56,13 +56,13 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  try{if(window.visualViewport){visualViewport.addEventListener("resize",bump,{passive:true});visualViewport.addEventListener("scroll",bump,{passive:true})}}catch(e){}
  try{document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",bump)}catch(e){}
  D.sync=()=>{try{if(D.mo&&D.mo.takeRecords().length)bump()}catch(e){}};
- D.idle=(k,st)=>{if(!D.on)return false;D.sync();const n=P(),r=D.runs[k];if(n<D.hot||!r||r.g!==D.g||n-r.t>=(st||4000)){D.runs[k]={g:D.g,t:n};return false}return true};
+ D.idle=(k,st)=>{if(!D.on)return false;D.sync();const n=P(),r=D.runs[k];if(n<D.hot||!r||r.g!==D.g||n-r.t>=(st||8000)){D.runs[k]={g:D.g,t:n};return false}return true};
  D.memo=(k,f)=>{if(!D.on)return f();D.sync();const r=D.runs["m:"+k];if(r&&r.g===D.g)return r.v;const v=f();D.sync();D.runs["m:"+k]={g:D.g,v};return v};
  D.off=()=>{D.on=false;try{D.mo&&D.mo.disconnect()}catch(e){}};
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.24";
+const __VER="3.123.25";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -2720,7 +2720,7 @@ function aaSkip(r,a,e,full){if(full||!r.hasAttribute("data-lmp-old"))return fals
 function aa(){Cr();const t=pn=tl(F(C.turn)),e=Wt(),n=E()<Zo,full=E()-aaFull>3000;full&&(aaFull=E());for(let o=0;o<t.length;o++){const a=t[o],r=a.t;if(aaSkip(r,a,e,full))continue;if(is.has(r)||(is.add(r),n&&o>=t.length-2&&ic(r)),a.txt&&a.key)try{r.dataset.lmpKey!==a.key&&(r.dataset.lmpKey=a.key);const s=ge(r),i=tn.
 has(r);if(s&&!i){tn.add(r);const l=$.get(a.key);l&&l.editIdx==null&&!Nt.has(a.key)&&(l.editIdx=l.r),qa(r)&&!Nt.has(a.key)&&!ke.has(r)&&zt(()=>xe(r))}else!s&&i&&!ke.has(r)&&(tn.delete(r),Nt.has(a.key)||wl(r,a.key));He(r,a.key,e),An(r)}catch(s){
 Rt(s)}else r.dataset.lmpKey&&delete r.dataset.lmpKey,qt.has(r)&&Ya(r),tn.delete(r);try{mi(r)}catch(s){Rt(s)}try{avEnsure(r)}catch(s){Rt(s)}try{__stTick(r)}catch(s){Rt(s)}}try{di()}catch(o){Rt(o)}try{pgScan()}catch(o){Rt(o)}try{pnScan()}catch(o){Rt(o)}}function Dt(t){if(Ht.aborted)return;if(Ie){if(!t||mo)return;clearTimeout(Ie)}mo=!!t;const e=t?0:Math.max(0,
-(window.__lmpLite||window.__lmpTy?450:Cs)-(E()-os));Ie=setTimeout(()=>{Ie=0;const n=mo;mo=!1,ls(n)},e)}function ls(t){if(document.documentElement.hasAttribute("data-lmp-prune")){sc();return}if(!Ht.aborted&&!document.hidden){if(!t&&E()-ta<or){sc();return}os=E();try{aa()}catch(e){Rt(e)}}}function sc(){Ie||(mo=!1,Ie=setTimeout(()=>{Ie=0,ls(!1)},or))}St(
+(window.__lmpTy?600:window.__lmpLite||ea?450:Cs)-(E()-os));Ie=setTimeout(()=>{Ie=0;const n=mo;mo=!1,ls(n)},e)}function ls(t){if(document.documentElement.hasAttribute("data-lmp-prune")){sc();return}if(!Ht.aborted&&!document.hidden){if(!t&&E()-ta<or){sc();return}os=E();try{aa()}catch(e){Rt(e)}}}function sc(){Ie||(mo=!1,Ie=setTimeout(()=>{Ie=0,ls(!1)},or))}St(
 ()=>clearTimeout(Ie));let lmpNoHook=null;const lmpUncls=t=>{const c=t.classList;return!(c.contains("lmp-user")||c.contains("lmp-model-text")||c.contains("lmp-thought-only")||c.contains("lmp-blocked-turn"))};
 function lc(t){let e=!1;const fr=new Set;for(const n of t){const o=n.target.nodeType===1?n.target:n.target.parentElement;if(!o||o.closest("[data-lmp]"))continue;const a=o.closest(C.turn);if(a){Ao(a),e=!0,lmpUncls(a)&&fr.add(a);continue}if(n.type==="childList"){
 for(const r of n.addedNodes)if(!(r.nodeType!==1||r.hasAttribute("data-lmp"))){if(r.matches(C.turn))Ao(r),e=!0,fr.add(r);else if(r.querySelector)for(const s of r.querySelectorAll(C.turn))Ao(s),e=!0,fr.add(s)}n.removedNodes.length&&(e=!0)}}if(fr.size){for(const x of fr)if(x.isConnected)try{Ze(x)}catch(_){}try{lmpNoHook&&lmpNoHook()}catch(_){}}e&&(co=E(),Dt(!1),pc())}
@@ -19691,7 +19691,7 @@ function cpLaterRun(){
   cpLaterT=0;let n=0;
   try{for(const t of [...cpLater]){cpLater.delete(t);if(!t.isConnected)continue;cpFit(t);if(++n>=12)break}cpFlush()}catch(e){try{Rt(e)}catch(x){}}
   if(cpLater.size)cpLaterRun();
- }),document.hidden?2000:window.__lmpTy?1500:260); /* v3.123.5 · đang gõ → xử lý tin ẩn thưa lại */
+ }),document.hidden?2000:window.__lmpTy||window.__lmpBusy?1500:260); /* v3.123.5 · đang gõ → xử lý tin ẩn thưa lại */
 }
 function cpWake(){
  if(!cpLater.size)return;let w=false;
@@ -22629,7 +22629,7 @@ function thScan(){ if(!inited||!document.body)return;
   host.insertBefore(x,ic||host.firstChild);
  }
 }
-function thScanTick(){const n=E();if(n-thLast<400)return;thLast=n;thScan();try{emoScan();if(!emoIv){emoIv=setInterval(()=>{document.hidden||DG.idle("emo")||lmpAP("emo",emoScan)},1200);St(()=>{clearInterval(emoIv);emoIv=0})}}catch(e){}}/* ===================== v3.115 · CHỈ HIỆN N TIN GẦN NHẤT =====================
+function thScanTick(){const n=E();if(n-thLast<(window.__lmpBusy||window.__lmpTy?1000:400))return;thLast=n;thScan();try{emoScan();if(!emoIv){emoIv=setInterval(()=>{document.hidden||DG.idle("emo")||lmpAP("emo",emoScan)},1200);St(()=>{clearInterval(emoIv);emoIv=0})}}catch(e){}}/* ===================== v3.115 · CHỈ HIỆN N TIN GẦN NHẤT =====================
    Ẩn (display:none) các lượt cũ → trình duyệt không phải dựng khung, kính mờ, sticker cho chúng.
    Lượt vẫn nằm nguyên trong DOM của AI Studio nên swipe, dọn thinking, số No. và mọi tính năng khác giữ nguyên.
    ========================================================================== */
@@ -24204,7 +24204,7 @@ function tick(turn){
  if(!inited)return;
  if(turn&&turn.nodeType===1){try{ensureDeco(turn)}catch(e){}}
  if(document.documentElement.hasAttribute("data-lmp-prune"))return; /* v3.118.160 · đang dọn thinking: nghỉ, dọn xong làm bù */
- const now=E();if(now-lastTick<(ea||window.__lmpLite||window.__lmpTy?450:140))return;lastTick=now; /* v3.119.9 · AI đang viết: 0,45 giây/lần thay vì 0,14 (mát máy) */
+ const now=E();if(now-lastTick<(ea||window.__lmpTy?900:window.__lmpLite?450:140))return;lastTick=now; /* v3.119.9 · AI đang viết: 0,45 giây/lần thay vì 0,14 (mát máy) */
  syncBusy();ttsTick();
  try{wingScan(false)}catch(e){}
  try{rcvScan()}catch(e){}
@@ -26051,10 +26051,11 @@ const bbgSave=()=>sset("bbg",{hdr:BBG.hdr,dock:BBG.dock,cur:BBG.cur});
 let bbgEl=null;
 /* v3.123.20 · KHÔNG CHỈ DỰA VÀO LUẬT CSS: sau khi áp, đo thật màu nền của 2 thanh. Nếu trình duyệt (vd Safari iOS) bỏ luật nên màu chưa lên,
    ghi thẳng màu vào thanh (style !important). Đo đúng thì không đụng gì. full=true: gỡ bản ghi trực tiếp cũ rồi đo lại cùng nhịp (không nháy). */
-const bbgInl=new Set();let bbgVT=0,bbgVTm=0;
+const bbgInl=new Set();let bbgVT=0,bbgVTm=0,bbgOk=new WeakSet(),bbgOkT=0;
 function bbgFix(full){
  bbgVT=Date.now();
- if(full){for(const e of bbgInl){try{e.style.removeProperty("background-color");e.style.removeProperty("background-image");e.style.removeProperty("background-size")}catch(x){}}bbgInl.clear()}
+ if(bbgVT-bbgOkT>10000){bbgOk=new WeakSet();bbgOkT=bbgVT}   /* thanh đã đúng màu: 10 giây mới đo lại một lần (phòng luật khác đè lên sau) */
+ if(full){bbgOk=new WeakSet();for(const e of bbgInl){try{e.style.removeProperty("background-color");e.style.removeProperty("background-image");e.style.removeProperty("background-size")}catch(x){}}bbgInl.clear()}
  for(const k of BBG_K){
   const c=BBG[k];if(c.m!=="solid"&&c.m!=="grad")continue;
   const L=document.querySelectorAll("[data-lmp-"+k+"]");if(!L.length)continue;
@@ -26063,11 +26064,11 @@ function bbgFix(full){
   const c2=c.m==="grad"?rg(c.c2||(k==="hdr"?"var(--sky-soft,#e4ecff)":"var(--pop-soft,#ffe3ea)")):null;if(c.m==="grad"&&!c2)continue;
   const a=Math.max(0,Math.min(100,+c.op>=0?+c.op:100))/100,col=r=>"rgba("+r.join(",")+","+a+")";
   for(const e of L){
-   if(bbgInl.has(e))continue;
+   if(bbgInl.has(e)||bbgOk.has(e))continue;   /* v3.123.25 · thanh đã đo đúng màu thì không đo lại (getComputedStyle ép tính lại cả trang) */
    const cs=getComputedStyle(e);let bad;
    if(c.m==="solid"){const p=bbgParse(cs.backgroundColor);bad=!p||Math.abs(p[0]-c1[0])+Math.abs(p[1]-c1[1])+Math.abs(p[2]-c1[2])>12}
    else{const m=/(rgba?\([^)]*\)|color\(srgb[^)]*\))/.exec(cs.backgroundImage||""),p=m&&bbgParse(m[1]);bad=!/gradient/.test(cs.backgroundImage)||!p||Math.abs(p[0]-c1[0])+Math.abs(p[1]-c1[1])+Math.abs(p[2]-c1[2])>12}
-   if(!bad)continue;
+   if(!bad){bbgOk.add(e);continue}
    if(c.m==="solid"){e.style.setProperty("background-color",col(c1),"important");e.style.setProperty("background-image","none","important")}
    else{e.style.setProperty("background-color","transparent","important");e.style.setProperty("background-image",c.rad?"radial-gradient(130% 160% at 50% 0%,"+col(c1)+","+col(c2)+")":"linear-gradient("+c.ang+"deg,"+col(c1)+","+col(c2)+")","important");e.style.setProperty("background-size","100% 100%","important")}
    bbgInl.add(e);
@@ -26141,7 +26142,7 @@ function bbgInk(){
  if(bbgInkEl.textContent!==t)bbgInkEl.textContent=t;
 }
 /* đổi bộ màu theme / mở trang chat khác → xét lại (3 giây/lần, chỉ khi khung nhập đang tô màu riêng) */
-function bbgInkTick(){const n=Date.now();if(n-bbgInkT<3000)return;bbgInkT=n;const k=bbgInkKey();if(k!==bbgInkK)bbgInk()}
+function bbgInkTick(){const n=Date.now();if(n-bbgInkT<3000||window.__lmpBusy||window.__lmpTy)return;bbgInkT=n;const k=bbgInkKey();if(k!==bbgInkK)bbgInk()}
 /* v3.123.15 · chẩn đoán màu 2 thanh & tách sáng / tối (dùng trong Chẩn đoán và nút chép riêng ở mục Màu nền) */
 function bbgDiag(){
  const o=["== MÀU THANH · v"+__VER+" · "+innerWidth+"x"+innerHeight+" · chế độ "+(document.documentElement.getAttribute("data-lmp-mode")||"-")+" =="];
@@ -27292,7 +27293,7 @@ function nxLoop(){
  if(AF.pop&&AF.popUrl!==location.href)affPopClose();
  if(FS.el&&FS.el.isConnected){lmpAP("fs-place",fsPlace);if(!barsId()&&!ee())fsClose()}
  if(BBG.dock.m==="solid"||BBG.dock.m==="grad"||bbgInkEl)try{bbgInkTick()}catch(e){}
- if((BBG.hdr.m==="solid"||BBG.hdr.m==="grad"||BBG.dock.m==="solid"||BBG.dock.m==="grad")&&Date.now()-bbgVT>2500)try{bbgFix(false)}catch(e){Rt(e)}
+ if((BBG.hdr.m==="solid"||BBG.hdr.m==="grad"||BBG.dock.m==="solid"||BBG.dock.m==="grad")&&Date.now()-bbgVT>2500&&!window.__lmpBusy&&!window.__lmpTy)try{bbgFix(false)}catch(e){Rt(e)}
 }
 
 /* ============================================================================
@@ -27426,7 +27427,7 @@ function nxInit(){
  try{if(window.visualViewport)gt(visualViewport,"resize",nxUnSoon,{passive:true})}catch(e){}
  gt(window,"resize",()=>{AF.pos="";nxMenuClose();if(AF.pop)affPopPlace();lmpAP("fs-place",fsPlace)},{passive:true});
  gt(window,"keydown",ev=>{if(ev.key==="Escape"){if(nxMenuEl){nxMenuClose();ev.stopPropagation()}else if(AF.pop){affPopClose()}}},{capture:true});
- nxIv=setInterval(()=>{if(document.hidden||DG.idle("nx",5000))return;lmpAP("nx",guard(nxLoop,"nx"))},1100);
+ nxIv=setInterval(()=>{if(document.hidden||DG.idle("nx",8000))return;lmpAP("nx",guard(nxLoop,"nx"))},1100);
  St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-rtx],[data-lmp-rtxb]")){e.removeAttribute("data-lmp-rtx");e.removeAttribute("data-lmp-rtxb");e.removeAttribute("data-lmp-rtxl")}for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
