@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.15
+// @version      3.123.16
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.15";
+const __VER="3.123.16";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -25865,6 +25865,28 @@ function bbgInk(){
 }
 /* đổi bộ màu theme / mở trang chat khác → xét lại (3 giây/lần, chỉ khi khung nhập đang tô màu riêng) */
 function bbgInkTick(){const n=Date.now();if(n-bbgInkT<3000)return;bbgInkT=n;const k=bbgInkKey();if(k!==bbgInkK)bbgInk()}
+/* v3.123.15 · chẩn đoán màu 2 thanh & tách sáng / tối (dùng trong Chẩn đoán và nút chép riêng ở mục Màu nền) */
+function bbgDiag(){
+ const o=["== MÀU THANH · v"+__VER+" · "+innerWidth+"x"+innerHeight+" · chế độ "+(document.documentElement.getAttribute("data-lmp-mode")||"-")+" =="];
+  o.push("màu thanh: "+JSON.stringify({hdr:BBG.hdr.m+" "+BBG.hdr.c1+" "+BBG.hdr.op,dock:BBG.dock.m+" "+BBG.dock.c1+" "+BBG.dock.op})+" | thẻ style: "+(bbgEl&&bbgEl.isConnected?bbgEl.textContent.length+" ký tự":"KHÔNG CÓ"));
+  for(const k of["hdr","dock"]){const L=[...document.querySelectorAll("[data-lmp-"+k+"]")];const e=L[0];
+   if(!e){o.push("  "+k+": không tìm thấy thanh");continue}
+   const cs=getComputedStyle(e),r=e.getBoundingClientRect(),d=x=>x?(x.tagName||"").toLowerCase()+(x.id?"#"+x.id:"")+(x.classList&&x.classList.length?"."+[...x.classList].slice(0,2).join("."):""):"-";
+   let top=null;try{top=(document.elementsFromPoint(r.left+r.width*.5,r.top+Math.min(r.height-2,Math.max(2,r.height*.15)))||[]).find(x=>!x.closest(".lmp-modal-wrap,.lmp-sd,.lmp-root,.lmp-fab,.lmp-fm"))||null}catch(x){}
+   const ch=[];for(let x=top;x&&x!==e.parentElement&&ch.length<6;x=x.parentElement){const c=getComputedStyle(x);const bg=c.backgroundColor,bi=c.backgroundImage;if((bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg))||bi!=="none")ch.push(d(x)+"["+bg+(bi!=="none"?" +ảnh":"")+"]")}
+   o.push("  "+k+": "+L.length+" phần tử · "+d(e)+" · nền "+cs.backgroundColor+(cs.backgroundImage!=="none"?" + "+cs.backgroundImage.slice(0,40):"")+" · "+Math.round(r.width)+"x"+Math.round(r.height)+" · có ảnh thanh: "+(!!e.querySelector(".lmp-barbg")));
+   o.push("    lớp trên cùng: "+d(top)+" · lớp có nền từ đó ra: "+(ch.join(" < ")||"không"));
+   try{const M=[],walk=rs=>{for(const r of rs){if(r.cssRules&&!r.selectorText){try{if(!r.media||matchMedia(r.media.mediaText).matches)walk(r.cssRules)}catch(x){}continue}
+     if(!r.selectorText||!r.style||!/background/.test(r.style.cssText))continue;let m=false;try{m=e.matches(r.selectorText)}catch(x){}
+     if(m){const v=r.style.getPropertyValue("background-color")||r.style.getPropertyValue("background")||r.style.getPropertyValue("background-image")||"";M.push(r.selectorText.replace(/:not\(#lmp-[a-z]\)/g,"").slice(0,80)+" {"+v.slice(0,46)+(r.style.getPropertyPriority("background-color")||r.style.getPropertyPriority("background")||r.style.getPropertyPriority("background-image")?" !imp":"")+"}")}}};
+    for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(x){continue}walk(rs)}
+    o.push("    luật nền khớp ("+M.length+", cuối danh sách thắng nếu ngang hàng): "+M.slice(-8).join(" ‖ "));
+    const st=e.getAttribute("style");if(st&&/background/.test(st))o.push("    style trực tiếp: "+st.slice(0,160))}catch(x){o.push("    luật nền: lỗi "+x)}
+  }
+  o.push("tách sáng/tối: "+(MS.on?"bật":"tắt")+" · đang dùng bộ "+(MS.last||"-")+" · chế độ hiện tại "+(msKey()||"-")+" · có bộ sáng "+!!MS.L+" / tối "+!!MS.D+(MS.D&&MS.D.nx?" · tối: thanh "+MS.D.nx.bbg.hdr.m+" "+MS.D.nx.bbg.hdr.c1:"")+(MS.L&&MS.L.nx?" · sáng: thanh "+MS.L.nx.bbg.hdr.m+" "+MS.L.nx.bbg.hdr.c1:"")+" · đổi bộ lần cuối "+(msT?Math.round((E()-msT)/1000)+" giây trước":"chưa")+" · số lần đổi "+msN);
+
+ return o;
+}
 function bbgBox(){
  const box=h("div",{class:"lmp-col lmp-bbg"});
  const NM={hdr:"Thanh tiêu đề",dock:"Khung nhập liệu"};
@@ -25887,7 +25909,8 @@ function bbgBox(){
    c.m==="solid"||c.m==="grad"?rowRange({label:"Độ đặc",min:10,max:100,def:100,nullable:false,get:()=>c.op,set:v=>{c.op=v==null?100:v;ap()},fmt:v=>v+"%"}):null,
    h("div",{class:"lmp-wall-btns"},
     j("chép sang "+NM[o].toLowerCase(),"is-sm",()=>{BBG[o]=bbgNorm(JSON.parse(JSON.stringify(c)));bbgApply();paint();toast("Đã chép màu sang "+NM[o].toLowerCase()+".")}),
-    c.m?j("về theo theme","is-sm",()=>{BBG[k]=bbgNorm(null);bbgApply();paint()}):null),
+    c.m?j("về theo theme","is-sm",()=>{BBG[k]=bbgNorm(null);bbgApply();paint()}):null,
+    j("chép chẩn đoán","is-sm",async()=>{let t="";try{t=bbgDiag().join("\n")}catch(e){t="lỗi "+e}try{await copyText(t);toast("Đã chép chẩn đoán màu thanh — dán cho Tn Panh nhé.")}catch(e){Ti({title:"Chẩn đoán màu thanh",text:t,ok:"đóng"})}})),
    h("p",{class:"lmp-hint2"},"Chỉ đổi nền của thanh: nút và viền giữ nguyên. Chữ gõ trong khung nhập tự chuyển sáng hoặc tối cho đủ rõ trên màu đã chọn. “Không màu” làm thanh trong suốt hẳn, lộ hình nền phía sau. Kéo “Độ đặc” xuống để vẫn thấy hình nền. Đã có ảnh nền thanh thì màu phủ lên ảnh: kéo “Độ đặc” xuống để ảnh lộ ra qua lớp màu.")].filter(Boolean)};
  const paint=()=>{box.replaceChildren(...rows());try{rngSync(box)}catch(e){}};
  paint();
@@ -26810,19 +26833,7 @@ let nxUnT=0;const nxUnSoon=()=>{clearTimeout(nxUnT);nxUnT=setTimeout(()=>{try{nx
 /* mục chẩn đoán: đáy màn hình */
 function nxDiag(){
  const o=["\n== ĐÁY MÀN HÌNH (v3.119.7) =="];
- /* v3.123.15 · màu 2 thanh & tách sáng / tối */
- try{
-  o.push("màu thanh: "+JSON.stringify({hdr:BBG.hdr.m+" "+BBG.hdr.c1+" "+BBG.hdr.op,dock:BBG.dock.m+" "+BBG.dock.c1+" "+BBG.dock.op})+" | thẻ style: "+(bbgEl&&bbgEl.isConnected?bbgEl.textContent.length+" ký tự":"KHÔNG CÓ"));
-  for(const k of["hdr","dock"]){const L=[...document.querySelectorAll("[data-lmp-"+k+"]")];const e=L[0];
-   if(!e){o.push("  "+k+": không tìm thấy thanh");continue}
-   const cs=getComputedStyle(e),r=e.getBoundingClientRect(),d=x=>x?(x.tagName||"").toLowerCase()+(x.id?"#"+x.id:"")+(x.classList&&x.classList.length?"."+[...x.classList].slice(0,2).join("."):""):"-";
-   let top=null;try{top=(document.elementsFromPoint(r.left+r.width*.5,r.top+Math.min(r.height-2,Math.max(2,r.height*.15)))||[]).find(x=>!x.closest(".lmp-modal-wrap,.lmp-sd,.lmp-root,.lmp-fab,.lmp-fm"))||null}catch(x){}
-   const ch=[];for(let x=top;x&&x!==e.parentElement&&ch.length<6;x=x.parentElement){const c=getComputedStyle(x);const bg=c.backgroundColor,bi=c.backgroundImage;if((bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg))||bi!=="none")ch.push(d(x)+"["+bg+(bi!=="none"?" +ảnh":"")+"]")}
-   o.push("  "+k+": "+L.length+" phần tử · "+d(e)+" · nền "+cs.backgroundColor+(cs.backgroundImage!=="none"?" + "+cs.backgroundImage.slice(0,40):"")+" · "+Math.round(r.width)+"x"+Math.round(r.height)+" · có ảnh thanh: "+(!!e.querySelector(".lmp-barbg")));
-   o.push("    lớp trên cùng: "+d(top)+" · lớp có nền từ đó ra: "+(ch.join(" < ")||"không"));
-  }
-  o.push("tách sáng/tối: "+(MS.on?"bật":"tắt")+" · đang dùng bộ "+(MS.last||"-")+" · chế độ hiện tại "+(msKey()||"-")+" · có bộ sáng "+!!MS.L+" / tối "+!!MS.D+(MS.D&&MS.D.nx?" · tối: thanh "+MS.D.nx.bbg.hdr.m+" "+MS.D.nx.bbg.hdr.c1:"")+(MS.L&&MS.L.nx?" · sáng: thanh "+MS.L.nx.bbg.hdr.m+" "+MS.L.nx.bbg.hdr.c1:"")+" · đổi bộ lần cuối "+(msT?Math.round((E()-msT)/1000)+" giây trước":"chưa")+" · số lần đổi "+msN);
- }catch(e){o.push("màu thanh: lỗi "+e)}
+ try{o.push(...bbgDiag())}catch(e){o.push("màu thanh: lỗi "+e)}
  try{o.push("quan sát trung tâm: "+OBH.list().length+" tính năng dùng chung 1 bộ ("+OBH.list().join(", ")+")")}catch(e){}
  o.push("gõ nhanh: "+(GN.on?"bật — đã báo AI Studio "+GN.n+" lần":"tắt"));
  o.push("chống zoom: đã trả về 100% "+NZ.n+" lần | tỉ lệ hiện tại "+(window.visualViewport?visualViewport.scale.toFixed(2):"-")+(NZ.pinch?" (bạn đang tự phóng to)":""));
