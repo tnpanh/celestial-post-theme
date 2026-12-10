@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.121.9
+// @version      3.122.0
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -60,7 +60,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.121.9";
+const __VER="3.122.0";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -8277,7 +8277,8 @@ function buildCss(L,T){
  else if(L.bubble==="minimal"){both({"outline":"none","border":"0","box-shadow":"none","background-color":"transparent","-webkit-backdrop-filter":"none","backdrop-filter":"none","background-image":"none"})}
  else if(L.bubble==="novel"){
   const X=":not(#lmp-nv):not(#lmp-nv2):not(#lmp-nv3):not(#lmp-nv4)";
-  both({"outline":"none","border":"0","border-radius":"0","box-shadow":"none","background-color":"transparent","-webkit-backdrop-filter":"none","backdrop-filter":"none","background-image":"linear-gradient(color-mix(in srgb,var(--ink) 22%,transparent),color-mix(in srgb,var(--ink) 22%,transparent))","background-size":"44px 1px","background-position":"50% 0","background-repeat":"no-repeat","max-width":"40rem","margin-left":"auto","margin-right":"auto","padding-top":"26px","padding-left":"6px","padding-right":"6px"});
+  both({"outline":"none","border":"0","border-radius":"0","box-shadow":"none","background-color":"transparent","-webkit-backdrop-filter":"none","backdrop-filter":"none","background-image":"linear-gradient(color-mix(in srgb,var(--ink) 22%,transparent),color-mix(in srgb,var(--ink) 22%,transparent))","background-size":"44px 1px","background-position":"50% 0","background-repeat":"no-repeat","max-width":"40rem","margin-left":"auto","margin-right":"auto","padding-top":"26px","padding-left":"3px","padding-right":"3px"});
+  out.push(TURN+X+"{position:relative!important;left:calc(-1 * var(--lmp-nvx,0px))!important}");
   out.push(TURN+X+"::after{display:none!important}");
   out.push(TURN+X+"{box-shadow:none!important;filter:none!important;min-height:0!important;height:auto!important;background-color:transparent!important}");
   out.push(TURN+X+" :is(.chat-turn-container,.turn-content,.lmp-fv-wrap){background:none!important;box-shadow:none!important;border:0!important;outline:0!important;min-height:0!important}");
@@ -27999,6 +28000,21 @@ function nxNativeBarBind(){
   }catch(e){Rt(e)}
  },{capture:true,passive:true});
 }
+/* v3.122.0 · Trang tiểu thuyết: canh khối chữ vào giữa vùng đọc (từ mép trái khung chat tới thanh cuộn chấm mốc bên phải).
+   Chỉ đặt biến --lmp-nvx (px); quy tắc CSS của kiểu "Trang tiểu thuyết" mới dùng biến này, kiểu bong bóng khác không bị ảnh hưởng. */
+function nxNovelCenter(){
+ const R=document.documentElement;
+ const sc=document.querySelector("ms-autoscroll-container");if(!sc)return;
+ const t=sc.querySelector("ms-chat-turn:not([data-lmp-old]):not(.lmp-thought-only)");if(!t)return;
+ const cur=parseFloat(R.style.getPropertyValue("--lmp-nvx"))||0;
+ const sr=sc.getBoundingClientRect(),tr=t.getBoundingClientRect();if(!(tr.width>0))return;
+ let right=sr.right;
+ const bar=document.querySelector("ms-items-scrollbar");
+ if(bar){const br=bar.getBoundingClientRect();if(br.width>0&&br.height>40&&br.left>tr.right-cur-40&&br.left<sr.right)right=Math.min(right,br.left)}
+ const mid=(sr.left+right)/2,tm=(tr.left+tr.right)/2+cur;
+ let v=Math.round((tm-mid)*2)/2;v=Math.max(-20,Math.min(20,v));
+ if(Math.abs(v-cur)>=1)R.style.setProperty("--lmp-nvx",v+"px");
+}
 /* ---------- khởi động ---------- */
 let nxIv=0;
 function nxLoop(){
@@ -28011,6 +28027,7 @@ function nxLoop(){
  try{dvScan()}catch(e){Rt(e)}
  try{nxUnshift()}catch(e){}
  try{nxOlder()}catch(e){}
+ try{nxNovelCenter()}catch(e){}
  if(MK.fab&&MKS.fab&&!MKS.fab.isConnected)try{mkFabSync()}catch(e){}
  if(MKS.on&&MKS.el&&!MKS.el.isConnected)document.body.append(MKS.el);
  if(nxMenuEl&&((nxMenuEl._a&&nxMenuEl._a.nodeType===1&&!nxMenuEl._a.isConnected)||nxMenuEl._url!==location.href))nxMenuClose();
