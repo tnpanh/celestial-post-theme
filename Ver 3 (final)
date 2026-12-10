@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.23
+// @version      3.123.24
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.23";
+const __VER="3.123.24";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -24882,6 +24882,7 @@ nav a[href*="/prompts/"]{-webkit-touch-callout:none}
 .lmp-affp-pin{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--bg-card,#fff);border:2.5px solid var(--aff-c,#e0679a);box-shadow:0 2px 6px -2px rgb(var(--sh,40 60 90) / .55)}
 .lmp-affp-ax{display:flex;justify-content:space-between;margin-top:5px;font:600 9.5px/1 var(--font-mono,ui-monospace);color:var(--text-muted,#5b6475);opacity:.8}
 .lmp-affp-mask{margin:10px 16px 0;font-size:11.5px;color:var(--text-muted,#5b6475)}
+.lmp-affp-src{margin:6px 16px 0}
 .lmp-affp-who{display:flex;flex-wrap:wrap;gap:6px;margin:10px 16px 0}
 .lmp-affp-ch{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid color-mix(in srgb,var(--pop,#e58aa8) 35%,transparent);background:color-mix(in srgb,var(--pop,#e58aa8) 8%,var(--bg-card,#fff));color:var(--text-normal,#1d2536);border-radius:999px;padding:5px 11px;font:600 11.5px/1.25 var(--font-ui,system-ui);cursor:pointer;transition:background .15s,color .15s}
 .lmp-affp-ch.is-on{background:linear-gradient(135deg,var(--aff-c2,#f5a3c0),var(--aff-c,#e0679a));color:#fff;border-color:transparent;box-shadow:0 6px 14px -9px var(--aff-c,#e0679a)}
@@ -25200,7 +25201,7 @@ function affBoard(cid,make){
  if(!b||typeof b!=="object"||Array.isArray(b)){if(!make)return null;b=affStore[cid]={v:1,base:0,bSrc:"",bWhy:"",bK:"none",mask:"",siSig:"",t:{},up:E()}}
  if(!b.t||typeof b.t!=="object"||Array.isArray(b.t))b.t={};
  /* v3.119.2 · công thức đọc System instructions mới → đọc lại khởi điểm (trừ khi bạn đặt tay) */
- if(b.v!==3){b.v=3;if(b.bSrc!=="man")b.bSrc=""}
+ if(b.v!==4){b.v=4;if(b.bSrc!=="man")b.bSrc=""} /* v3.123.24 · bỏ chỉ dẫn viết khi đọc khởi điểm → đọc lại */
  return b;
 }
 /* điểm hiện tại = điểm khởi đầu + lần lượt từng lượt (thẻ AI = số tuyệt đối, ước lượng = cộng/trừ, có hãm khi gần hai đầu thang) */
@@ -25228,12 +25229,19 @@ const affRx=s=>LMP_RX("(?<![\\p{L}\\p{N}])(?:"+s+")(?![\\p{L}\\p{N}])","giu");
 const AFF_SI=[
  ["hate",-76,"kẻ thù|kẻ địch|tử thù|thù hận|căm hận|căm ghét|căm thù|mối thù|huyết thù|thù truyền kiếp|thù gia tộc|không đội trời chung|trả thù|báo thù|nemesis|arch-?enemy|sworn enemy|hates|hatred|revenge|vengeance"],
  ["cold",-34,"chán ghét|ác cảm|khó chịu với|lạnh nhạt với|thờ ơ với|đề phòng|dè chừng|cảnh giác với|coi thường|khinh thường|khinh bỉ|đối thủ|kình địch|không ưa|bất hòa|ghét bỏ|rival|dislikes?|distrusts?|despises?|contempt"],
+ ["acq",10,"quen biết sơ|mới quen|người quen|gặp (?:qua )?vài lần|biết mặt|xã giao|acquaintances?|just met"],
  ["friend",25,"bạn thân|bạn bè|bạn học|bạn cùng lớp|bạn cùng phòng|đồng nghiệp|đồng minh|đồng đội|chiến hữu|bạn thời thơ ấu|bạn từ nhỏ|thanh mai trúc mã|tri âm|best friends?|childhood friends?|classmates?|roommates?|coworkers?|colleagues?|teammates?"],
  ["crush",54,"thích thầm|yêu thầm|thầm thương|thầm yêu|thầm thích|cảm nắng|say nắng|có cảm tình|rung động trước|crush|tsundere|secretly (?:in love|likes?|loves?)|has feelings for|attracted to"],
  ["love",82,"người yêu|bạn gái|bạn trai|vợ|chồng(?! chất| chéo| lên)|hôn thê|hôn phu|vị hôn (?:thê|phu)|bạn đời|tri kỷ|yêu sâu đậm|yêu say đắm|yêu tha thiết|hết mực yêu|si tình|đã kết hôn|vợ chồng|người thương|chiều chuộng|cưng chiều|nuông chiều|yêu chiều|sủng ái|sủng nịch|độc sủng|cưng như|bảo bọc|si mê|mê mẩn|chiếm hữu|cuồng yêu|yêu thương|thương yêu|đặt .{0,12} lên hàng đầu|lovers?|girlfriend|boyfriend|wife|husband|fianc[ée]e?|married|soulmate|deeply in love|devoted to|dotes? on|spoils?"],
  ["crush",54,"thích|yêu|thương|mến|quý",1],
  ["cold",-34,"ghét|lạnh nhạt với(?! người ngoài| mọi người| người khác)|lạnh lùng với(?! người ngoài| mọi người| người khác)|thờ ơ với(?! người ngoài| mọi người| người khác)|nghi ngờ",1]
 ].map(([k,v,s,needU])=>({k,v,needU:!!needU,re:affRx(s)}));
+/* v3.123.24 · bỏ phần CHỈ DẪN VIẾT / QUY TẮC cho AI khi đọc khởi điểm (chỉ đọc mô tả nhân vật, quan hệ hiện tại, bối cảnh) */
+const AFF_META=LMP_RX("(?:^|[^\\p{L}])(?:ai|model|assistant|bot)\\s+(?:phải|cần|nên|hãy|chủ động|không được|tuyệt đối|sẽ|được phép|luôn|có thể|đóng vai|là người)|lưu ý|khi (?:viết|miêu tả|mô tả|vào cảnh|diễn tả|nhập vai|trả lời|phản hồi)|cảnh (?:thân mật|nóng|nhạy cảm|giường|18|sex|nsfw|ân ái|h)(?![\\p{L}])|hành động nhạy cảm|nội dung nhạy cảm|quy tắc|nguyên tắc|luật lệ|luật chơi|writing|style|văn phong|giọng văn|cách viết|lối viết|ngôi kể|ngôi thứ|độ dài|số chữ|số từ|ooc|system|nsfw|roleplay|role-play|nhập vai|hướng dẫn|chỉ dẫn|chỉ thị|định dạng|format|response|reply|output|narrat|(?:không|đừng|cấm) (?:được )?(?:nói|hành động|quyết định|viết|điều khiển|lặp|kiểm soát) thay|instruction|(?:^|[^\\p{L}])(?:rules?|must|should)(?![\\p{L}])","iu");
+const AFF_IMP=LMP_RX("^\\s*(?:[-*•\\d.)]+\\s*)?(?:hãy|phải(?! lòng)|không được|tuyệt đối|đừng|cần phải|cấm|chú ý|nhớ rằng|do not|don't|must|avoid|write|describe)(?![\\p{L}])","iu");
+/* giai đoạn về sau / điều kiện → không phải quan hệ lúc bắt đầu */
+const AFF_LATER=/sau này|về sau|dần dần|theo thời gian|giai đoạn|tiến triển|(?:^|\s)nếu(?:\s|$)|khi (?:đã |dần )?(?:yêu|thân|quen|thích|ở bên)|cuối cùng sẽ|sẽ dần|có thể sẽ|eventually|over time|later on|gradually/i;
+const AFF_RELH=/quan hệ|relationship|scenario|kịch bản|bối cảnh|background|tiểu sử|hiện tại|current|xuất thân|profile|hồ sơ/i;
 const AFF_USER=/\{\{\s*user\s*\}\}|\buser\b|người chơi|người dùng|\byou\b|\bbạn\b/i;
 const AFF_REL=/quan hệ|mối quan hệ|relationship|thái độ|đối với|đối xử|tình cảm|cảm xúc|cách cư xử|behaviou?r toward|feelings? (?:for|toward)/i;
 const AFF_TROPE=/thể loại|\btags?\b|trope|genre|mô[ -]?típ|motif|ví dụ|example|\be\.g\.|lưu ý cho ai|quy tắc viết|writing rule|không được viết|cấm viết/i;
@@ -25269,10 +25277,17 @@ function affBaseFrom(text,extraNames){
  const sents=[];
  for(const blk of blocks){
   const bu=AFF_USER.test(blk);
+  /* khối có tiêu đề là quy tắc / chỉ dẫn viết → bỏ cả khối; khối "quan hệ / bối cảnh / tiểu sử" → tính nặng hơn */
+  const h0=(blk.trim().split("\n")[0]||"").slice(0,80);
+  if(h0.length<=60&&(AFF_META.test(h0)||AFF_IMP.test(h0))&&!AFF_RELH.test(h0))continue;
+  {const ls=blk.split("\n").filter(x=>x.trim());if(ls.length>=3&&ls.filter(x=>AFF_META.test(x)||AFF_IMP.test(x)).length>=ls.length*.5)continue}
+  const rh=h0.length<=60&&AFF_RELH.test(h0)?1.5:1;
   for(const x of blk.replace(/([.!?…;。])\s+/g,"$1\n").split(/\n+/).map(x=>x.trim()).filter(x=>x.length>3)){
    if(sents.length>5000)break;
    const parts=x.split(/,?\s+(?:nhưng|nhưng mà|tuy nhiên|song|but|however)\s+/i);
-   parts.forEach((p,i)=>sents.push({s:p,k:i<parts.length-1?.5:1,full:x,bu}));
+   if(AFF_META.test(x)||AFF_IMP.test(x))continue;          /* câu chỉ dẫn cho AI */
+   const lt=AFF_LATER.test(x)?.2:1;                          /* diễn biến về sau / điều kiện */
+   parts.forEach((p,i)=>sents.push({s:p,k:(i<parts.length-1?.5:1)*lt*rh,full:x,bu}));
   }
  }
  const W={},ex={};let mask=0;
@@ -25301,13 +25316,13 @@ function affBaseFrom(text,extraNames){
  }
  const ks=Object.keys(W);
  if(!ks.length)return{score:0,k:"none",why:"Không thấy mô tả quan hệ đặc biệt với user → bắt đầu như người lạ.",mask:mask>=1?"Ngoài mặt lạnh lùng":""};
- const LV={hate:-76,cold:-34,friend:25,crush:54,love:82};
+ const LV={hate:-76,cold:-34,acq:10,friend:25,crush:54,love:82};
  let top=ks.sort((a,b)=>W[b]-W[a])[0];
  /* tình cảm lứa đôi lấn quan hệ bạn bè / đồng đội: bạn bè vẫn có thể là người yêu */
  const rom=(W.love||0)+(W.crush||0);
  if((top==="friend"||top==="cold")&&rom>=.35*W[top])top=(W.love||0)>=(W.crush||0)?"love":"crush";
  let sw=0;for(const k of ks)sw+=W[k];
- let sc=LV[top];for(const k of ks)if(k!==top&&!(k==="friend"&&(top==="love"||top==="crush")))sc+=(LV[k]-LV[top])*W[k]/sw*.3;
+ let sc=LV[top];for(const k of ks)if(k!==top&&!((k==="friend"||k==="acq")&&(top==="love"||top==="crush")))sc+=(LV[k]-LV[top])*W[k]/sw*.3;
  if(mask>=1&&rom&&sc<40)sc=Math.max(sc,(W.love||0)>(W.crush||0)?60:48);
  const e=ex[top];if(e&&e.strong)sc+=sc>0?8:sc<0?-8:0;
  sc=clamp(Math.round(sc),-100,100);
@@ -25390,44 +25405,56 @@ function affWho(s,nm){
 /* v3.123.23 · chủ ngữ đầu câu: người thứ ba làm → không tính cho nhân vật đang đo; user tự làm → tính nhẹ */
 const AFF_SUBJN=/^[\s"“'‘(*_]*(\p{Lu}[\p{Ll}\p{M}]*(?:[ ]+\p{Lu}[\p{Ll}\p{M}]*){1,3})/u;
 const affHas=(a,k)=>(" "+a+" ").includes(" "+k+" ")||(" "+k+" ").includes(" "+a+" ");
+/* v3.123.24 · lọc điểm trừ chặt hơn: so sánh / ẩn dụ, ý nghĩ trong đầu, người thứ ba ở câu trước / sau */
+const AFF_MET2=/(?:^|[^\p{L}])(?:như|tựa|chẳng khác|khác gì|giống|cảm giác|lời nói|câu nói|lời|ánh mắt|sự thật|hiện thực|thực tế|số phận|những lời|từng chữ|từng câu|tiếng|giọng|nỗi|ý nghĩ|suy nghĩ)(?=[^\p{L}]|$)/iu;
+const AFF_THINK=/(?:^|[^\p{L}])(?:nghĩ|thầm|muốn|định|suýt|giá như|ước gì|trong đầu|trong lòng|tưởng|lẽ ra|có lẽ nên|hận không thể|chỉ muốn)(?=[^\p{L}]|$)/iu;
+const AFF_NPRO2=/(?:^|[^\p{L}])(?:kẻ|ả|mụ|lão|người đàn ông|người phụ nữ|cô gái kia|vệ sĩ|nhân viên|thư ký|phục vụ|tài xế|đám người|bọn|tên đó|gã đó|kẻ đó)(?=[^\p{L}]|$)/iu;
 function affHitsIn(text,nm,wt,P,N,focus){
  const self=nm.self||(nm.ch&&nm.ch.length?nm.ch:(nm.main||[]).filter(a=>!(nm.us||[]).includes(a)));
+ const all=[];
+ for(const para of text.split(/\n+/)){if(!para.trim())continue;for(const s of(para.match(/[^.!?…]+[.!?…]*["”’»)]*/g)||[para]))if(s.trim())all.push(s)}
+ const wc=new Map(),who=i=>{if(i<0||i>=all.length)return null;let w=wc.get(i);if(!w){w=affWho(all[i],nm);if(AFF_NPRO2.test(all[i]))w.n=true;wc.set(i,w)}return w};
  let carry=0;
- for(const para of text.split(/\n+/)){
-  if(!para.trim())continue;
-  const pw=affWho(para,nm);
-  const sents=para.match(/[^.!?…]+[.!?…]*["”’»)]*/g)||[para];
-  for(const s of sents){
-   /* đo một nhân vật phụ: chỉ đọc câu có tên người đó và một câu ngay sau (câu nối tiếp thường gọi bằng đại từ) */
-   const sm=AFF_SUBJN.exec(s),sj=sm&&!AFF_NMSKIP.test(sm[1].toLowerCase())?sm[1].toLowerCase():"",sjSelf=!sj||self.some(a=>affHas(a,sj));
-   /* câu nối tiếp chỉ được tính khi câu có tên đó do chính người đó làm chủ ngữ */
-   if(focus){const lo=s.toLowerCase();if(focus.some(f=>lo.includes(f)))carry=sjSelf?1:0;else if(carry>0&&!sj)carry--;else{carry=0;continue}}
-   let sk=1;if(!sjSelf){if((nm.us||[]).some(a=>affHas(a,sj)))sk=.3;else continue}
-   const sw=affWho(s,nm);
-   /* vế câu (ngăn bằng , ; : —) */
-   const cl=[];{const re=/[^,;:–—]+/g;let m;while((m=re.exec(s)))cl.push({a:m.index,b:m.index+m[0].length,w:null})}
-   const clAt=i=>{const c=cl.find(z=>i>=z.a&&i<z.b)||cl[cl.length-1];if(c&&!c.w)c.w=affWho(s.slice(c.a,c.b),nm);return c?c.w:sw};
-   for(const c of AFF_CUE){
-    c.re.lastIndex=0;let m;
-    while((m=c.re.exec(s))){
-     const a=m.index,b=a+m[0].length;if(!m[0].length){c.re.lastIndex++;continue}
-     if((a>0&&AFF_LC.test(s[a-1]))||(b<s.length&&AFF_LC.test(s[b]))){c.re.lastIndex=a+1;continue}
-     const pre=s.slice(Math.max(0,a-26),a);
-     if(AFF_NEG.test(pre.slice(-18)))continue;
-     if(c.k==="act"&&AFF_MET.test(pre))continue;
-     if(c.k==="hon"&&AFF_HONX.test(pre))continue;
-     if(c.k==="om"&&AFF_OMX.test(s.slice(b,b+14)))continue;
-     if(c.k==="env"&&AFF_ENV.test(pre.slice(-16).split(/[,.;:!?"“”]/).pop()))continue;
-     const word=m[0].toLowerCase();
-     if(c.w>0){
-      if(sw.n&&!sw.u)continue;                               /* cử chỉ dành cho người thứ ba */
-      P.push({w:c.w*wt*sk,t:word});
-     }else{
-      const cw=clAt(a);
-      const ok=c.k==="hard"?(cw.u&&!cw.n)||(!pw.n&&!sw.n):(cw.u&&!cw.n);
-      if(!ok)continue;                                         /* không nhắm thẳng vào user → không trừ */
-      N.push({w:c.w*wt*sk,t:word});
-     }
+ for(let si=0;si<all.length;si++){
+  const s=all[si];
+  const sm=AFF_SUBJN.exec(s),sj=sm&&!AFF_NMSKIP.test(sm[1].toLowerCase())?sm[1].toLowerCase():"",sjSelf=!sj||self.some(a=>affHas(a,sj));
+  /* đo một nhân vật phụ: chỉ đọc câu có tên người đó (người đó làm chủ ngữ) và một câu nối tiếp ngay sau */
+  if(focus){const lo=s.toLowerCase();if(focus.some(f=>lo.includes(f)))carry=sjSelf?1:0;else if(carry>0&&!sj)carry--;else{carry=0;continue}}
+  let sk=1;if(!sjSelf){if((nm.us||[]).some(a=>affHas(a,sj)))sk=.3;else continue}
+  const sw=who(si);
+  /* vế câu (ngăn bằng , ; : —) */
+  const cl=[];{const re=/[^,;:–—]+/g;let m;while((m=re.exec(s)))cl.push({a:m.index,b:m.index+m[0].length,w:null})}
+  const clOf=i=>cl.find(z=>i>=z.a&&i<z.b)||cl[cl.length-1];
+  const clAt=i=>{const c=clOf(i);if(c&&!c.w)c.w=affWho(s.slice(c.a,c.b),nm);return c?c.w:sw};
+  for(const c of AFF_CUE){
+   c.re.lastIndex=0;let m;
+   while((m=c.re.exec(s))){
+    const a=m.index,b=a+m[0].length;if(!m[0].length){c.re.lastIndex++;continue}
+    if((a>0&&AFF_LC.test(s[a-1]))||(b<s.length&&AFF_LC.test(s[b]))){c.re.lastIndex=a+1;continue}
+    const pre=s.slice(Math.max(0,a-26),a);
+    if(AFF_NEG.test(pre.slice(-18)))continue;
+    if(c.k==="act"&&AFF_MET.test(pre))continue;
+    if(c.k==="hon"&&AFF_HONX.test(pre))continue;
+    if(c.k==="om"&&AFF_OMX.test(s.slice(b,b+14)))continue;
+    if(c.k==="env"&&AFF_ENV.test(pre.slice(-16).split(/[,.;:!?"“”]/).pop()))continue;
+    const word=m[0].toLowerCase();
+    if(c.w>0){
+     if(sw.n&&!sw.u)continue;                               /* cử chỉ dành cho người thứ ba */
+     P.push({w:c.w*wt*sk,t:word,b:c.w,u:wt===1});
+    }else{
+     /* ĐIỂM TRỪ: câu không nhắc người thứ ba + vế câu (hoặc câu / câu liền trước với tát, cút…) nhắm thẳng vào user */
+     if(sw.n)continue;
+     const pc=s.slice(clOf(a).a,a),p30=s.slice(Math.max(0,a-30),a);
+     if((c.k==="act"||c.k==="hard")&&(AFF_MET2.test(pc)||AFF_MET2.test(p30)))continue;   /* "như tát thẳng vào mặt", "câu nói ấy tát thẳng…" */
+     if(c.k==="hard"&&AFF_THINK.test(p30))continue;                                       /* chỉ là ý nghĩ */
+     const pv=who(si-1),nx=who(si+1);
+     let ok;
+     /* lời đuổi / mắng: user ở ngay câu đó, hoặc câu trước là câu dẫn lời ("…nhìn em:") */
+     if(c.k==="hard")ok=(sw.u||(pv&&pv.u&&!pv.n&&/:\s*["“]?\s*$/.test(all[si-1])))&&!(nx&&nx.n&&!nx.u);
+     else if(c.k==="act")ok=(sw.u||(pv&&pv.u))&&!(pv&&pv.n&&!pv.u);
+     else{const cw=clAt(a);ok=cw.u&&!cw.n}
+     if(!ok)continue;
+     N.push({w:c.w*wt*sk,t:word,b:c.w});
     }
    }
   }
@@ -25439,6 +25466,8 @@ function affEstimate(aiText,userText,nm,focus){
  try{affHitsIn(affClean(aiText),nm,1,P,N,focus)}catch(e){Rt(e)}
  try{if(userText&&!focus)affHitsIn(affClean(userText),nm,.3,P,N)}catch(e){Rt(e)}
  /* mỗi từ tính tối đa 2 lần (lần 2 nửa điểm) */
+ /* v3.123.24 · lượt có cử chỉ tích cực rõ ràng với user (dỗ dành, bảo vệ, ôm, che chở…) → bỏ các từ tiêu cực mơ hồ (cau mày, khó chịu…), chỉ giữ điều nặng */
+ if(P.some(x=>x.b>=2&&x.u))for(let i=N.length-1;i>=0;i--)if(N[i].b>-4)N.splice(i,1);
  const sum=L=>{const n=new Map();let s=0;for(const x of L){const c=n.get(x.t)||0;if(c>=2)continue;n.set(x.t,c+1);s+=c?x.w/2:x.w}return s};
  const ps=sum(P),ns=sum(N),raw=ps+ns;
  let d=0;
@@ -25725,7 +25754,7 @@ async function affRescan(paint){
   if(b.bSrc!=="man"){b.bSrc="";affSetBase(b,si,firstU)}
   b.scan={at:E(),read:res.turns.length,total:res.total,miss:res.miss,halted:res.halted,ai:[done.size,aiT]};
   b.up=E();affSave();
-  toast(res.halted?"Đã dừng quét giữa chừng — điểm tính theo phần đã đọc.":"Đã tính lại hảo cảm từ đầu phiên ("+res.turns.length+" lượt"+(res.miss?", "+res.miss+" lượt chưa tải được":"")+").");
+  toast(res.halted?"Đã dừng quét giữa chừng — điểm tính theo phần đã đọc.":"Đã tính lại hảo cảm từ đầu phiên ("+res.turns.length+" lượt"+(res.miss?", "+res.miss+" lượt chưa tải được":"")+")"+(b.bSrc==="man"?" · giữ khởi điểm đã khóa "+affFmt(b.base||0):"")+".");
  }catch(e){Rt(e);toast("Quét gặp lỗi: "+((e&&e.message)||e))}
  finally{AF.job=false;AF.prog=null;paint&&paint();try{affBarPaint(affSel(cid),true)}catch(e){}}
 }
@@ -25918,6 +25947,9 @@ function affPopFill(){
  if(steps.length){
   const t0=steps[0].no||steps[0].tn+1,t1=steps[steps.length-1].no||steps[steps.length-1].tn+1,ups=steps.filter(s=>s.d>0).length,dns=steps.filter(s=>s.d<0).length;
   kids.push(h("div",{class:"lmp-affp-card"},affSpark(b,steps),xc("p","lmp-affp-cap",steps.length+" lượt đã chấm · lượt "+t0+" → "+t1+" · "+ups+" lần tăng, "+dns+" lần giảm")));
+  /* v3.123.24 · cho biết AI có trả thẻ chấm hay không */
+  const nAi=steps.filter(z=>z.src==="ai").length;
+  if(steps.length>=5)kids.push(xc("p","lmp-affp-note lmp-affp-src",nAi?"AI tự chấm "+nAi+"/"+steps.length+" lượt · còn lại máy chấm theo câu.":AFC.ai?"AI chưa trả thẻ chấm nào trong phiên này — điểm đang do máy chấm theo câu.":"Đang để máy chấm theo câu (đã tắt “AI chấm bằng thẻ ẩn”)."));
  }
  const moves=steps.filter(s=>s.d||s.src==="man").reverse();
  const all=!!AF.popAll,shown=all?moves:moves.slice(0,4);
@@ -25934,9 +25966,12 @@ function affPopFill(){
   kids.push(h("div",{class:"lmp-affp-sec"},h("div",{class:"lmp-affp-sh"},xc("span","","Chỉ số phụ"),(()=>{const t=h("button",{type:"button",class:"lmp-affp-lk"},"bảng đầy đủ");t.addEventListener("click",()=>{affPopClose();try{stOpenStats()}catch(e){Rt(e)}});return t})()),g,sub.mood?xc("p","lmp-affp-note","Tâm trạng: "+sub.mood):null));
  }
  /* --- khởi điểm --- */
- const srcTx={si:"từ System instructions",first:"từ tin mở đầu",none:"chưa đọc được System instructions",man:"bạn đặt tay",ai0:"AI tự chấm ở lượt đầu"}[b.bSrc]||"chưa xác định";
+ const srcTx={si:"từ System instructions",first:"từ tin mở đầu",none:"chưa đọc được System instructions",man:"🔒 đã khóa",ai0:"AI tự chấm ở lượt đầu"}[b.bSrc]||"chưa xác định";
  const base=h("details",{class:"lmp-affp-base"},h("summary",{},xc("span","","Khởi điểm"),h("b",{},affFmt(b.base||0)+" · "+affBand(b.base||0).n),xc("small","",srcTx)),
   b.bWhy?xc("p","lmp-affp-quote",b.bWhy):null,
+  /* v3.123.24 · khóa khởi điểm: quét lại từ đầu phiên / đọc lại System instructions tự động sẽ không đổi mốc đã khóa */
+  (()=>{const lk=b.bSrc==="man",t=h("button",{type:"button",class:"lmp-affp-lk"},lk?"🔒 đã khóa · mở khóa":"🔓 khóa mốc này");t.addEventListener("click",()=>{if(lk){b.bSrc="";b.trkOf?affTrkBase(b,b.who,affSiNow(cid)):affBaseCheck(b,cid,true);toast("Đã mở khóa — khởi điểm đọc lại theo System instructions.")}else{b.bSrc="man";b.bWhy=b.bWhy||"";toast("Đã khóa khởi điểm "+affFmt(b.base||0)+". Quét lại từ đầu phiên sẽ giữ nguyên mốc này.")}b.up=E();affSave();AF.lastPaint="";affBarPaint(b,true)});return t})(),
+  xc("span","lmp-sp"," · "),
   (()=>{const t=h("button",{type:"button",class:"lmp-affp-lk"},"đọc lại System instructions");t.addEventListener("click",async()=>{const si=affSiNow(cid)||(await Promise.race([rbSiRead(),Ft(7000).then(()=>null)]))||"";if(!si.trim()){toast("Chưa đọc được System instructions — mở khung System instructions một lần rồi thử lại.");return}if(b.bSrc==="man")b.bSrc="";b.trkOf?affTrkBase(b,b.who,si):affSetBase(b,si,"");b.up=E();affSave();AF.lastPaint="";affBarPaint(b,true);toast("Khởi điểm: "+affFmt(b.base)+" ("+affBand(b.base).n+").")});return t})());
  kids.push(h("div",{class:"lmp-affp-sec"},base));
  /* --- chỉnh tay (mở khi bấm) --- */
