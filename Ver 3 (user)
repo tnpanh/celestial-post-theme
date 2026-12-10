@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.1
+// @version      3.123.2
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -28,6 +28,7 @@
 // @connect      inv.nadeko.net
 // @connect      yewtu.be
 // @connect      pipedapi.kavin.rocks
+// @connect      api.deezer.com
 // @connect      *
 // ==/UserScript==
 
@@ -60,7 +61,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.1";
+const __VER="3.123.2";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -9973,7 +9974,7 @@ function ytListen(){
  try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"lmp-yt",channel:"widget"}),"*")}catch(e){}
 }
 function ytPlay(vid){
- PR.engine="yt";PR.ytWant=true;
+ PR.engine="yt";PR.ytWant=true;PR.ytSt=-9;
  const f=ytEnsure();
  if(PR.ytReady&&PR.ytVid&&f.getAttribute("src")){PR.ytVid=vid;ytCmd("loadVideoById",[vid]);return}
  PR.ytVid=vid;PR.ytReady=false;
@@ -9992,7 +9993,7 @@ function ytReadyNow(){
  if(PR.ytWant)ytCmd("playVideo");
 }
 function ytState(s){
- if(PR.engine!=="yt")return;
+ PR.ytSt=s;if(PR.engine!=="yt")return;
  if(s===1){PR.fail=0;PR.err="";setPlaying(true)}
  else if(s===2)setPlaying(false);
  else if(s===0)onEnded();
@@ -11798,10 +11799,12 @@ function xpPhone(o){
    const sync=()=>{
     if(!pl.isConnected){clearInterval(iv);iv=0;return}
     const on=xpMusicOn(songs[cur]);root.classList.toggle("is-play",on);pl.textContent=on?"⏸":"▶";
+    if(st.dataset.tap&&(on||!XPT)){delete st.dataset.tap;st.textContent=on?"♪ Đang phát qua trình phát nhạc của theme":"Đã đóng khung video — chạm ▶ để mở lại"}
    };
    let busy=0;
    const go=async i=>{
     if(busy)return;
+    xpUnlock();
     cur=((i%songs.length)+songs.length)%songs.length;mark();
     const p=xpNoUrl(songs[cur]).split(/\s+[–—-]\s+/);ttl.textContent=p[0]||xpNoUrl(songs[cur]);sub.textContent=p[1]||"";
     st.textContent="Đang tìm bài…";st.className="lmp-xp-mst is-busy";yl.classList.remove("is-show");busy=1;
@@ -11809,7 +11812,8 @@ function xpPhone(o){
     try{r=await xpMusicPlay(songs[cur],xpS(o.owner,30),t=>{if(st.isConnected)st.textContent=t})}catch(e){Rt(e)}
     busy=0;
     st.className="lmp-xp-mst"+(r.ok?" is-ok":" is-err");
-    if(r.ok)st.textContent=r.mode==="pv"?"♪ Đang phát bản nghe thử 30 giây (YouTube không phát được trên trang này)":"♪ Đang phát qua trình phát nhạc của theme";
+    delete st.dataset.tap;if(r.ok&&r.mode==="tap")st.dataset.tap="1";
+    if(r.ok)st.textContent=r.mode==="tap"?"♪ Chạm ▶ trong khung video vừa hiện để nghe cả bài":r.mode==="pv"?"♪ Đang phát bản nghe thử 30 giây (YouTube không phát được trên trang này)":"♪ Đang phát qua trình phát nhạc của theme";
     else{st.textContent="Không phát được — "+r.why+". Chạm bài để thử lại.";yl.href="https://www.youtube.com/results?search_query="+encodeURIComponent(songs[cur].replace(/\s+[–—-]\s+/," "));yl.classList.add("is-show")}
     if(!iv)iv=setInterval(sync,900);sync();
    };
@@ -11849,12 +11853,14 @@ function xpGM(url,opt){
   const tm=setTimeout(()=>done({ok:false,status:0,text:"",err:"timeout"}),lim+800);
   const bad=e=>{const m=String(e&&(e.error||e.message||e.statusText)||e||"");return/block|denied|permission|not allowed|refus|whitelist|connect/i.test(m)?"blocked":"net"};
   try{
-   if(typeof GM_xmlhttpRequest==="function"){
-    GM_xmlhttpRequest({method:"GET",url,timeout:lim,headers:opt.headers||{},cookie:opt.cookie||undefined,
+   const gx=typeof GM_xmlhttpRequest==="function"?GM_xmlhttpRequest:(typeof GM!=="undefined"&&GM&&typeof GM.xmlHttpRequest==="function")?GM.xmlHttpRequest.bind(GM):null; /* v3.123.2 · có cả GM.xmlHttpRequest (GM4) */
+   if(gx){
+    const rq=gx({method:opt.method||"GET",url,timeout:lim,headers:opt.headers||{},data:opt.data,cookie:opt.cookie||undefined,
      onload:r=>done({ok:r.status>=200&&r.status<400,status:r.status,text:String(r.responseText||""),err:r.status>=400?"HTTP "+r.status:""}),
      onerror:e=>done({ok:false,status:0,text:"",err:bad(e)}),
      ontimeout:()=>done({ok:false,status:0,text:"",err:"timeout"}),
      onabort:()=>done({ok:false,status:0,text:"",err:"net"})});
+    if(rq&&typeof rq.then==="function")rq.then(null,e=>done({ok:false,status:0,text:"",err:bad(e)}));
     return;
    }
   }catch(e){done({ok:false,status:0,text:"",err:bad(e)});return}
@@ -11880,12 +11886,13 @@ const xpWhy=errs=>errs.includes("blocked")?"Tampermonkey đang chặn kết nố
 async function xpYtFind(q){
  const k=q.toLowerCase();
  if(XP_YT.has(k)&&!XP_BAD.has(XP_YT.get(k)))return{id:XP_YT.get(k),why:""};
- const pickAll=t=>{const o=[];String(t||"").replace(/"videoId":"([\w-]{11})"/g,(m,x)=>{if(!o.includes(x))o.push(x);return m});return o};
+ const pickAll=t=>{const o=[],s=String(t||""),ad=(m,x)=>{if(!o.includes(x))o.push(x);return m};s.replace(/videoId(?:\\x22|\\u0022|\\"|")\s*:\s*(?:\\x22|\\u0022|\\"|")([\w-]{11})/g,ad);if(!o.length)s.replace(/\/watch\?v(?:=|\\x3d|\\u003d)([\w-]{11})/g,ad);return o}; /* v3.123.2 · trang di động (m.youtube.com) mã hoá dữ liệu kiểu \x22 */
  const pick=t=>pickAll(t).find(x=>!XP_BAD.has(x))||"";
  const en=encodeURIComponent(q);
  const inv=h2=>async()=>{const r=await xpGM("https://"+h2+"/api/v1/search?type=video&q="+en,{timeout:8000});if(!r.ok)return{err:r.err||"net"};try{const a=JSON.parse(r.text);const v=(Array.isArray(a)?a:[]).map(x=>x&&x.videoId).find(x=>/^[\w-]{11}$/.test(x||"")&&!XP_BAD.has(x));return{v:v||""}}catch(e){return{err:"net"}}};
  const r=await xpFirst([
-  async()=>{const g=await xpGM("https://www.youtube.com/results?hl=en&search_query="+en,{timeout:9000,cookie:"CONSENT=YES+cb; SOCS=CAI",headers:{"Accept-Language":"en-US,en;q=0.8"}});if(!g.ok)return{err:g.err||"net"};return{v:pick(g.text)}},
+  async()=>{const g=await xpGM("https://www.youtube.com/youtubei/v1/search?prettyPrint=false",{method:"POST",timeout:9000,headers:{"Content-Type":"application/json"},data:JSON.stringify({context:{client:{clientName:"WEB",clientVersion:"2.20241126.01.00",hl:"en",gl:"US"}},query:q,params:"EgIQAQ%3D%3D"})});if(!g.ok)return{err:g.err||"net"};return{v:pick(g.text)}},
+  async()=>{const g=await xpGM("https://www.youtube.com/results?hl=en&search_query="+en,{timeout:9000,cookie:"CONSENT=YES+cb; SOCS=CAI",headers:{"Accept-Language":"en-US,en;q=0.8","User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"}});if(!g.ok)return{err:g.err||"net"};return{v:pick(g.text)}},
   async()=>{const g=await xpGM("https://m.youtube.com/results?hl=en&search_query="+en,{timeout:9000,cookie:"CONSENT=YES+cb; SOCS=CAI"});if(!g.ok)return{err:g.err||"net"};return{v:pick(g.text)}},
   inv("inv.nadeko.net"),inv("yewtu.be"),
   async()=>{const g=await xpGM("https://pipedapi.kavin.rocks/search?filter=videos&q="+en,{timeout:8000});if(!g.ok)return{err:g.err||"net"};try{const j=JSON.parse(g.text);const v=((j&&j.items)||[]).map(x=>/[?&]v=([\w-]{11})/.exec(String(x&&x.url||""))).map(m=>m&&m[1]).find(x=>x&&!XP_BAD.has(x));return{v:v||""}}catch(e){return{err:"net"}}}
@@ -11895,14 +11902,54 @@ async function xpYtFind(q){
 }
 /* bản nghe thử 30 giây (iTunes) — dự phòng khi YouTube không phát được */
 async function xpPreview(q){
- const k=q.toLowerCase();if(XP_PV.has(k))return{url:XP_PV.get(k),why:""};
+ const k=q.toLowerCase(),pc=XP_PV.get(k);if(pc&&Date.now()-pc.t<6e5)return{url:pc.u,why:""}; /* link nghe thử có hạn → nhớ 10 phút */
  const r=await xpFirst([async()=>{
-  const g=await xpGM("https://itunes.apple.com/search?media=music&entity=song&limit=5&term="+encodeURIComponent(q),{timeout:9000});
+  const g=await xpGM("https://itunes.apple.com/search?media=music&entity=song&limit=5&term="+encodeURIComponent(q),{timeout:12000});
   if(!g.ok)return{err:g.err||"net"};
   try{const j=JSON.parse(g.text);const x=((j&&j.results)||[]).find(y=>y&&/^https:\/\//.test(String(y.previewUrl||"")));return{v:x?x.previewUrl:""}}catch(e){return{err:"net"}}
+ },async()=>{
+  const g=await xpGM("https://api.deezer.com/search?limit=5&q="+encodeURIComponent(q),{timeout:12000});
+  if(!g.ok)return{err:g.err||"net"};
+  try{const j=JSON.parse(g.text);const x=((j&&j.data)||[]).find(y=>y&&/^https:\/\//.test(String(y.preview||"")));return{v:x?x.preview:""}}catch(e){return{err:"net"}}
  }]);
- if(r.v){XP_PV.set(k,r.v);return{url:r.v,why:""}}
+ if(r.v){XP_PV.set(k,{u:r.v,t:Date.now()});return{url:r.v,why:""}}
  return{url:"",why:r.errs.length?xpWhy(r.errs):"không có bản nghe thử"};
+}
+/* v3.123.2 · điện thoại chặn tự phát có tiếng trong khung YouTube → khung video hiện giữa màn hình để chạm ▶ một lần (chạm thật trong khung thì máy nào cũng cho phát) */
+const xpCoarse=()=>{try{return matchMedia("(pointer:coarse)").matches}catch(e){return false}};
+let XPT=null;
+function xpTapHide(){const o=XPT;if(!o)return;XPT=null;try{o.off()}catch(e){}}
+function xpTapShow(){
+ const f=PR.ytFrame,host=plEl;if(!f||!f.isConnected||!host||!host.isConnected||host.hidden)return false;
+ xpTapHide();
+ const slot=h("div",{class:"lmp-xp-tapv"}),x=h("button",{class:"lmp-xp-tapx",type:"button","aria-label":"Đóng khung video",title:"Đóng"},"✕");
+ const box=h("div",{class:"lmp-xp-tap",role:"dialog","aria-label":"Chạm để phát nhạc","data-lmp":"xptap"},h("b",{},"♪ Chạm ▶ trong khung để nghe"),h("small",{},"Điện thoại chặn tự phát nhạc có tiếng. Chạm một lần là bài chạy, khung này tự đóng."),slot,x);
+ const stop=e=>e.stopPropagation();
+ for(const t of["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","click"])box.addEventListener(t,stop);
+ host.append(box);
+ let r=0;
+ const place=()=>{r=0;if(!f.isConnected||!box.isConnected){xpTapHide();return}const b=slot.getBoundingClientRect();f.style.left=Math.round(b.left)+"px";f.style.top=Math.round(b.top)+"px";f.style.width=Math.round(b.width)+"px";f.style.height=Math.round(b.height)+"px"};
+ const q=()=>{if(!r)r=requestAnimationFrame(place)};
+ f.classList.add("is-tap");
+ addEventListener("resize",q,{passive:true});
+ const iv=setInterval(()=>{if(PR.playing||PR.engine!=="yt"||!PR.ytFrame||PR.ytFrame!==f){xpTapHide();return}q()},400);
+ const t0=setTimeout(xpTapHide,180000);
+ XPT={off:()=>{clearInterval(iv);clearTimeout(t0);removeEventListener("resize",q);if(r)cancelAnimationFrame(r);f.classList.remove("is-tap");f.style.left=f.style.top=f.style.width=f.style.height="";box.remove()}};
+ x.addEventListener("click",()=>{xpTapHide();if(!PR.playing)ytStop()});
+ place();
+ return true;
+}
+/* chạm bài → "mở khoá" thẻ âm thanh ngay trong lúc chạm (iPhone chỉ cho phát nếu thẻ đã từng phát trong một lần chạm) */
+const XP_SIL="data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+let xpUnl=false;
+function xpUnlock(){
+ try{
+  if(xpUnl||PR.engine==="au"||PR.playing)return;
+  const a=audioEl();if(!a.paused||a.getAttribute("src"))return;
+  xpUnl=true;a.src=XP_SIL;
+  const fin=()=>{try{if(a.getAttribute("src")===XP_SIL){a.pause();a.removeAttribute("src");a.load()}}catch(e){}};
+  const p=a.play();if(p&&typeof p.then==="function")p.then(fin,()=>{xpUnl=false;fin()});else fin();
+ }catch(e){}
 }
 function xpMusicName(owner){return("📱 "+(owner||"Điện thoại")).slice(0,40)}
 /* trả {ok,mode:"yt"|"pv",why}; onStep(text) báo từng bước cho giao diện */
@@ -11916,10 +11963,14 @@ async function xpMusicPlay(song,owner,onStep){
   let pl=MU.pls.find(p=>p.name===name);
   if(!pl){pl={id:uid(),name,tracks:[]};MU.pls.push(pl)}
   const wait=ms=>new Promise(res=>{const t0=Date.now();const iv=setInterval(()=>{if(PR.playing||PR.err||Date.now()-t0>ms){clearInterval(iv);res(!!PR.playing&&!PR.err)}},250)});
+  /* v3.123.2 · "ok" = đang phát · "tap" = khung YouTube đã sẵn sàng nhưng máy chặn tự phát · "bad" = video/khung hỏng */
+  const waitYt=ms=>new Promise(res=>{const t0=Date.now();let rd=0;const iv=setInterval(()=>{const n=Date.now();if(PR.playing&&!PR.err){clearInterval(iv);res("ok");return}if(PR.err){clearInterval(iv);res("bad");return}if(PR.ytReady&&PR.ytSt!==3&&PR.ytSt!==1)rd=rd||n;else rd=0;if((rd&&n-rd>(xpCoarse()?3500:7000))||n-t0>ms){clearInterval(iv);res(PR.ytReady?"tap":"bad")}},250)});
+  let pvP=null;const pvGet=()=>pvP||(pvP=xpPreview(q));
   const drop=tk=>{const k=pl.tracks.findIndex(t=>t.id===tk.id);if(k>=0){pl.tracks.splice(k,1);if(MU.tr>=k)MU.tr=Math.max(-1,MU.tr-1)}};
   const use=tk=>{
    let i=pl.tracks.findIndex(t=>t.t===tk.t&&(tk.t==="yt"?t.v===tk.v:t.src===tk.src));
    if(i<0){pl.tracks.push(tk);i=pl.tracks.length-1}else pl.tracks[i].title=tk.title;
+   try{xpTapHide()}catch(e){}
    MU.pl=pl.id;if(!MU.shown){MU.shown=true;MU.min=true}
    try{ensurePlayer();renderTracks()}catch(e){}
    try{stopAudio();ytStop()}catch(e){}
@@ -11930,24 +11981,32 @@ async function xpMusicPlay(song,owner,onStep){
   /* v3.120.4 · AI ghi sẵn link YouTube trong tên bài → phát thẳng link đó, không cần tìm; link hỏng mới đi tìm */
   if(lk&&!XP_BAD.has(lk[1])){
    say("Đang mở link bài hát…");
+   pvGet();
    const tk=use({id:uid(),t:"yt",v:lk[1],title:song.slice(0,120)});
-   if(await wait(12000))return{ok:true,mode:"yt",why:""};
+   const w=await waitYt(12000);
+   if(w==="ok")return{ok:true,mode:"yt",why:""};
+   if(w==="tap"&&xpTapShow())return{ok:true,mode:"tap",why:""};
    XP_BAD.add(lk[1]);try{ytStop()}catch(e){}
    drop(tk);
   }
-  say("Đang tìm bài trên YouTube…");
-  const yt=await xpYtFind(q+" audio");
-  let why1=yt.why;
-  if(yt.id){
-   say("Đang kết nối trình phát…");
+  say("Đang tìm bài trên YouTube…");pvGet();
+  let why1="";
+  for(let tr=0;tr<3;tr++){
+   const yt=await xpYtFind(q+" audio");
+   if(!yt.id){why1=why1||yt.why;break}
+   say(tr?"Video trước không cho phát ở trang khác — thử video khác…":"Đang kết nối trình phát…");
    const tk=use({id:uid(),t:"yt",v:yt.id,title:song.slice(0,120)});
-   if(await wait(12000))return{ok:true,mode:"yt",why:""};
+   const w=await waitYt(12000);
+   if(w==="ok")return{ok:true,mode:"yt",why:""};
+   if(w==="tap"&&xpTapShow())return{ok:true,mode:"tap",why:""};
    why1=PR.err||"YouTube không cho phát (có thể trang đang chặn khung nhúng)";
+   const rd=PR.ytReady;
    XP_BAD.add(yt.id);try{ytStop()}catch(e){}
    drop(tk);
+   if(!rd)break;
   }
   say("YouTube chưa phát được — thử bản nghe thử 30 giây…");
-  const pv=await xpPreview(q);
+  const pv=await pvGet();
   let why2=pv.why;
   if(pv.url){
    const tk=use({id:uid(),t:"au",src:pv.url,title:song.slice(0,120)});
@@ -24965,6 +25024,14 @@ html body ms-items-scrollbar .scrollbar-handle:not(#lmp-x){background:color-mix(
 html body ms-items-scrollbar:active .scrollbar-handle:not(#lmp-x),html body ms-items-scrollbar .scrollbar-handle:not(#lmp-x):active{background:color-mix(in srgb,var(--sky-deep,#6f8fc9) 38%,transparent)!important}
 /* v3.121.9 · iPhone tự phóng to khi chạm ô nhập có chữ nhỏ hơn 16px (ô HEX/RGB của bộ chọn màu, ô tìm, ô trong Studio…) → giữ 16px trên máy cảm ứng */
 @media (pointer:coarse){html body :is(.lmp-pop,.lmp-sd,.lmp-modal,.lmp-fs,.lmp-mk,.lmp-affp) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select):not(#lmp-x){font-size:16px!important}}
+/* v3.123.2 · nhạc trong điện thoại: máy chặn tự phát có tiếng → khung video giữa màn hình để chạm ▶ một lần */
+@keyframes lmpXpTapIn{from{opacity:0}to{opacity:1}}
+.lmp-pl-yt.is-tap{opacity:1!important;pointer-events:auto!important;z-index:3;border-radius:14px;background:#0b0d14;box-shadow:0 0 0 1px rgb(255 255 255 / .35);animation:lmpXpTapIn .2s ease both}
+.lmp-xp-tap{position:fixed;z-index:2;inset:0;margin:auto;height:max-content;box-sizing:border-box;width:min(340px,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:14px 14px 12px;border-radius:22px;border:1px solid var(--line,rgb(120 140 180 / .28));background:radial-gradient(140% 120% at 0% 0%,color-mix(in srgb,var(--pop,#f5a3c0) 14%,transparent),transparent 55%),color-mix(in srgb,var(--bg-card,#fff) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);color:var(--text-normal,#1d2536);font:400 12px/1.45 var(--font-ui,system-ui);text-align:center;box-shadow:0 1px 0 rgb(255 255 255 / .55) inset,0 22px 50px -20px rgb(var(--sh,40 60 90) / .6);animation:lmpXpTapIn .2s ease both;touch-action:manipulation}
+.lmp-xp-tap>b{display:block;padding:0 30px;font:700 14px/1.3 var(--font-display,var(--font-ui,system-ui));color:var(--ink,#3a4660)}
+.lmp-xp-tap>small{display:block;margin:4px 4px 10px;font-size:11.5px;line-height:1.4;opacity:.78}
+.lmp-xp-tapv{width:100%;height:0;padding-top:56.25%;border-radius:14px;background:#0b0d14}
+.lmp-xp-tapx{position:absolute;top:9px;right:9px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line,rgb(120 140 180 / .28));background:color-mix(in srgb,var(--bg-card,#fff) 80%,transparent);color:inherit;font:600 13px/1 var(--font-ui,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 /* (đã nén gzip+base64 lúc dựng bản — xem tools: tpl_pack.js) */
