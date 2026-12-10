@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.119.5
+// @version      3.119.6
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -51,7 +51,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.119.5";
+const __VER="3.119.6";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -24859,118 +24859,109 @@ html[data-lmp-dvdrag],html[data-lmp-dvdrag] *{cursor:grabbing!important}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 const MK_TPL=[
-{id:"t1",ic:"📗",cat:"study",sub:"Sinh học 11",t:"Quang hợp ở thực vật",b:`# Quang hợp ở thực vật
+{id:"t1",ic:"📗",cat:"study",sub:"Sinh học 12",t:"Cơ chế di truyền và biến dị",b:`# Cơ chế di truyền và biến dị
 
-Quang hợp là quá trình lá cây dùng năng lượng ánh sáng mặt trời đã được diệp lục hấp thụ để tổng hợp chất hữu cơ (glucôzơ) từ chất vô cơ là CO2 và H2O, đồng thời giải phóng O2.
+## 1. Gen và mã di truyền
 
-> Phương trình tổng quát: 6CO2 + 12H2O → C6H12O6 + 6O2 + 6H2O (có ánh sáng và diệp lục)
+**Gen** là một đoạn phân tử ADN mang thông tin mã hóa một sản phẩm xác định (chuỗi pôlipeptit hoặc phân tử ARN). Một gen cấu trúc điển hình gồm ba vùng: **vùng điều hòa** (đầu 3' của mạch mã gốc, có trình tự để ARN pôlimeraza nhận biết và khởi động phiên mã), **vùng mã hóa** và **vùng kết thúc** (đầu 5' của mạch mã gốc).
 
-## 1. Vai trò của quang hợp
+Ở sinh vật nhân sơ, vùng mã hóa liên tục (gen không phân mảnh). Ở phần lớn sinh vật nhân thực, vùng mã hóa xen kẽ các đoạn mã hóa axit amin (**êxôn**) và các đoạn không mã hóa (**intron**) — gen phân mảnh.
 
-- Tạo ra gần như toàn bộ chất hữu cơ trên Trái Đất, là nguồn thức ăn cho sinh vật dị dưỡng và nguyên liệu cho công nghiệp, dược liệu.
-- Chuyển quang năng thành hóa năng tích lũy trong liên kết hóa học của chất hữu cơ — nguồn năng lượng duy trì sự sống.
-- Hấp thụ CO2, thải O2, giữ cân bằng khí trong khí quyển.
+**Mã di truyền** là trình tự các nuclêôtit trong gen quy định trình tự các axit amin trong prôtêin. Mã di truyền là **mã bộ ba**: cứ ba nuclêôtit liền nhau mã hóa một axit amin.
 
-## 2. Lá là cơ quan quang hợp
+| Đặc điểm | Nội dung |
+|---|---|
+| Đọc liên tục | đọc từ một điểm xác định theo từng bộ ba, không gối lên nhau |
+| Tính phổ biến | hầu hết các loài dùng chung một bộ mã (có vài ngoại lệ, ví dụ ở ti thể) |
+| Tính đặc hiệu | một bộ ba chỉ mã hóa một loại axit amin |
+| Tính thoái hóa | nhiều bộ ba khác nhau có thể cùng mã hóa một axit amin (trừ AUG và UGG) |
 
-- **Hình thái:** phiến lá mỏng, diện tích bề mặt lớn để hấp thụ nhiều ánh sáng; lớp biểu bì mặt dưới có nhiều khí khổng để CO2 khuếch tán vào.
-- **Giải phẫu:** tế bào mô giậu chứa nhiều lục lạp, nằm ngay dưới biểu bì trên; mô khuyết có nhiều khoảng trống giúp CO2 dễ tới lục lạp; hệ gân lá dẫn nước, muối khoáng đến và đưa sản phẩm đi.
-- **Lục lạp** gồm màng kép, chất nền (strôma) và hệ thống tilacôit xếp chồng thành grana. Hệ sắc tố nằm trên màng tilacôit.
+Trong 64 bộ ba có 61 bộ ba mã hóa axit amin và 3 bộ ba kết thúc **UAA, UAG, UGA** (không mã hóa axit amin). Bộ ba **AUG** là mã mở đầu, mã hóa mêtiônin ở sinh vật nhân thực (foocmin mêtiônin ở sinh vật nhân sơ).
 
-Hệ sắc tố gồm diệp lục (a và b) và carôtênôit (carôten, xantôphyl). Chỉ diệp lục a trực tiếp chuyển năng lượng ánh sáng thành năng lượng hóa học; các sắc tố khác hấp thụ rồi truyền năng lượng cho diệp lục a theo sơ đồ: carôtênôit → diệp lục b → diệp lục a → diệp lục a ở trung tâm phản ứng.
+## 2. Quá trình nhân đôi ADN
 
-## 3. Hai pha của quang hợp
+Diễn ra ở pha S của kì trung gian, theo hai nguyên tắc **bổ sung** và **bán bảo toàn**.
 
-### Pha sáng
+1. **Tháo xoắn:** enzim tháo xoắn làm hai mạch tách nhau, tạo chạc chữ Y.
+2. **Tổng hợp mạch mới:** enzim ARN pôlimeraza (primaza) tổng hợp đoạn mồi; ADN pôlimeraza lắp nuclêôtit tự do theo nguyên tắc bổ sung (A – T, G – X), **chỉ theo chiều 5' → 3'**. Trên mạch khuôn 3' → 5', mạch mới tổng hợp liên tục; trên mạch khuôn 5' → 3', mạch mới tổng hợp gián đoạn thành các **đoạn Okazaki**, sau đó được enzim **ligaza** nối lại.
+3. **Kết quả:** từ một ADN mẹ tạo ra hai ADN con giống hệt nhau và giống mẹ, mỗi ADN con có một mạch cũ và một mạch mới.
 
-Diễn ra ở màng tilacôit, chỉ xảy ra khi có ánh sáng. Năng lượng ánh sáng được dùng để quang phân li nước:
+Ở sinh vật nhân thực, mỗi phân tử ADN có nhiều đơn vị nhân đôi (nhiều điểm khởi đầu tái bản) nên quá trình diễn ra nhanh.
 
-> 2H2O → 4H⁺ + 4e⁻ + O2
+## 3. Phiên mã và dịch mã
 
-O2 thải ra ngoài có nguồn gốc từ **nước**, không phải từ CO2. Sản phẩm của pha sáng là ATP, NADPH và O2; ATP và NADPH được chuyển sang pha tối.
+**Phiên mã** là quá trình tổng hợp ARN trên khuôn ADN. ARN pôlimeraza bám vào vùng điều hòa, làm gen tháo xoắn, di chuyển trên **mạch mã gốc (chiều 3' → 5')** và tổng hợp mARN theo chiều 5' → 3' theo nguyên tắc bổ sung (A – U, T – A, G – X, X – G). Ở sinh vật nhân thực, mARN sơ khai được cắt bỏ intron, nối các êxôn thành mARN trưởng thành rồi ra tế bào chất.
 
-### Pha tối (pha cố định CO2)
+**Dịch mã** là quá trình tổng hợp chuỗi pôlipeptit:
 
-Diễn ra ở chất nền lục lạp, dùng ATP và NADPH của pha sáng để khử CO2 thành cacbohiđrat. Tùy nhóm thực vật mà con đường cố định CO2 khác nhau.
+- **Hoạt hóa axit amin:** axit amin + ATP + tARN → phức hợp aa – tARN (nhờ enzim đặc hiệu).
+- **Mở đầu:** tiểu phần bé của ribôxôm gắn với mARN tại vị trí nhận biết đặc hiệu, di chuyển đến bộ ba mở đầu AUG; tARN mang mêtiônin khớp bổ sung (anticôđon UAX); tiểu phần lớn gắn vào.
+- **Kéo dài:** ribôxôm dịch chuyển từng bộ ba theo chiều 5' → 3' trên mARN; liên kết peptit hình thành giữa các axit amin.
+- **Kết thúc:** gặp bộ ba kết thúc, quá trình dừng; mêtiônin mở đầu được cắt bỏ, chuỗi pôlipeptit hình thành cấu trúc bậc cao.
 
-| Đặc điểm | Thực vật C3 | Thực vật C4 | Thực vật CAM |
-|---|---|---|---|
-| Ví dụ | lúa, khoai, sắn, đậu | mía, ngô, cao lương, rau dền | xương rồng, dứa, thanh long |
-| Chất nhận CO2 đầu tiên | RiDP (ribulôzơ-1,5-điphôtphat) | PEP (phôtphoenolpiruvat) | PEP |
-| Sản phẩm ổn định đầu tiên | APG (3 cacbon) | AOA (4 cacbon) | AOA (4 cacbon) |
-| Nơi diễn ra | tế bào mô giậu | mô giậu (giai đoạn đầu) và bao bó mạch (chu trình Canvin) | tế bào mô giậu |
-| Thời gian cố định CO2 | ban ngày | ban ngày | ban đêm cố định CO2, ban ngày chạy chu trình Canvin |
-| Hô hấp sáng | có, làm hao hụt sản phẩm | gần như không | gần như không |
-| Năng suất | trung bình | cao | thấp |
+Nhiều ribôxôm cùng trượt trên một mARN tạo thành **pôliribôxôm**, giúp tăng hiệu suất tổng hợp prôtêin.
 
-Chu trình Canvin gồm 3 giai đoạn: **cố định CO2** (RiDP + CO2 → APG, nhờ enzim Rubisco), **khử** (APG → AlPG nhờ ATP và NADPH), **tái sinh chất nhận** RiDP. Một phần AlPG đi tổng hợp glucôzơ, tinh bột, axit amin, lipit.
+## 4. Điều hòa hoạt động gen — mô hình Opêron Lac (Jacob và Monod)
 
-## 4. Các nhân tố ảnh hưởng
+| Thành phần | Vai trò |
+|---|---|
+| Gen điều hòa R (nằm ngoài opêron) | mã hóa prôtêin ức chế |
+| Vùng khởi động P | nơi ARN pôlimeraza bám vào khởi đầu phiên mã |
+| Vùng vận hành O | nơi prôtêin ức chế liên kết, ngăn phiên mã |
+| Nhóm gen cấu trúc Z, Y, A | mã hóa các enzim phân giải lactôzơ |
 
-1. **Ánh sáng:** cường độ tăng thì quang hợp tăng tới điểm bão hòa ánh sáng; diệp lục hấp thụ mạnh nhất tia đỏ và tia xanh tím.
-2. **Nồng độ CO2:** tăng dần tới điểm bão hòa CO2; dưới điểm bù CO2 thì cây không tích lũy được chất hữu cơ.
-3. **Nước:** thiếu nước làm khí khổng đóng, CO2 không vào được lá.
-4. **Nhiệt độ:** ảnh hưởng tới enzim của pha tối; nhiệt độ cực thuận thường 25–35 °C.
-5. **Nguyên tố khoáng:** N, Mg là thành phần của diệp lục; P có trong ATP, NADPH; K điều tiết đóng mở khí khổng.
+- **Môi trường không có lactôzơ:** prôtêin ức chế liên kết với vùng O → gen cấu trúc không phiên mã.
+- **Môi trường có lactôzơ:** lactôzơ (chất cảm ứng) liên kết làm biến đổi cấu hình prôtêin ức chế → prôtêin ức chế không bám được vào O → ARN pôlimeraza phiên mã các gen Z, Y, A. Khi lactôzơ cạn, prôtêin ức chế lại bám vào O.
 
-## 5. Quang hợp và năng suất cây trồng
+> Gen điều hòa R luôn hoạt động, dù môi trường có hay không có lactôzơ.
 
-Quang hợp quyết định khoảng 90–95% năng suất cây trồng. Muốn tăng năng suất cần: tăng diện tích lá hợp lí, tăng cường độ quang hợp (chăm bón, tưới nước, chọn giống), tăng hệ số kinh tế (phần chất khô tích lũy ở bộ phận thu hoạch).
+## 5. Đột biến gen
 
-**Ghi nhớ nhanh:** O2 đến từ nước · pha sáng ở tilacôit · pha tối ở chất nền · C4 và CAM tránh được hô hấp sáng.
+Đột biến gen là những biến đổi trong cấu trúc của gen, thường liên quan tới một cặp nuclêôtit (đột biến điểm): **thay thế, thêm, mất** một cặp nuclêôtit.
 
-## 6. Hô hấp sáng và vì sao thực vật C4 năng suất cao hơn
+| Dạng | Hậu quả thường gặp |
+|---|---|
+| Thay thế một cặp | có thể không đổi axit amin (đột biến đồng nghĩa), đổi một axit amin (đột biến sai nghĩa) hoặc tạo bộ ba kết thúc sớm (đột biến vô nghĩa) |
+| Thêm / mất một cặp | dịch khung đọc từ vị trí đột biến → thay đổi nhiều axit amin, hậu quả thường nặng |
 
-Ở thực vật C3, khi trời nắng gắt, khí khổng đóng lại để giảm thoát hơi nước. Lúc đó nồng độ CO2 trong lá giảm, O2 tích lũy nhiều. Enzim Rubisco vừa có hoạt tính cacbôxyl hóa (gắn CO2), vừa có hoạt tính ôxi hóa (gắn O2). Khi tỉ lệ O2/CO2 cao, Rubisco gắn O2 vào RiDP, tạo ra axit glicôlic và đi qua ba bào quan: **lục lạp → perôxixôm → ti thể**, cuối cùng thải CO2. Quá trình này gọi là **hô hấp sáng**.
+**Cơ chế phát sinh:** kết cặp không đúng khi nhân đôi (ví dụ bazơ dạng hiếm G* gây thay G – X bằng A – T); tác nhân hóa học **5-BU** gây thay thế A – T bằng G – X qua dạng trung gian A – 5BU → G – 5BU → G – X; tia tử ngoại làm hai bazơ timin trên cùng một mạch liên kết với nhau.
 
-- Hô hấp sáng không tạo ATP, không tạo NADPH.
-- Làm hao hụt khoảng 30–50% sản phẩm quang hợp ở thực vật C3 trong điều kiện nóng, khô.
+Ví dụ: bệnh hồng cầu hình liềm do đột biến thay thế một cặp nuclêôtit làm axit glutamic ở vị trí số 6 của chuỗi β-hemôglôbin bị thay bằng valin.
 
-Thực vật C4 khắc phục bằng cách **tách không gian**: CO2 được cố định trước ở tế bào mô giậu nhờ enzim PEP-cacbôxylaza (không có ái lực với O2), sau đó được "bơm" vào tế bào bao bó mạch, nơi nồng độ CO2 rất cao nên Rubisco hầu như chỉ gắn CO2. Thực vật CAM thì **tách thời gian**: mở khí khổng ban đêm để lấy CO2, ban ngày đóng khí khổng và giải phóng CO2 cho chu trình Canvin.
+## 6. Nhiễm sắc thể và đột biến nhiễm sắc thể
 
-| Tiêu chí | C3 | C4 | CAM |
-|---|---|---|---|
-| Điểm bù CO2 | cao (30–70 ppm) | thấp (0–10 ppm) | thấp |
-| Nhiệt độ thích hợp | 20–30 °C | 30–40 °C | trên 35 °C |
-| Nhu cầu nước | cao | thấp hơn C3 | rất thấp |
-| Cường độ quang hợp | trung bình | cao | thấp |
-| Kiểu tách giai đoạn | không tách | tách không gian | tách thời gian |
+**Cấu trúc siêu hiển vi:** ADN quấn quanh khối 8 phân tử histôn tạo nuclêôxôm (khoảng 146 cặp nuclêôtit, quấn 1¾ vòng) → sợi cơ bản (11 nm) → sợi chất nhiễm sắc (30 nm) → siêu xoắn (300 nm) → crômatit (700 nm).
 
-## 7. Quang hợp và hô hấp — hai quá trình ngược chiều nhưng thống nhất
-
-| Đặc điểm | Quang hợp | Hô hấp tế bào |
+| Loại đột biến | Dạng | Ví dụ |
 |---|---|---|
-| Nơi diễn ra | lục lạp | tế bào chất và ti thể |
-| Năng lượng | tích lũy (quang năng → hóa năng) | giải phóng (hóa năng → ATP, nhiệt) |
-| Nguyên liệu | CO2, H2O | chất hữu cơ, O2 |
-| Sản phẩm | chất hữu cơ, O2 | CO2, H2O, ATP |
-| Điều kiện | cần ánh sáng | diễn ra liên tục |
+| Cấu trúc | mất đoạn | mất đoạn NST số 5 ở người gây hội chứng tiếng mèo kêu |
+| Cấu trúc | lặp đoạn | lặp đoạn ở đại mạch làm tăng hoạt tính enzim amilaza |
+| Cấu trúc | đảo đoạn | góp phần tạo nguồn biến dị, cách li sinh sản |
+| Cấu trúc | chuyển đoạn | chuyển đoạn lớn thường gây chết hoặc giảm khả năng sinh sản |
+| Số lượng — lệch bội | thể ba (2n + 1), thể một (2n − 1) | hội chứng Đao (3 NST số 21), Tơcnơ (XO), Claiphentơ (XXY) |
+| Số lượng — đa bội | tự đa bội (3n, 4n), dị đa bội | dưa hấu, nho tam bội không hạt; cỏ Spartina dị đa bội |
 
-Sản phẩm của quá trình này là nguyên liệu của quá trình kia: glucôzơ và O2 do quang hợp tạo ra được hô hấp sử dụng; CO2 và H2O do hô hấp thải ra lại là nguyên liệu cho quang hợp.
+## 7. Bài tập mẫu
 
-## 8. Thí nghiệm thường gặp
+**Bài 1.** Một gen dài 5100 Å, có A = 20% tổng số nuclêôtit.
 
-**Thí nghiệm 1 — chứng minh quang hợp giải phóng O2:** cho cành rong đuôi chó vào ống nghiệm đầy nước, úp ngược trong cốc nước, đặt dưới ánh sáng. Sau một thời gian thấy bọt khí tích ở đáy ống. Đưa que đóm còn tàn đỏ vào, que đóm bùng cháy → khí đó là O2.
+- Tổng số nuclêôtit: N = (5100 : 3,4) × 2 = **3000**.
+- A = T = 20% × 3000 = **600**; G = X = 30% × 3000 = **900**.
+- Số liên kết hiđrô: H = 2A + 3G = 1200 + 2700 = **3900**.
+- Gen nhân đôi 3 lần, số nuclêôtit tự do môi trường cung cấp: N × (2³ − 1) = 3000 × 7 = **21 000**.
 
-**Thí nghiệm 2 — chứng minh quang hợp tạo tinh bột:** để chậu cây trong bóng tối 2 ngày cho lá hết tinh bột; dùng băng giấy đen che một phần lá rồi đưa ra sáng 4–6 giờ. Ngắt lá, đun cách thủy trong cồn 90° để tẩy diệp lục, rửa sạch rồi nhỏ dung dịch iôt. Phần lá không bị che có màu xanh tím (có tinh bột), phần bị che không đổi màu.
+**Bài 2.** Gen trên phiên mã một lần (không có intron): mARN có 1500 nuclêôtit = 500 bộ ba; trừ bộ ba kết thúc còn 499 bộ ba mã hóa → chuỗi pôlipeptit vừa tổng hợp có 499 axit amin; prôtêin hoàn chỉnh (cắt bỏ axit amin mở đầu) có **498 axit amin**.
 
-**Thí nghiệm 3 — tách chiết sắc tố:** nghiền lá với axêtôn 80%, lọc lấy dịch; thêm benzen, lắc đều để yên. Lớp trên màu xanh lục là diệp lục (tan trong benzen), lớp dưới màu vàng là carôtênôit.
+**Bài 3.** Đột biến mất một cặp G – X ở gen trên: chiều dài giảm 3,4 Å; số liên kết hiđrô giảm 3; khung đọc dịch chuyển từ vị trí đột biến.
 
-## 9. Câu hỏi ôn tập (có gợi ý)
+## 8. Câu hỏi ôn tập
 
-1. Vì sao nói O2 sinh ra trong quang hợp có nguồn gốc từ nước? *Gợi ý: thí nghiệm dùng nước đánh dấu đồng vị O-18 cho thấy O2 thải ra mang O-18.*
-2. Giải thích vì sao cây C4 thường có năng suất cao hơn cây C3 ở vùng nhiệt đới. *Gợi ý: điểm bù CO2 thấp, gần như không có hô hấp sáng, chịu nhiệt tốt.*
-3. Trồng cây trong nhà kính, người ta thường tăng nồng độ CO2 vào ban ngày. Giải thích. *Gợi ý: CO2 là nguyên liệu pha tối; tăng tới điểm bão hòa thì cường độ quang hợp tăng.*
-4. Vì sao lá cây có màu xanh lục? *Gợi ý: diệp lục hấp thụ mạnh ánh sáng đỏ và xanh tím, phản xạ ánh sáng xanh lục.*
-5. So sánh vai trò của NADPH và ATP trong chu trình Canvin. *Gợi ý: ATP cung cấp năng lượng; NADPH cung cấp lực khử (electron và H⁺) để khử APG thành AlPG.*
+1. Vì sao trên mỗi chạc chữ Y chỉ có một mạch được tổng hợp liên tục?
+2. Phân biệt mạch mã gốc và mạch bổ sung của gen.
+3. Trong opêron Lac, nếu đột biến làm vùng O không liên kết được với prôtêin ức chế thì điều gì xảy ra?
+4. So sánh thể lệch bội và thể đa bội về cơ chế phát sinh và hậu quả.
 
-## 10. Tóm tắt một trang
-
-- Quang hợp = pha sáng (tilacôit) + pha tối (chất nền).
-- Pha sáng: hấp thụ ánh sáng → quang phân li nước → ATP, NADPH, O2.
-- Pha tối: cố định CO2 → khử → tái sinh chất nhận.
-- C3 có hô hấp sáng; C4 tách không gian; CAM tách thời gian.
-- Năng suất cây trồng phụ thuộc diện tích lá, cường độ quang hợp, hệ số kinh tế và thời gian sống của bộ máy quang hợp.
+**Gợi ý:** 1. ADN pôlimeraza chỉ tổng hợp theo chiều 5' → 3'. · 3. Các gen cấu trúc phiên mã liên tục kể cả khi không có lactôzơ. · 4. Lệch bội do một hoặc vài cặp NST không phân li; đa bội do toàn bộ bộ NST không phân li; lệch bội thường gây hậu quả nặng hơn.
 `},
 {id:"t2",ic:"📜",cat:"study",sub:"Lịch sử 12",t:"Chiến dịch Điện Biên Phủ 1954",b:`# Chiến dịch Điện Biên Phủ (13/3 – 7/5/1954)
 
@@ -25077,7 +25068,7 @@ Kết quả: khối cơ động của Pháp bị xé lẻ, kế hoạch Na-va b�
 2. Phân tích ý nghĩa của quyết định thay đổi phương châm tác chiến. *Gợi ý: phù hợp so sánh lực lượng; đảm bảo đánh chắc thắng; tránh tổn thất lớn khi chưa chuẩn bị đủ.*
 3. Chứng minh chiến thắng Điện Biên Phủ là đỉnh cao của cuộc tiến công chiến lược Đông – Xuân 1953–1954. *Gợi ý: tiêu diệt toàn bộ tập đoàn cứ điểm mạnh nhất, đập tan kế hoạch Na-va, buộc Pháp kí Hiệp định Giơ-ne-vơ.*
 `},
-{id:"t3",ic:"⚗️",cat:"study",sub:"Hóa học 10",t:"Phản ứng oxi hóa – khử",b:`# Phản ứng oxi hóa – khử
+{id:"t3",ic:"⚗️",cat:"study",sub:"Hóa học 12",t:"Oxi hóa – khử, pin điện và điện phân",b:`# Phản ứng oxi hóa – khử, pin điện và điện phân
 
 ## 1. Số oxi hóa
 
@@ -25232,8 +25223,38 @@ Trong mọi phản ứng oxi hóa – khử: **tổng số mol electron nhườn
 4. Cho 6,4 g Cu tác dụng hết với HNO3 đặc, thu được khí NO2. Tính thể tích NO2 (đktc).
 
 **Đáp án:** 1. 0; −3; +4; +1; +3; +5 · 2. 8Al + 30HNO3 → 8Al(NO3)3 + 3N2O + 15H2O · 3. K2Cr2O7 + 14HCl → 2KCl + 2CrCl3 + 3Cl2 + 7H2O · 4. n(Cu) = 0,1 mol → 0,2 mol e → n(NO2) = 0,2 mol → V = 4,48 lít.
+
+## 11. Điện phân dung dịch và định luật Faraday (Hóa học 12)
+
+**Thứ tự phản ứng ở các điện cực (điện cực trơ):**
+
+| Điện cực | Thứ tự |
+|---|---|
+| Catot (cực âm — sự khử) | ion kim loại có tính oxi hóa mạnh hơn bị khử trước: Ag⁺ > Fe³⁺ (về Fe²⁺) > Cu²⁺ > H⁺ (của axit) > … ; các ion từ Al³⁺ trở về trước trong dãy điện hóa (K⁺, Na⁺, Mg²⁺, Al³⁺) không bị khử, thay vào đó nước bị khử: 2H2O + 2e → H2 + 2OH⁻ |
+| Anot (cực dương — sự oxi hóa) | ion halogenua bị oxi hóa trước (I⁻ > Br⁻ > Cl⁻); các ion SO4²⁻, NO3⁻ không bị oxi hóa, thay vào đó nước bị oxi hóa: 2H2O → O2 + 4H⁺ + 4e |
+
+**Định luật Faraday:** m = A·I·t / (n·F), với F = 96 500 C/mol; số mol electron trao đổi n(e) = I·t / F.
+
+**Ví dụ.** Điện phân dung dịch CuSO4 bằng điện cực trơ, cường độ I = 5 A trong 1930 giây.
+
+- n(e) = 5 × 1930 : 96 500 = 0,1 mol.
+- Catot: Cu²⁺ + 2e → Cu ⇒ n(Cu) = 0,05 mol ⇒ m(Cu) = **3,2 g**.
+- Anot: 2H2O → O2 + 4H⁺ + 4e ⇒ n(O2) = 0,025 mol ⇒ V(O2) = **0,56 lít** (đktc).
+- Phương trình điện phân: 2CuSO4 + 2H2O → 2Cu + O2 + 2H2SO4.
+
+## 12. Ăn mòn kim loại
+
+| | Ăn mòn hóa học | Ăn mòn điện hóa |
+|---|---|---|
+| Bản chất | kim loại phản ứng trực tiếp với chất oxi hóa trong môi trường | tạo pin điện hóa; kim loại mạnh hơn làm cực âm và bị ăn mòn |
+| Dòng điện | không phát sinh | có dòng electron từ cực âm sang cực dương |
+| Ví dụ | thép bị oxi hóa trong lò đốt | gang, thép để trong không khí ẩm; tôn bị trầy xước |
+
+**Điều kiện ăn mòn điện hóa:** (1) hai điện cực khác bản chất; (2) hai điện cực tiếp xúc trực tiếp hoặc gián tiếp qua dây dẫn; (3) cùng tiếp xúc với dung dịch chất điện li.
+
+**Chống ăn mòn:** phương pháp bảo vệ bề mặt (sơn, mạ, bôi dầu mỡ) và phương pháp điện hóa — gắn kim loại hoạt động mạnh hơn (thường là kẽm) vào vật cần bảo vệ, ví dụ gắn khối kẽm vào vỏ tàu biển bằng thép: kẽm bị ăn mòn thay cho thép.
 `},
-{id:"t4",ic:"📐",cat:"study",sub:"Toán 11",t:"Đạo hàm và ứng dụng",b:`# Đạo hàm
+{id:"t4",ic:"📐",cat:"study",sub:"Toán 12",t:"Đạo hàm và khảo sát hàm số",b:`# Đạo hàm và khảo sát hàm số
 
 ## 1. Định nghĩa
 
@@ -25370,8 +25391,40 @@ Kết luận: hàm số đồng biến trên (−∞; 0) và (2; +∞), nghịch
 2. y' = (2x + 2) / [2√(x² + 2x + 5)] = (x + 1)/√(x² + 2x + 5)
 3. y' = 2e^(2x)·cos 3x − 3e^(2x)·sin 3x = e^(2x)(2cos 3x − 3sin 3x)
 4. y' = 2x − 4 = 2 ⇒ x0 = 3, y0 = 0 ⇒ tiếp tuyến y = 2(x − 3), tức y = 2x − 6.
+
+## 12. Giá trị lớn nhất, nhỏ nhất trên một đoạn (Toán 12)
+
+Để tìm giá trị lớn nhất (GTLN), nhỏ nhất (GTNN) của hàm số liên tục f(x) trên đoạn [a; b]:
+
+1. Tính f'(x), tìm các điểm x1, x2, … thuộc (a; b) mà tại đó f'(x) = 0 hoặc không xác định.
+2. Tính f(a), f(b), f(x1), f(x2), …
+3. So sánh: số lớn nhất là GTLN, số nhỏ nhất là GTNN.
+
+**Ví dụ:** f(x) = x³ − 3x + 1 trên [0; 2]. f'(x) = 3x² − 3 = 0 ⇔ x = 1 (nhận) hoặc x = −1 (loại). f(0) = 1, f(1) = −1, f(2) = 3. Vậy **max = 3** tại x = 2, **min = −1** tại x = 1.
+
+## 13. Đường tiệm cận
+
+| Loại | Điều kiện | Ví dụ với y = (2x + 1)/(x − 1) |
+|---|---|---|
+| Tiệm cận đứng x = x0 | lim y = ±∞ khi x → x0⁺ hoặc x0⁻ | x = 1 |
+| Tiệm cận ngang y = y0 | lim y = y0 khi x → +∞ hoặc −∞ | y = 2 |
+| Tiệm cận xiên y = ax + b | a = lim y/x, b = lim (y − ax) khi x → ±∞ | không có |
+
+Với hàm phân thức bậc nhất trên bậc nhất y = (ax + b)/(cx + d) (c ≠ 0, ad − bc ≠ 0): tiệm cận đứng x = −d/c, tiệm cận ngang y = a/c; đồ thị nhận giao điểm hai tiệm cận làm tâm đối xứng.
+
+## 14. Sơ đồ khảo sát và vẽ đồ thị hàm số
+
+1. Tập xác định.
+2. Sự biến thiên: tính y', tìm nghiệm, xét dấu; giới hạn và tiệm cận; lập bảng biến thiên; kết luận khoảng đồng biến, nghịch biến, cực trị.
+3. Vẽ đồ thị: điểm đặc biệt (giao với các trục, điểm uốn với hàm bậc ba), tính đối xứng.
+
+| Hàm số | Hình dạng đồ thị |
+|---|---|
+| Bậc ba y = ax³ + bx² + cx + d | có hai cực trị khi y' = 0 có hai nghiệm phân biệt; nhận điểm uốn làm tâm đối xứng |
+| Trùng phương y = ax⁴ + bx² + c | đối xứng qua trục Oy; có ba cực trị khi ab < 0, một cực trị khi ab ≥ 0 |
+| Phân thức y = (ax + b)/(cx + d) | hai nhánh hypebol, luôn đơn điệu trên từng khoảng xác định |
 `},
-{id:"t5",ic:"🔤",cat:"study",sub:"Tiếng Anh",t:"Các thì cơ bản trong tiếng Anh",b:`# Các thì cơ bản trong tiếng Anh (English Tenses)
+{id:"t5",ic:"🔤",cat:"study",sub:"Tiếng Anh · ôn thi tốt nghiệp THPT",t:"Các thì cơ bản trong tiếng Anh",b:`# Các thì cơ bản trong tiếng Anh (English Tenses)
 
 Thì (tense) cho biết thời điểm và trạng thái của hành động. Dưới đây là 8 thì dùng nhiều nhất trong bài thi và giao tiếp.
 
@@ -25516,7 +25569,7 @@ Hành động đang diễn ra (quá khứ tiếp diễn) bị một hành độn
 
 **Đáp án:** 6. will already have started · 7. is going to rain · 8. have been studying · 9. will be lying · 10. had lost
 `},
-{id:"t6",ic:"🧲",cat:"study",sub:"Vật lí 11",t:"Dao động điều hòa",b:`# Dao động điều hòa
+{id:"t6",ic:"🧲",cat:"study",sub:"Vật lí · ôn thi tốt nghiệp THPT",t:"Dao động điều hòa",b:`# Dao động điều hòa
 
 ## 1. Khái niệm
 
@@ -25642,6 +25695,441 @@ Cho x1 = A1cos(ωt + φ1), x2 = A2cos(ωt + φ2). Dao động tổng hợp x = A
 2. T = 2π√(1/9,8) ≈ 2,01 s; tăng l lên 4 lần thì T tăng 2 lần.
 3. ω = √(40/0,1) = 20 rad/s; A = 5 cm; φ = 0 ⇒ x = 5cos(20t) cm.
 4. v² = ω²(A² − x²) ⇒ (40π)² = ω²(100 − 36) ⇒ ω = 40π/8 = 5π rad/s.
+`},
+{id:"u1",ic:"📕",cat:"uni",sub:"Triết học Mác – Lênin · Đại học",t:"Chủ nghĩa duy vật biện chứng và phép biện chứng duy vật",b:`# Chủ nghĩa duy vật biện chứng và phép biện chứng duy vật
+
+## 1. Vấn đề cơ bản của triết học
+
+Theo Ph. Ăngghen, vấn đề cơ bản lớn của mọi triết học là **quan hệ giữa tư duy và tồn tại** (giữa ý thức và vật chất). Vấn đề này có hai mặt:
+
+- **Mặt thứ nhất (bản thể luận):** giữa vật chất và ý thức, cái nào có trước, cái nào có sau, cái nào quyết định cái nào? Cách trả lời chia các nhà triết học thành hai trường phái lớn: **chủ nghĩa duy vật** và **chủ nghĩa duy tâm** (duy tâm chủ quan và duy tâm khách quan).
+- **Mặt thứ hai (nhận thức luận):** con người có khả năng nhận thức được thế giới hay không? Đa số nhà triết học trả lời khẳng định (khả tri luận); một số phủ nhận hoặc nghi ngờ (bất khả tri luận, hoài nghi luận).
+
+| Hình thức chủ nghĩa duy vật | Đặc điểm |
+|---|---|
+| Duy vật chất phác (thời cổ đại) | đồng nhất vật chất với một hay vài chất cụ thể (nước, lửa, nguyên tử…); mang tính trực quan, ngây thơ |
+| Duy vật siêu hình (thế kỉ XVII – XVIII) | chịu ảnh hưởng của phương pháp siêu hình, máy móc; xem xét thế giới trong trạng thái cô lập, tĩnh tại |
+| Duy vật biện chứng (C. Mác, Ph. Ăngghen, V.I. Lênin) | thống nhất thế giới quan duy vật với phép biện chứng; xem xét thế giới trong mối liên hệ và sự phát triển |
+
+## 2. Vật chất
+
+**Định nghĩa của V.I. Lênin** (trong tác phẩm *Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán*, 1908): vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh và tồn tại không lệ thuộc vào cảm giác.
+
+**Nội dung cơ bản của định nghĩa:**
+
+1. Vật chất là **thực tại khách quan** — tồn tại bên ngoài, độc lập với ý thức con người. Đây là thuộc tính cơ bản nhất để phân biệt vật chất với ý thức.
+2. Vật chất tác động vào giác quan, **gây nên cảm giác** ở con người.
+3. Ý thức là **sự phản ánh** của vật chất; con người có thể nhận thức được thế giới vật chất.
+
+**Ý nghĩa:** khắc phục hạn chế của chủ nghĩa duy vật trước Mác (đồng nhất vật chất với vật thể); chống chủ nghĩa duy tâm và bất khả tri; làm cơ sở cho việc xác định vật chất trong lĩnh vực xã hội; định hướng cho khoa học tự nhiên tiếp tục khám phá thế giới.
+
+**Phương thức và hình thức tồn tại của vật chất:**
+
+- **Vận động** là phương thức tồn tại của vật chất, là mọi sự biến đổi nói chung. Ph. Ăngghen chia thành năm hình thức cơ bản từ thấp đến cao: **cơ học, vật lí, hóa học, sinh học, xã hội**. Hình thức cao bao hàm hình thức thấp nhưng không quy về hình thức thấp.
+- Vận động là tuyệt đối; **đứng im** là tương đối, tạm thời — chỉ là trạng thái đặc biệt của vận động (vận động trong cân bằng).
+- **Không gian và thời gian** là hình thức tồn tại của vật chất: không gian thể hiện quảng tính, kết cấu; thời gian thể hiện độ dài diễn biến, sự kế tiếp của các quá trình.
+
+**Tính thống nhất vật chất của thế giới:** chỉ có một thế giới duy nhất là thế giới vật chất; mọi bộ phận của thế giới đều là những dạng cụ thể của vật chất, có mối liên hệ thống nhất với nhau; thế giới vật chất tồn tại vĩnh viễn, vô hạn, không do ai sinh ra và không mất đi.
+
+## 3. Ý thức
+
+**Nguồn gốc:**
+
+| Nguồn gốc | Yếu tố |
+|---|---|
+| Tự nhiên | bộ óc người (sản phẩm tiến hóa lâu dài của vật chất) và sự tác động của thế giới khách quan lên bộ óc tạo nên quá trình phản ánh |
+| Xã hội | **lao động** và **ngôn ngữ** — hai sức kích thích chủ yếu làm bộ óc vượn dần chuyển thành bộ óc người; nguồn gốc xã hội là nguồn gốc trực tiếp, quyết định |
+
+**Bản chất:** ý thức là **hình ảnh chủ quan của thế giới khách quan**; là sự phản ánh tích cực, sáng tạo hiện thực khách quan của bộ óc người; mang bản chất xã hội.
+
+**Kết cấu của ý thức:**
+
+- Theo các yếu tố hợp thành: **tri thức** (yếu tố cơ bản, cốt lõi), **tình cảm**, **ý chí**.
+- Theo chiều sâu nội tâm: **tự ý thức, tiềm thức, vô thức**.
+
+## 4. Mối quan hệ giữa vật chất và ý thức
+
+1. **Vật chất quyết định ý thức:** vật chất quyết định nguồn gốc, nội dung, bản chất và sự vận động, phát triển của ý thức.
+2. **Ý thức có tính độc lập tương đối và tác động trở lại vật chất** thông qua hoạt động thực tiễn của con người: ý thức đúng đắn thúc đẩy, ý thức sai lầm kìm hãm hoạt động thực tiễn.
+
+**Ý nghĩa phương pháp luận:** trong nhận thức và hoạt động thực tiễn phải **xuất phát từ thực tế khách quan, tôn trọng khách quan**, đồng thời **phát huy tính năng động chủ quan**; chống bệnh chủ quan duy ý chí, nóng vội, bất chấp quy luật khách quan và chống thái độ thụ động, trông chờ, ỷ lại.
+
+## 5. Hai nguyên lí của phép biện chứng duy vật
+
+| Nguyên lí | Nội dung | Tính chất | Quan điểm rút ra |
+|---|---|---|---|
+| Mối liên hệ phổ biến | các sự vật, hiện tượng tồn tại trong sự quy định, tác động qua lại, chuyển hóa lẫn nhau | khách quan, phổ biến, đa dạng phong phú | **quan điểm toàn diện**, quan điểm lịch sử – cụ thể |
+| Sự phát triển | quá trình vận động từ thấp đến cao, từ đơn giản đến phức tạp, từ kém hoàn thiện đến hoàn thiện hơn | khách quan, phổ biến, kế thừa, đa dạng | **quan điểm phát triển** |
+
+Quan điểm toàn diện đòi hỏi xem xét sự vật trong mối liên hệ giữa các bộ phận, các yếu tố, các mặt của chính nó và với sự vật khác; tránh phiến diện, chiết trung, ngụy biện. Quan điểm phát triển đòi hỏi nhìn sự vật trong sự vận động, thấy được khuynh hướng tương lai; chống bảo thủ, trì trệ, định kiến.
+
+## 6. Sáu cặp phạm trù cơ bản
+
+| Cặp phạm trù | Mối quan hệ chủ yếu |
+|---|---|
+| Cái riêng — cái chung | cái chung chỉ tồn tại trong cái riêng, thông qua cái riêng; cái riêng là cái toàn bộ, phong phú hơn cái chung; cái đơn nhất và cái chung có thể chuyển hóa cho nhau |
+| Nguyên nhân — kết quả | nguyên nhân sinh ra kết quả và có trước kết quả; một kết quả có thể do nhiều nguyên nhân; kết quả tác động trở lại nguyên nhân |
+| Tất nhiên — ngẫu nhiên | tất nhiên chi phối sự phát triển; ngẫu nhiên làm sự phát triển diễn ra nhanh hay chậm; tất nhiên vạch đường đi cho mình thông qua vô số ngẫu nhiên |
+| Nội dung — hình thức | nội dung quyết định hình thức; hình thức tác động trở lại nội dung (phù hợp thì thúc đẩy, không phù hợp thì kìm hãm) |
+| Bản chất — hiện tượng | thống nhất nhưng mâu thuẫn; bản chất bộc lộ qua hiện tượng; hiện tượng phong phú hơn, bản chất sâu sắc, ổn định hơn |
+| Khả năng — hiện thực | khả năng chuyển hóa thành hiện thực khi có đủ điều kiện; hiện thực mới lại chứa đựng khả năng mới |
+
+## 7. Ba quy luật cơ bản
+
+**a) Quy luật chuyển hóa từ những thay đổi về lượng thành những thay đổi về chất và ngược lại** — chỉ ra **cách thức** của sự phát triển.
+
+- **Chất:** tính quy định khách quan vốn có của sự vật, là sự thống nhất hữu cơ các thuộc tính làm cho nó là nó mà không phải cái khác.
+- **Lượng:** tính quy định về quy mô, trình độ, số lượng, tốc độ… của sự vật.
+- **Độ:** khoảng giới hạn trong đó lượng thay đổi chưa làm thay đổi căn bản về chất. **Điểm nút:** thời điểm lượng đủ để làm chất thay đổi. **Bước nhảy:** sự chuyển hóa về chất.
+- Ví dụ quen thuộc: nước ở áp suất tiêu chuẩn giữ trạng thái lỏng trong khoảng từ 0 °C đến 100 °C (độ); 0 °C và 100 °C là các điểm nút.
+- Ý nghĩa: phải kiên trì tích lũy về lượng; khi đủ điều kiện phải dám thực hiện bước nhảy; chống tả khuynh (nóng vội, chủ quan) và hữu khuynh (bảo thủ, trì trệ).
+
+**b) Quy luật thống nhất và đấu tranh của các mặt đối lập** — chỉ ra **nguồn gốc, động lực** của sự phát triển; là hạt nhân của phép biện chứng.
+
+- **Mặt đối lập:** những mặt có đặc điểm, khuynh hướng biến đổi trái ngược nhau trong cùng một sự vật.
+- **Thống nhất** của các mặt đối lập là sự nương tựa, đòi hỏi có nhau (tương đối); **đấu tranh** là sự tác động qua lại theo xu hướng bài trừ, phủ định nhau (tuyệt đối).
+- Phân loại mâu thuẫn: bên trong – bên ngoài; cơ bản – không cơ bản; chủ yếu – thứ yếu; đối kháng – không đối kháng.
+- Ý nghĩa: phải phát hiện, phân tích đúng mâu thuẫn và giải quyết mâu thuẫn bằng con đường đấu tranh, theo phương thức phù hợp với từng loại mâu thuẫn.
+
+**c) Quy luật phủ định của phủ định** — chỉ ra **khuynh hướng** của sự phát triển.
+
+- **Phủ định biện chứng** là sự tự phủ định, mang tính khách quan và tính kế thừa.
+- Qua hai lần phủ định, sự vật dường như quay lại điểm xuất phát nhưng trên cơ sở cao hơn; phát triển theo **đường xoáy ốc**.
+- Ví dụ thường dùng: hạt lúa → cây lúa (phủ định lần thứ nhất) → những hạt lúa mới (phủ định của phủ định), nhiều hơn về số lượng.
+- Ý nghĩa: tin vào khuynh hướng phát triển đi lên của cái mới; kế thừa có chọn lọc; chống phủ định sạch trơn.
+
+## 8. Lí luận nhận thức
+
+**Thực tiễn** là toàn bộ hoạt động vật chất có mục đích, mang tính lịch sử – xã hội của con người nhằm cải biến tự nhiên và xã hội. Ba hình thức cơ bản: **hoạt động sản xuất vật chất** (cơ bản nhất), **hoạt động chính trị – xã hội**, **thực nghiệm khoa học**.
+
+Vai trò của thực tiễn đối với nhận thức: là **cơ sở, động lực, mục đích** của nhận thức và là **tiêu chuẩn của chân lí**.
+
+Con đường biện chứng của nhận thức (theo V.I. Lênin): từ **trực quan sinh động** đến **tư duy trừu tượng**, và từ tư duy trừu tượng đến **thực tiễn**.
+
+| Giai đoạn | Hình thức | Đặc điểm |
+|---|---|---|
+| Nhận thức cảm tính | cảm giác, tri giác, biểu tượng | phản ánh trực tiếp, bề ngoài |
+| Nhận thức lí tính | khái niệm, phán đoán, suy luận | phản ánh gián tiếp, khái quát, đi vào bản chất |
+
+## 9. Câu hỏi ôn thi thường gặp
+
+1. Phân tích định nghĩa vật chất của V.I. Lênin và ý nghĩa của định nghĩa này.
+2. Trình bày mối quan hệ biện chứng giữa vật chất và ý thức. Liên hệ việc chống bệnh chủ quan duy ý chí.
+3. Phân tích nội dung quy luật lượng – chất; vận dụng vào quá trình học tập của sinh viên.
+4. Vì sao nói quy luật thống nhất và đấu tranh của các mặt đối lập là hạt nhân của phép biện chứng?
+5. Phân tích vai trò của thực tiễn đối với nhận thức.
+
+**Gợi ý câu 3:** tích lũy kiến thức hằng ngày (lượng) đến một mức độ nhất định thì có bước nhảy (đỗ kì thi, đạt trình độ mới); không thể "học dồn" một lúc mà mong có chất lượng thật; sau mỗi bước nhảy lại bắt đầu chu trình tích lũy mới ở trình độ cao hơn.
+`},
+{id:"u2",ic:"📕",cat:"uni",sub:"Triết học Mác – Lênin · Đại học",t:"Chủ nghĩa duy vật lịch sử",b:`# Chủ nghĩa duy vật lịch sử
+
+## 1. Sản xuất vật chất — cơ sở của sự tồn tại và phát triển xã hội
+
+Sản xuất vật chất là quá trình con người sử dụng công cụ lao động tác động vào tự nhiên, cải biến các dạng vật chất của tự nhiên để tạo ra của cải đáp ứng nhu cầu tồn tại và phát triển. Sản xuất vật chất là hoạt động nền tảng, quyết định mọi mặt của đời sống xã hội: con người trước hết phải ăn, uống, ở, mặc rồi mới có thể làm chính trị, khoa học, nghệ thuật, tôn giáo.
+
+## 2. Phương thức sản xuất — lực lượng sản xuất và quan hệ sản xuất
+
+**Phương thức sản xuất** là cách thức con người tiến hành sản xuất vật chất ở mỗi giai đoạn lịch sử, là sự thống nhất giữa lực lượng sản xuất và quan hệ sản xuất tương ứng.
+
+**Lực lượng sản xuất** biểu hiện mối quan hệ giữa con người với tự nhiên:
+
+- **Người lao động** — yếu tố hàng đầu, chủ thể của quá trình sản xuất.
+- **Tư liệu sản xuất** gồm **tư liệu lao động** (trong đó **công cụ lao động** là yếu tố động nhất, cách mạng nhất) và **đối tượng lao động**.
+- Ngày nay, **khoa học trở thành lực lượng sản xuất trực tiếp**.
+
+**Quan hệ sản xuất** biểu hiện mối quan hệ giữa người với người trong sản xuất, gồm ba mặt:
+
+| Mặt | Vai trò |
+|---|---|
+| Quan hệ sở hữu về tư liệu sản xuất | quan hệ xuất phát, cơ bản, quyết định các quan hệ khác |
+| Quan hệ tổ chức, quản lí sản xuất | quyết định trực tiếp quy mô, tốc độ, hiệu quả của sản xuất |
+| Quan hệ phân phối sản phẩm | kích thích trực tiếp lợi ích con người, là "chất xúc tác" của kinh tế |
+
+**Quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất:**
+
+1. Lực lượng sản xuất **quyết định** quan hệ sản xuất: khi lực lượng sản xuất phát triển đến một trình độ nhất định, quan hệ sản xuất cũ trở nên lỗi thời, kìm hãm, đòi hỏi phải được thay thế bằng quan hệ sản xuất mới phù hợp.
+2. Quan hệ sản xuất **tác động trở lại** lực lượng sản xuất: phù hợp thì thúc đẩy, không phù hợp (lạc hậu hoặc "vượt trước" quá xa) thì kìm hãm.
+
+Đây là quy luật cơ bản nhất của sự vận động, phát triển xã hội.
+
+## 3. Cơ sở hạ tầng và kiến trúc thượng tầng
+
+- **Cơ sở hạ tầng:** toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế của một xã hội nhất định (gồm quan hệ sản xuất thống trị, tàn dư của quan hệ sản xuất cũ và mầm mống của quan hệ sản xuất mới).
+- **Kiến trúc thượng tầng:** toàn bộ những quan điểm chính trị, pháp quyền, triết học, đạo đức, tôn giáo, nghệ thuật… cùng các thiết chế tương ứng (nhà nước, đảng phái, giáo hội, đoàn thể…). **Nhà nước** là bộ phận có quyền lực mạnh nhất.
+
+**Mối quan hệ:** cơ sở hạ tầng quyết định kiến trúc thượng tầng (cơ sở hạ tầng nào sinh ra kiến trúc thượng tầng ấy; cơ sở hạ tầng thay đổi thì sớm muộn kiến trúc thượng tầng cũng thay đổi); kiến trúc thượng tầng tác động trở lại cơ sở hạ tầng, có thể thúc đẩy hoặc kìm hãm sự phát triển kinh tế.
+
+## 4. Hình thái kinh tế – xã hội
+
+**Hình thái kinh tế – xã hội** là phạm trù chỉ xã hội ở từng giai đoạn lịch sử nhất định, với một kiểu quan hệ sản xuất đặc trưng phù hợp với một trình độ nhất định của lực lượng sản xuất, và một kiến trúc thượng tầng tương ứng được xây dựng trên những quan hệ sản xuất ấy.
+
+Cấu trúc gồm ba yếu tố cơ bản: **lực lượng sản xuất** (nền tảng vật chất – kĩ thuật), **quan hệ sản xuất** (quan hệ kinh tế cơ bản, tiêu chuẩn khách quan để phân biệt các hình thái), **kiến trúc thượng tầng**.
+
+Lịch sử loài người đã và đang trải qua các hình thái: **cộng sản nguyên thủy, chiếm hữu nô lệ, phong kiến, tư bản chủ nghĩa** và đi tới **cộng sản chủ nghĩa** (giai đoạn đầu là chủ nghĩa xã hội). C. Mác khẳng định sự phát triển của các hình thái kinh tế – xã hội là **một quá trình lịch sử – tự nhiên**: tuân theo quy luật khách quan chứ không theo ý muốn chủ quan; đồng thời mỗi dân tộc có thể phát triển tuần tự hoặc bỏ qua một hay vài hình thái khi có điều kiện lịch sử phù hợp.
+
+## 5. Giai cấp và đấu tranh giai cấp
+
+**Định nghĩa của V.I. Lênin** (tác phẩm *Sáng kiến vĩ đại*, 1919), tóm lược: giai cấp là những tập đoàn người to lớn khác nhau về **địa vị** trong một hệ thống sản xuất xã hội nhất định trong lịch sử, khác nhau về **quan hệ đối với tư liệu sản xuất**, về **vai trò trong tổ chức lao động xã hội**, và như vậy khác nhau về **cách thức hưởng thụ và phần của cải** xã hội ít hay nhiều mà họ được hưởng; tập đoàn này có thể chiếm đoạt lao động của tập đoàn khác.
+
+- **Nguồn gốc trực tiếp:** sự ra đời và tồn tại của chế độ tư hữu về tư liệu sản xuất. **Nguồn gốc sâu xa:** sự phát triển của lực lượng sản xuất làm xuất hiện "của dư" tương đối.
+- **Đấu tranh giai cấp** là một động lực quan trọng của sự phát triển xã hội có giai cấp; đỉnh cao là **cách mạng xã hội**, thay thế hình thái kinh tế – xã hội cũ bằng hình thái mới tiến bộ hơn.
+
+## 6. Nhà nước
+
+Nhà nước là một tổ chức chính trị của giai cấp thống trị về kinh tế, nhằm bảo vệ trật tự hiện hành và đàn áp sự phản kháng của các giai cấp khác. Đặc trưng: quản lí dân cư theo lãnh thổ; có hệ thống cơ quan quyền lực chuyên nghiệp (quân đội, cảnh sát, nhà tù…); có hệ thống thuế khóa. Chức năng: **thống trị chính trị** và **xã hội**; **đối nội** và **đối ngoại**.
+
+## 7. Tồn tại xã hội và ý thức xã hội
+
+| Khái niệm | Nội dung |
+|---|---|
+| Tồn tại xã hội | toàn bộ sinh hoạt vật chất và điều kiện sinh hoạt vật chất của xã hội: phương thức sản xuất (quan trọng nhất), điều kiện tự nhiên – môi trường địa lí, dân số và mật độ dân số |
+| Ý thức xã hội | mặt tinh thần của đời sống xã hội: quan điểm, tư tưởng, tình cảm, tâm trạng, truyền thống… nảy sinh từ tồn tại xã hội và phản ánh tồn tại xã hội |
+
+Tồn tại xã hội **quyết định** ý thức xã hội. Đồng thời ý thức xã hội có **tính độc lập tương đối**:
+
+1. Thường **lạc hậu** hơn tồn tại xã hội (tàn dư tư tưởng cũ còn dai dẳng).
+2. Có thể **vượt trước** tồn tại xã hội (tư tưởng khoa học dự báo được tương lai).
+3. Có **tính kế thừa** trong sự phát triển.
+4. Các hình thái ý thức xã hội **tác động qua lại** lẫn nhau.
+5. **Tác động trở lại** tồn tại xã hội.
+
+Các hình thái ý thức xã hội: ý thức chính trị, pháp quyền, đạo đức, thẩm mĩ (nghệ thuật), tôn giáo, khoa học, triết học.
+
+## 8. Con người và vai trò của quần chúng nhân dân
+
+Trong *Luận cương về Phoiơbắc* (1845), C. Mác viết rằng trong tính hiện thực của nó, **bản chất con người là tổng hòa những quan hệ xã hội**. Con người là thực thể thống nhất giữa mặt sinh học và mặt xã hội; vừa là sản phẩm, vừa là chủ thể của lịch sử.
+
+**Quần chúng nhân dân** là chủ thể sáng tạo chân chính ra lịch sử: là lực lượng sản xuất cơ bản của xã hội; là động lực cơ bản của các cuộc cách mạng; là người sáng tạo ra các giá trị văn hóa tinh thần. Lãnh tụ có vai trò to lớn nhưng không quyết định tiến trình lịch sử thay cho quần chúng.
+
+## 9. Bảng tóm tắt các cặp quan hệ "quyết định — tác động trở lại"
+
+| Cặp | Yếu tố quyết định | Yếu tố tác động trở lại |
+|---|---|---|
+| Lực lượng sản xuất — quan hệ sản xuất | lực lượng sản xuất | quan hệ sản xuất |
+| Cơ sở hạ tầng — kiến trúc thượng tầng | cơ sở hạ tầng | kiến trúc thượng tầng |
+| Tồn tại xã hội — ý thức xã hội | tồn tại xã hội | ý thức xã hội |
+| Vật chất — ý thức (chủ nghĩa duy vật biện chứng) | vật chất | ý thức |
+
+## 10. Câu hỏi ôn thi
+
+1. Phân tích quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất; liên hệ với đường lối đổi mới kinh tế ở Việt Nam.
+2. Trình bày mối quan hệ biện chứng giữa cơ sở hạ tầng và kiến trúc thượng tầng.
+3. Vì sao nói sự phát triển của các hình thái kinh tế – xã hội là một quá trình lịch sử – tự nhiên?
+4. Phân tích tính độc lập tương đối của ý thức xã hội và cho ví dụ.
+
+**Gợi ý câu 1:** trước đổi mới, quan hệ sản xuất được thiết lập "đi trước" so với trình độ còn thấp của lực lượng sản xuất (công hữu hóa nhanh, cơ chế tập trung bao cấp) nên kìm hãm sản xuất; từ năm 1986, phát triển nền kinh tế nhiều thành phần, vận hành theo cơ chế thị trường có sự quản lí của Nhà nước nhằm làm quan hệ sản xuất phù hợp hơn với lực lượng sản xuất.
+`},
+{id:"u3",ic:"📈",cat:"uni",sub:"Kinh tế chính trị Mác – Lênin · Đại học",t:"Hàng hóa, tiền tệ và học thuyết giá trị thặng dư",b:`# Hàng hóa, tiền tệ và học thuyết giá trị thặng dư
+
+## 1. Hàng hóa
+
+**Hàng hóa** là sản phẩm của lao động, có thể thỏa mãn một nhu cầu nào đó của con người thông qua trao đổi, mua bán.
+
+**Hai thuộc tính của hàng hóa:**
+
+| Thuộc tính | Nội dung |
+|---|---|
+| Giá trị sử dụng | công dụng của vật phẩm thỏa mãn nhu cầu con người; do thuộc tính tự nhiên quy định; là phạm trù vĩnh viễn |
+| Giá trị | lao động xã hội của người sản xuất hàng hóa kết tinh trong hàng hóa; biểu hiện ra bên ngoài là giá trị trao đổi; là phạm trù lịch sử |
+
+**Tính hai mặt của lao động sản xuất hàng hóa** (phát hiện của C. Mác):
+
+- **Lao động cụ thể:** lao động có ích dưới một hình thức cụ thể của nghề nghiệp chuyên môn (thợ may, thợ mộc…) → tạo ra **giá trị sử dụng**.
+- **Lao động trừu tượng:** sự hao phí sức lao động nói chung (cơ bắp, thần kinh) không kể hình thức cụ thể → tạo ra **giá trị**.
+
+**Lượng giá trị** của hàng hóa được đo bằng **thời gian lao động xã hội cần thiết** — thời gian cần để sản xuất một hàng hóa trong điều kiện bình thường của xã hội, với trình độ kĩ thuật trung bình, trình độ thành thạo trung bình và cường độ lao động trung bình.
+
+**Các nhân tố ảnh hưởng đến lượng giá trị của một đơn vị hàng hóa:**
+
+| Nhân tố | Ảnh hưởng |
+|---|---|
+| Năng suất lao động tăng | lượng giá trị một đơn vị hàng hóa **giảm** (tỉ lệ nghịch) |
+| Cường độ lao động tăng | tổng sản phẩm và tổng giá trị tăng nhưng giá trị **một đơn vị** hàng hóa **không đổi** |
+| Lao động phức tạp | trong cùng thời gian tạo ra nhiều giá trị hơn lao động giản đơn (lao động phức tạp là bội số của lao động giản đơn) |
+
+**Cấu thành lượng giá trị:** W = c + v + m — trong đó c là giá trị cũ (tư liệu sản xuất) được chuyển vào sản phẩm, v + m là giá trị mới do lao động sống tạo ra.
+
+## 2. Tiền tệ và quy luật giá trị
+
+Tiền tệ là hàng hóa đặc biệt được tách ra làm vật ngang giá chung cho các hàng hóa khác. **Năm chức năng của tiền:**
+
+1. Thước đo giá trị.
+2. Phương tiện lưu thông.
+3. Phương tiện cất trữ.
+4. Phương tiện thanh toán.
+5. Tiền tệ thế giới.
+
+**Quy luật giá trị:** sản xuất và trao đổi hàng hóa phải dựa trên cơ sở hao phí lao động xã hội cần thiết. Trong trao đổi, giá cả lên xuống xoay quanh giá trị dưới tác động của cung – cầu, cạnh tranh.
+
+Tác động của quy luật giá trị: (1) **điều tiết sản xuất và lưu thông** hàng hóa; (2) **kích thích cải tiến kĩ thuật**, hợp lí hóa sản xuất, tăng năng suất lao động; (3) **phân hóa** những người sản xuất thành người giàu, người nghèo.
+
+## 3. Sự chuyển hóa của tiền thành tư bản
+
+- Công thức lưu thông hàng hóa giản đơn: **H – T – H** (bán để mua).
+- Công thức chung của tư bản: **T – H – T'**, với T' = T + ΔT; ΔT là **giá trị thặng dư** (m).
+- **Mâu thuẫn của công thức chung:** giá trị thặng dư không thể sinh ra trong lưu thông (trao đổi ngang giá hay không ngang giá đều không làm tăng tổng giá trị xã hội), nhưng cũng không thể xuất hiện ở ngoài lưu thông. Lời giải: nhà tư bản mua được một loại hàng hóa đặc biệt — **hàng hóa sức lao động**.
+
+**Hàng hóa sức lao động:**
+
+- **Điều kiện** để sức lao động trở thành hàng hóa: người lao động được tự do về thân thể; người lao động không có đủ tư liệu sản xuất cần thiết để tự kết hợp với sức lao động của mình.
+- **Giá trị** của hàng hóa sức lao động do thời gian lao động xã hội cần thiết để sản xuất và tái sản xuất ra sức lao động quyết định (gồm giá trị tư liệu sinh hoạt cho người lao động và gia đình, chi phí đào tạo); có yếu tố tinh thần và lịch sử.
+- **Giá trị sử dụng đặc biệt:** khi được sử dụng, nó tạo ra một lượng giá trị mới **lớn hơn** giá trị của bản thân nó. Đây là nguồn gốc của giá trị thặng dư.
+
+## 4. Sản xuất giá trị thặng dư
+
+**Giá trị thặng dư** là bộ phận giá trị mới dôi ra ngoài giá trị sức lao động do công nhân làm thuê tạo ra và bị nhà tư bản chiếm không.
+
+- **Tư bản bất biến (c):** bộ phận tư bản tồn tại dưới hình thức tư liệu sản xuất, giá trị được chuyển nguyên vẹn vào sản phẩm, không thay đổi về lượng.
+- **Tư bản khả biến (v):** bộ phận tư bản dùng để mua sức lao động; trong quá trình sản xuất tăng thêm về lượng.
+
+**Tỉ suất giá trị thặng dư:** m' = (m / v) × 100% = (thời gian lao động thặng dư / thời gian lao động tất yếu) × 100%.
+**Khối lượng giá trị thặng dư:** M = m' × V (V là tổng tư bản khả biến).
+
+**Hai phương pháp sản xuất giá trị thặng dư:**
+
+| Phương pháp | Cách làm | Ví dụ (ngày lao động 8 giờ, ban đầu 4 giờ tất yếu, 4 giờ thặng dư, m' = 100%) |
+|---|---|---|
+| Giá trị thặng dư tuyệt đối | kéo dài ngày lao động hoặc tăng cường độ lao động, thời gian lao động tất yếu không đổi | kéo dài ngày lao động lên 10 giờ: tất yếu 4 giờ, thặng dư 6 giờ → m' = **150%** |
+| Giá trị thặng dư tương đối | rút ngắn thời gian lao động tất yếu nhờ tăng năng suất lao động xã hội, ngày lao động không đổi | thời gian tất yếu giảm còn 2 giờ: thặng dư 6 giờ → m' = **300%** |
+
+**Giá trị thặng dư siêu ngạch:** phần giá trị thặng dư thu được do giá trị cá biệt của hàng hóa thấp hơn giá trị xã hội (doanh nghiệp đi đầu áp dụng kĩ thuật mới). Đây là hình thức biến tướng của giá trị thặng dư tương đối và là động lực mạnh thúc đẩy các nhà tư bản cải tiến kĩ thuật.
+
+## 5. Tích lũy tư bản
+
+- **Thực chất** của tích lũy tư bản: tư bản hóa giá trị thặng dư — biến một phần giá trị thặng dư thành tư bản phụ thêm để mở rộng sản xuất.
+- **Nhân tố ảnh hưởng** đến quy mô tích lũy: tỉ suất giá trị thặng dư; năng suất lao động xã hội; chênh lệch giữa tư bản sử dụng và tư bản tiêu dùng; đại lượng tư bản ứng trước.
+- **Tích tụ tư bản:** tăng quy mô tư bản cá biệt bằng cách tư bản hóa giá trị thặng dư. **Tập trung tư bản:** hợp nhất nhiều tư bản cá biệt thành một tư bản lớn hơn (sáp nhập, cạnh tranh thôn tính).
+- **Cấu tạo hữu cơ của tư bản (c/v):** cấu tạo giá trị do cấu tạo kĩ thuật quyết định; có xu hướng tăng lên trong quá trình tích lũy.
+
+## 6. Các hình thái biểu hiện của giá trị thặng dư
+
+**Chi phí sản xuất tư bản chủ nghĩa:** k = c + v. Khi đó W = k + m.
+
+**Lợi nhuận (p)** là hình thức biến tướng của giá trị thặng dư, khi giá trị thặng dư được quan niệm là con đẻ của toàn bộ tư bản ứng trước.
+
+**Tỉ suất lợi nhuận:** p' = m / (c + v) × 100%.
+
+**Ví dụ.** Một tư bản ứng trước 1000 đơn vị, cấu tạo 800c + 200v, tỉ suất giá trị thặng dư m' = 100%.
+
+- m = 100% × 200 = 200; giá trị hàng hóa W = 800 + 200 + 200 = **1200**.
+- Tỉ suất lợi nhuận p' = 200 / 1000 = **20%**, luôn nhỏ hơn m' (100%) — che giấu mức độ bóc lột thực tế.
+
+**Lợi nhuận bình quân và giá cả sản xuất:** do cạnh tranh giữa các ngành, tư bản di chuyển từ ngành có tỉ suất lợi nhuận thấp sang ngành có tỉ suất lợi nhuận cao, hình thành **tỉ suất lợi nhuận bình quân**; giá trị hàng hóa chuyển hóa thành **giá cả sản xuất** = k + p̄ (chi phí sản xuất cộng lợi nhuận bình quân).
+
+**Các hình thức khác:** lợi nhuận thương nghiệp, lợi tức (của tư bản cho vay), địa tô tư bản chủ nghĩa (địa tô chênh lệch I, II và địa tô tuyệt đối).
+
+## 7. Bài tập tự luyện
+
+1. Tư bản ứng trước 500 000 USD, cấu tạo hữu cơ c/v = 4/1, m' = 200%. Tính giá trị hàng hóa và tỉ suất lợi nhuận.
+2. Ngày lao động 8 giờ, m' = 300%. Nhà tư bản kéo dài ngày lao động lên 10 giờ, giá trị sức lao động không đổi. Tính m' mới.
+
+**Đáp án:**
+
+1. c = 400 000, v = 100 000, m = 200 000; W = 400 000 + 100 000 + 200 000 = **700 000 USD**; p' = 200 000 / 500 000 = **40%**.
+2. m' = 300% ⇒ thời gian tất yếu 2 giờ, thặng dư 6 giờ. Ngày lao động 10 giờ ⇒ thặng dư 8 giờ ⇒ m' = 8/2 = **400%**.
+`},
+{id:"u4",ic:"🧮",cat:"uni",sub:"Toán cao cấp · Đại học",t:"Đại số tuyến tính: ma trận, định thức, hệ phương trình",b:`# Đại số tuyến tính: ma trận, định thức, hệ phương trình tuyến tính
+
+## 1. Ma trận
+
+Ma trận cỡ m × n là bảng gồm m hàng, n cột các số thực a(ij). Ma trận vuông cấp n có m = n.
+
+| Phép toán | Điều kiện | Ghi chú |
+|---|---|---|
+| Cộng A + B | cùng cỡ | cộng các phần tử tương ứng |
+| Nhân với số k·A | — | nhân mọi phần tử với k |
+| Nhân AB | số cột của A = số hàng của B | phần tử (AB)(ij) = tổng a(ik)·b(kj); nói chung **AB ≠ BA** |
+| Chuyển vị Aᵀ | — | đổi hàng thành cột; (AB)ᵀ = BᵀAᵀ |
+
+**Ví dụ nhân ma trận:**
+
+> A = [[1, 2], [3, 4]], B = [[0, 1], [1, 0]] ⇒ AB = [[2, 1], [4, 3]], còn BA = [[3, 4], [1, 2]] — hai kết quả khác nhau.
+
+## 2. Định thức
+
+- Cấp 2: det [[a, b], [c, d]] = ad − bc. Ví dụ: det [[2, 1], [3, 4]] = 8 − 3 = **5**.
+- Cấp 3 (quy tắc Sarrus hoặc khai triển theo một hàng): det A = Σ (−1)^(i+j)·a(ij)·M(ij), với M(ij) là định thức con bỏ hàng i, cột j.
+
+**Ví dụ.** A = [[1, 2, 3], [0, 1, 4], [5, 6, 0]]. Khai triển theo hàng 1:
+
+det A = 1·(1·0 − 4·6) − 2·(0·0 − 4·5) + 3·(0·6 − 1·5) = −24 + 40 − 15 = **1**.
+
+**Tính chất quan trọng:**
+
+1. det Aᵀ = det A.
+2. Đổi chỗ hai hàng (cột) thì định thức đổi dấu.
+3. Có hai hàng tỉ lệ hoặc một hàng toàn số 0 thì định thức bằng 0.
+4. Cộng vào một hàng một bội của hàng khác thì định thức không đổi.
+5. det(AB) = det A · det B.
+
+## 3. Ma trận nghịch đảo
+
+Ma trận vuông A khả nghịch khi và chỉ khi **det A ≠ 0**. Khi đó A⁻¹ = (1 / det A) · adj(A), trong đó adj(A) là chuyển vị của ma trận các phần bù đại số A(ij) = (−1)^(i+j)·M(ij).
+
+**Ví dụ** (tiếp ma trận A ở mục 2, det A = 1):
+
+> A⁻¹ = [[−24, 18, 5], [20, −15, −4], [−5, 4, 1]]
+
+Kiểm tra hàng 1 của A nhân cột 1 của A⁻¹: 1·(−24) + 2·20 + 3·(−5) = 1; hàng 1 nhân cột 2: 1·18 + 2·(−15) + 3·4 = 0 — đúng với ma trận đơn vị.
+
+Cách khác: biến đổi sơ cấp trên hàng ma trận ghép [A | I] cho tới khi được [I | A⁻¹] (phương pháp Gauss – Jordan).
+
+## 4. Hạng của ma trận
+
+Hạng r(A) là cấp cao nhất của định thức con khác 0 của A; bằng số hàng khác 0 của ma trận bậc thang thu được sau khi biến đổi sơ cấp. Các phép biến đổi sơ cấp trên hàng không làm thay đổi hạng.
+
+## 5. Hệ phương trình tuyến tính
+
+Hệ AX = B với ma trận hệ số A và ma trận mở rộng Ā = [A | B].
+
+**Định lí Kronecker – Capelli:** hệ có nghiệm khi và chỉ khi r(A) = r(Ā). Khi đó, nếu r = n (số ẩn) thì hệ có nghiệm duy nhất; nếu r < n thì hệ có vô số nghiệm phụ thuộc n − r tham số.
+
+**a) Quy tắc Cramer** (hệ vuông, det A ≠ 0): x(i) = D(i) / D.
+
+> Hệ 2x + y = 5, x − y = 1: D = 2·(−1) − 1·1 = −3; D(x) = 5·(−1) − 1·1 = −6; D(y) = 2·1 − 5·1 = −3 ⇒ **x = 2, y = 1**.
+
+**b) Phương pháp Gauss** (khử dần ẩn):
+
+Giải hệ: x + y + z = 6; 2x − y + z = 3; x + 2y − z = 2.
+
+1. Lấy phương trình 2 trừ 2 lần phương trình 1: −3y − z = −9.
+2. Lấy phương trình 3 trừ phương trình 1: y − 2z = −4 ⇒ y = 2z − 4.
+3. Thay vào: −3(2z − 4) − z = −9 ⇒ −7z + 12 = −9 ⇒ **z = 3**, suy ra **y = 2**, **x = 1**.
+
+Thử lại: 1 + 2 + 3 = 6; 2 − 2 + 3 = 3; 1 + 4 − 3 = 2 — thỏa mãn.
+
+**c) Hệ thuần nhất AX = 0** luôn có nghiệm tầm thường X = 0; có nghiệm không tầm thường khi và chỉ khi r(A) < n (với hệ vuông: det A = 0).
+
+## 6. Không gian vectơ (tóm tắt)
+
+- Hệ vectơ {v1, …, vk} **độc lập tuyến tính** nếu c1·v1 + … + ck·vk = 0 chỉ xảy ra khi mọi c(i) = 0.
+- **Cơ sở** của không gian V là hệ độc lập tuyến tính sinh ra V; số vectơ trong cơ sở là **số chiều** dim V. Ví dụ dim ℝⁿ = n.
+- Hạng của hệ vectơ bằng hạng của ma trận có các vectơ đó làm hàng (hoặc cột).
+
+## 7. Trị riêng và vectơ riêng
+
+Số λ là **trị riêng** của ma trận vuông A nếu tồn tại vectơ v ≠ 0 sao cho Av = λv; v là **vectơ riêng** ứng với λ. Trị riêng là nghiệm của **phương trình đặc trưng** det(A − λI) = 0.
+
+**Ví dụ.** A = [[4, 1], [2, 3]].
+
+- det(A − λI) = (4 − λ)(3 − λ) − 2 = λ² − 7λ + 10 = 0 ⇒ **λ1 = 2, λ2 = 5**.
+- Với λ = 5: (A − 5I)v = 0 ⇔ −x1 + x2 = 0 ⇒ v = (1, 1).
+- Với λ = 2: (A − 2I)v = 0 ⇔ 2x1 + x2 = 0 ⇒ v = (1, −2).
+- A chéo hóa được: P = [[1, 1], [1, −2]] (các cột là vectơ riêng), P⁻¹AP = diag(5, 2).
+
+Kiểm tra nhanh: tổng các trị riêng 2 + 5 = 7 bằng vết của A (4 + 3); tích 2 · 5 = 10 bằng det A (12 − 2).
+
+## 8. Bài tập tự luyện
+
+1. Tính det [[2, 0, 1], [1, 3, 2], [1, 1, 1]].
+2. Tìm m để hệ x + y = 1, 2x + my = 3 có nghiệm duy nhất.
+3. Tìm trị riêng của A = [[2, 1], [1, 2]].
+
+**Đáp án:**
+
+1. 2·(3·1 − 2·1) − 0 + 1·(1·1 − 3·1) = 2·1 + (−2) = **0**.
+2. D = m − 2 ≠ 0 ⇔ **m ≠ 2**.
+3. (2 − λ)² − 1 = 0 ⇒ **λ = 1** hoặc **λ = 3**.
 `},
 {id:"o1",ic:"📊",cat:"office",sub:"Báo cáo · Phòng Kinh doanh",t:"Báo cáo kết quả kinh doanh quý III/2026",b:`# Báo cáo kết quả kinh doanh quý III/2026
 
@@ -26706,7 +27194,7 @@ function mkOff(){
 const mkToggle=()=>MKS.on?mkOff():mkOn();
 /* --- bảng Ngụy trang (mở từ nút nổi → “ngụy trang”) --- */
 const mkWords=d=>String(d.b||"").split(/\s+/).filter(Boolean).length;
-const MK_CAT=[["study","Học tập"],["office","Văn phòng"],["own","Của tôi"]];
+const MK_CAT=[["study","THPT"],["uni","Đại học"],["office","Văn phòng"],["own","Của tôi"]];
 function mkCatOf(d){return MK.own.includes(d)?"own":d.cat||"study"}
 function mkThumb(d){
  const L=String(d.b||"").split("\n").map(x=>x.replace(/^[#>\-*\d.)\s|]+/,"").replace(/\*\*|==|\*/g,"").trim()).filter(x=>x&&!/^[-:|\s]+$/.test(x)).slice(1,5);
