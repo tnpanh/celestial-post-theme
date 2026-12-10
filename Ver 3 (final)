@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.3
+// @version      3.123.4
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -61,7 +61,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.3";
+const __VER="3.123.4";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -10952,8 +10952,27 @@ function fsSwitching(){
  const r=document.documentElement;r.setAttribute("data-lmp-fsw","");
  clearTimeout(fswT);fswT=setTimeout(()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>r.removeAttribute("data-lmp-fsw")))},1400);
 }
+/* v3.123.4 · tràn trong trang (iPhone & trình duyệt không có Fullscreen API) */
+let fsImmOn=false,fsImmBtn=null,fsImmIv=0;
+function fsImmIco(){const N="http://www.w3.org/2000/svg",s=document.createElementNS(N,"svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","16");s.setAttribute("height","16");s.setAttribute("aria-hidden","true");for(const d of["M9 4v5H4","M15 4v5h5","M9 20v-5H4","M15 20v-5h5"]){const p=document.createElementNS(N,"path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");p.setAttribute("stroke-width","2");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");s.append(p)}return s}
+function fsImm(on){
+ on=!!on;const was=fsImmOn;fsImmOn=on;
+ const setA=()=>{const r=document.documentElement;if(!r){setTimeout(setA,30);return}r.toggleAttribute("data-lmp-imm",fsImmOn)};setA(); /* lúc mở trang (document-start) có khi chưa có thẻ <html> */
+ const ui=()=>{
+  if(fsImmOn){
+   if(!fsImmBtn){fsImmBtn=h("button",{type:"button",class:"lmp-imm-x","data-lmp":"imm",title:"Thoát tràn màn hình","aria-label":"Thoát tràn màn hình"});fsImmBtn.append(fsImmIco());fsImmBtn.addEventListener("click",ev=>{ev.stopPropagation();fsImm(false)})}
+   if(document.body&&!fsImmBtn.isConnected)document.body.append(fsImmBtn);
+   if(!fsImmIv)fsImmIv=setInterval(()=>{if(fsImmOn&&fsImmBtn&&!fsImmBtn.isConnected&&document.body)document.body.append(fsImmBtn)},2000);
+  }else{if(fsImmBtn)fsImmBtn.remove();clearInterval(fsImmIv);fsImmIv=0}
+ };
+ if(document.body)ui();else document.addEventListener("DOMContentLoaded",ui,{once:true});
+ if(on&&!was&&!sget("immTip",false)){sset("immTip",true);setTimeout(()=>{try{toast(FS_IOS?"Đã tràn trong trang: ẩn thanh tiêu đề để khung chat chiếm cả màn hình. Muốn ẩn luôn thanh Safari: chạm “aA” ở thanh địa chỉ → “Ẩn thanh công cụ”. Chạm ⤡ ở góc trên để thoát.":"Đã tràn trong trang: ẩn thanh tiêu đề để khung chat chiếm cả màn hình. Chạm ⤡ ở góc trên để thoát.")}catch(e){}},300)}
+ try{window.dispatchEvent(new CustomEvent("lmp-imm"))}catch(e){}
+ return on;
+}
 async function fsToggle(on){
  const d=document,r=d.documentElement;
+ if(!fsOk()&&!fsEl()){if(on==null)on=!fsImmOn;return fsImm(on)} /* v3.123.4 · không có Fullscreen API (iPhone) → tràn trong trang */
  if(on==null)on=!fsEl();
  if(on!==!!fsEl())fsSwitching();
  try{
@@ -10975,7 +10994,8 @@ for(const ev of["fullscreenchange","webkitfullscreenchange"])document.addEventLi
 /* “nhớ lựa chọn”: trình duyệt bắt buộc có thao tác chạm mới được vào toàn màn hình → chờ lần chạm đầu tiên */
 let fsArmed=false;
 function fsArm(){
- if(fsArmed||!meta.fsKeep||fsEl()||!fsOk())return;
+ if(!fsOk()){if(meta.fsKeep&&!fsImmOn)fsImm(true);return} /* v3.123.4 · tràn trong trang không cần chạm → bật ngay */
+ if(fsArmed||!meta.fsKeep||fsEl())return;
  fsArmed=true;
  const go=()=>{
   for(const ev of["pointerup","click","keydown"])document.removeEventListener(ev,go,true);
@@ -10984,10 +11004,18 @@ function fsArm(){
  };
  for(const ev of["pointerup","click","keydown"])document.addEventListener(ev,go,true);
 }
-try{fsArm()}catch(e){}
+{const go=()=>{if(!document.documentElement){setTimeout(go,40);return}try{fsArm()}catch(e){}};go()} /* v3.123.4 · lúc mở trang có khi chưa có thẻ <html> → fsOk() lỗi, "tự vào lại" không chạy */
 function fsSecBuild(){
  SEC_SUB["Tràn màn hình"]="Ẩn thanh địa chỉ của trình duyệt";
- if(FS_IOS&&!fsOk())return sec("Tràn màn hình","expand",h("p",{class:"lmp-hint2"},FS_IOS_TIP),h("p",{class:"lmp-hint2"},"Trên iPad thì công tắc tràn màn hình dùng được bình thường."));
+ if(!fsOk()){
+  SEC_SUB["Tràn màn hình"]="Ẩn thanh tiêu đề, khung chat chiếm cả màn hình";
+  const sw0=rowSwitch("Tràn trong trang","Ẩn thanh tiêu đề để khung chat chiếm cả màn hình — chạm ⤡ ở góc trên hoặc tắt công tắc để trở lại",()=>fsImmOn,v=>{fsImm(v)});
+  const keep0=rowSwitch("Tự vào lại sau khi mở trang","Mở AI Studio là tự tràn trong trang luôn",()=>!!meta.fsKeep,v=>{meta.fsKeep=v;saveMeta();if(v&&!fsImmOn)fsImm(true)});
+  const b0=sw0.querySelector(".lmp-sw");let seen0=false;
+  const up0=()=>{if(sw0.isConnected)seen0=true;else if(seen0){removeEventListener("lmp-imm",up0);return}if(b0)b0.setAttribute("aria-checked",String(fsImmOn))};
+  addEventListener("lmp-imm",up0);
+  return sec("Tràn màn hình","expand",sw0,keep0,h("p",{class:"lmp-hint2"},FS_IOS?"iPhone không cho trang web ẩn thanh của Safari (Apple chỉ cho video), nên theme ẩn thanh tiêu đề của trang thay vào đó. Muốn ẩn luôn thanh Safari: chạm “aA” (hoặc “⋯”) ở thanh địa chỉ → “Ẩn thanh công cụ”; chạm mép trên hoặc dưới màn hình để hiện lại. Trên iPad thì là tràn màn hình thật.":"Trình duyệt này không có chế độ tràn màn hình thật, nên theme ẩn thanh tiêu đề của trang thay vào đó."));
+ }
  const sw=rowSwitch("Tràn màn hình","Ẩn thanh địa chỉ và thanh điều hướng — vuốt từ mép màn hình hoặc tắt công tắc để trở về như cũ",()=>!!fsEl(),v=>{fsToggle(v).then(upd)});
  const b=sw.querySelector(".lmp-sw");
  let seen=false;
@@ -25032,6 +25060,12 @@ html body ms-items-scrollbar:active .scrollbar-handle:not(#lmp-x),html body ms-i
 .lmp-xp-tap>small{display:block;margin:4px 4px 10px;font-size:11.5px;line-height:1.4;opacity:.78}
 .lmp-xp-tapv{width:100%;height:0;padding-top:56.25%;border-radius:14px;background:#0b0d14}
 .lmp-xp-tapx{position:absolute;top:9px;right:9px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line,rgb(120 140 180 / .28));background:color-mix(in srgb,var(--bg-card,#fff) 80%,transparent);color:inherit;font:600 13px/1 var(--font-ui,system-ui);cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* v3.123.4 · tràn trong trang (iPhone / trình duyệt không có Fullscreen API): ẩn thanh tiêu đề, nút ⤡ nhỏ ở góc trên để thoát */
+html[data-lmp-imm] body :is([data-lmp-hdr],ms-toolbar):not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w){display:none!important}
+html[data-lmp-imm] body [data-lmp-hdrp]:not(:has(ms-run-settings,mat-sidenav,mat-drawer,ms-right-side-panel,[role=dialog],[role=navigation],nav,input,select,iframe)):not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w){display:none!important}
+.lmp-imm-x{position:fixed;z-index:2147482400;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px);display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:1px solid var(--line,rgb(120 140 180 / .28));background:color-mix(in srgb,var(--bg-card,#fff) 80%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);color:var(--ink,#3a4660);box-shadow:0 1px 0 rgb(255 255 255 / .5) inset,0 8px 20px -12px rgb(var(--sh,40 60 90) / .6);opacity:.62;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s;animation:lmpNxIn .22s cubic-bezier(.2,.8,.3,1)}
+.lmp-imm-x:hover,.lmp-imm-x:focus-visible,.lmp-imm-x:active{opacity:1}
+html:not([data-lmp-imm]) .lmp-imm-x{display:none!important}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 /* (đã nén gzip+base64 lúc dựng bản — xem tools: tpl_pack.js) */
