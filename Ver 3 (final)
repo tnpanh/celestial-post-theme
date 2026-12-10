@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.120.3
+// @version      3.120.4
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -21,6 +21,13 @@
 // @connect      script.googleusercontent.com
 // @connect      raw.githubusercontent.com
 // @connect      gstatic.com
+// @connect      www.youtube.com
+// @connect      m.youtube.com
+// @connect      youtube.com
+// @connect      itunes.apple.com
+// @connect      inv.nadeko.net
+// @connect      yewtu.be
+// @connect      pipedapi.kavin.rocks
 // @connect      *
 // ==/UserScript==
 
@@ -51,7 +58,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.120.3";
+const __VER="3.120.4";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -11267,7 +11274,7 @@ const XP_ERA=' Trường "era" là BẮT BUỘC, chọn ĐÚNG theo thời đạ
 const XP_SOUL=" TRƯỚC KHI VIẾT, hãy tự rà (KHÔNG viết ra) hồ sơ nhân vật từ system prompt và toàn bộ cuộc trò chuyện: tuổi, thân phận/nghề nghiệp, hoàn cảnh tiền bạc, 3 nét tính cách nổi bật nhất, thói quen và tật xấu, bí mật, mối quan hệ HIỆN TẠI với tôi (xa lạ, mập mờ, đang yêu, thù địch…), nơi chốn – giờ giấc – tâm trạng ở lượt gần nhất. Mọi chi tiết phải suy ra từ hồ sơ đó: tránh đồ vật/tin nhắn chung chung ai cũng có; mỗi phần phải có ít nhất một chi tiết mà CHỈ nhân vật này mới có. KHÔNG OOC: giữ đúng cách xưng hô, giọng văn, trình độ, mức độ cởi mở của họ (người lạnh lùng không nhắn tin sến, người kín đáo không tự khai hết bí mật mà chỉ hé qua chi tiết nhỏ), không đẩy tình cảm vượt quá mức hiện tại của mối quan hệ, không thêm sự kiện mâu thuẫn với những gì đã xảy ra. Tình trạng phải khớp ngay lúc này (giờ, pin, nơi đang ở, quần áo, tâm trạng, chuyện vừa xảy ra). Thêm 1–2 chi tiết bất ngờ nhưng hợp lý để người đọc thích thú.";
 const XP_TAIL=XP_ERA+XP_SYNC+XP_SOUL+" Mọi nội dung phải khớp CHÍNH XÁC tính cách, giọng nói, sở thích, các mối quan hệ, bí mật và diễn biến gần nhất của nhân vật bạn đang nhập vai; viết tiếng Việt tự nhiên, có chi tiết riêng tư thú vị. CHỈ trả lời bằng MỘT khối ```json duy nhất (JSON hợp lệ, dùng dấu nháy kép, không chú thích), không viết thêm bất kỳ chữ nào ngoài khối đó. Lượt sau tiếp tục nhập vai bình thường.";
 const XP_PROMPT={
- phone:'Cho tôi (nhân vật của người dùng) lén xem vật truyền tin/điện thoại của nhân vật bạn đang nhập vai ngay lúc này (hiện đại = điện thoại; cổ đại = ngọc giản/thư phòng truyền âm; trung cổ = gương thần/hộp thư phép; tương lai = thiết bị cá nhân). Cấu trúc JSON: {"_lmp":"phone","era":"modern|ancient|medieval|future","device":"tên vật dụng thay điện thoại hợp thời đại (hiện đại thì để rỗng)","owner":"tên nhân vật","theme":{"wall":"#mã màu hình nền 1","wall2":"#mã màu hình nền 2","accent":"#màu nhấn","dark":true hoặc false,"icon":"1 emoji hợp gu nhân vật"},"lock":{"time":"HH:MM","date":"ngày tháng theo cách gọi của thời đại","quote":"dòng chữ/lời đề ở màn hình khóa"},"battery":số 1-100,"chats":[{"name":"tên/biệt danh liên hệ đúng kiểu nhân vật đặt","emoji":"emoji avatar","pin":true/false,"unread":số,"msgs":[{"me":true nếu nhân vật gửi,"text":"…","time":"HH:MM"}]}],"notes":[{"title":"…","body":"…","date":"…"}],"search":["lịch sử tìm kiếm / tin đồn nghe được"],"music":{"title":"bài đang nghe","artist":"…","list":["bài – tác giả"]},"calls":[{"name":"…","type":"missed hoặc in hoặc out","time":"…"}],"calendar":[{"date":"…","title":"…"}],"places":[{"name":"tên địa điểm hợp thời đại","emoji":"1 emoji hợp nơi đó","time":"HH:MM","note":"đã làm gì ở đó"}],"bank":{"name":"tên nơi giữ tiền hợp thời đại (ngân hàng/tiền trang/ngân khố…)","currency":"đơn vị tiền (VND, lượng, đồng vàng, cr…)","balance":số dư dạng số theo đơn vị đó,"card":"#màu thẻ/phiếu","tx":[{"name":"người nhận hoặc người gửi","amount":số tiền (âm = chi đi, dương = nhận vào),"note":"nội dung đúng giọng nhân vật","time":"HH:MM hoặc ngày"}]},"special":[{"name":"tên ứng dụng riêng, đặt như app thật (thời cổ đại thì là vật/sổ tương đương)","emoji":"1 emoji","color":"#màu biểu tượng","kind":"loại ngắn: giám sát, hẹn hò, tìm quán, cá cược, đầu tư, album ẩn, công việc ngầm, sở thích…","tagline":"một dòng mô tả ứng dụng","why":"vì sao nhân vật này có nó — 1 câu như người lén xem đang nhận ra","rows":[{"title":"…","text":"chi tiết cụ thể","time":"…","tag":"nhãn ngắn (VD: Đang theo dõi, Match mới, Đã lưu, Thua cược…)","alert":true nếu là mục gây sốc hoặc liên quan tới tôi}]}]}. "special" là 1–2 ỨNG DỤNG RIÊNG phản ánh con người thật của nhân vật — thứ người ngoài không biết. Ví dụ: kẻ hay ghen, chiếm hữu, có thói rình rập → app định vị/giám sát có nhật ký vị trí và ảnh chụp lén của tôi; người đào hoa, hay thay người yêu/bạn giường → app hẹn hò đầy lượt match, hoặc app tìm quán bar/club với danh sách quán quen; dân cờ bạc → app cá cược; người hai mặt → album ẩn hoặc tài khoản phụ; kẻ làm ăn mờ ám → app nhắn tin mã hóa; người hiền lành bình thường → app của một sở thích rất riêng (nuôi mèo, học bánh, đọc truyện, game…). Thời cổ đại/trung cổ đổi sang vật tương đương: sổ ghi hành tung người khác, danh sách tửu lâu/kỹ viện quen, sổ nợ sòng bạc, mật thư của tổ chức ngầm… Mỗi app 3–6 mục cụ thể, có giờ giấc, khớp tính cách; ít nhất một mục liên quan tới tôi nếu hợp lý. Không suy ra được thì để []. Với era khác "modern": "chats" là thư từ/truyền âm của thời đó, "search" là tin đồn nghe ngóng được, "calls" là khách đến thăm/đi bái phỏng. Số lượng: 3–5 cuộc trò chuyện (mỗi cuộc 3–7 tin, có 1 cuộc với tôi), 2–4 ghi chú, 4–6 tìm kiếm, 3–5 bài nhạc (tên bài + ca sĩ có thật, hợp gu nhân vật, để có thể tìm nghe được), 3–5 cuộc gọi, 2–4 lịch hẹn, 4–6 địa điểm đã đi hôm nay theo thứ tự thời gian, 5–8 khoản thu chi gần đây.',
+ phone:'Cho tôi (nhân vật của người dùng) lén xem vật truyền tin/điện thoại của nhân vật bạn đang nhập vai ngay lúc này (hiện đại = điện thoại; cổ đại = ngọc giản/thư phòng truyền âm; trung cổ = gương thần/hộp thư phép; tương lai = thiết bị cá nhân). Cấu trúc JSON: {"_lmp":"phone","era":"modern|ancient|medieval|future","device":"tên vật dụng thay điện thoại hợp thời đại (hiện đại thì để rỗng)","owner":"tên nhân vật","theme":{"wall":"#mã màu hình nền 1","wall2":"#mã màu hình nền 2","accent":"#màu nhấn","dark":true hoặc false,"icon":"1 emoji hợp gu nhân vật"},"lock":{"time":"HH:MM","date":"ngày tháng theo cách gọi của thời đại","quote":"dòng chữ/lời đề ở màn hình khóa"},"battery":số 1-100,"chats":[{"name":"tên/biệt danh liên hệ đúng kiểu nhân vật đặt","emoji":"emoji avatar","pin":true/false,"unread":số,"msgs":[{"me":true nếu nhân vật gửi,"text":"…","time":"HH:MM"}]}],"notes":[{"title":"…","body":"…","date":"…"}],"search":["lịch sử tìm kiếm / tin đồn nghe được"],"music":{"title":"bài đang nghe (bài có thật)","artist":"…","url":"link YouTube của bài đang nghe — CHỈ ghi khi chắc chắn đúng, không chắc thì để chuỗi rỗng","list":["bài – tác giả (bài có thật; được thì kèm link YouTube chắc chắn đúng ở cuối)"]},"calls":[{"name":"…","type":"missed hoặc in hoặc out","time":"…"}],"calendar":[{"date":"…","title":"…"}],"places":[{"name":"tên địa điểm hợp thời đại","emoji":"1 emoji hợp nơi đó","time":"HH:MM","note":"đã làm gì ở đó"}],"bank":{"name":"tên nơi giữ tiền hợp thời đại (ngân hàng/tiền trang/ngân khố…)","currency":"đơn vị tiền (VND, lượng, đồng vàng, cr…)","balance":số dư dạng số theo đơn vị đó,"card":"#màu thẻ/phiếu","tx":[{"name":"người nhận hoặc người gửi","amount":số tiền (âm = chi đi, dương = nhận vào),"note":"nội dung đúng giọng nhân vật","time":"HH:MM hoặc ngày"}]},"special":[{"name":"tên ứng dụng riêng, đặt như app thật (thời cổ đại thì là vật/sổ tương đương)","emoji":"1 emoji","color":"#màu biểu tượng","kind":"loại ngắn: giám sát, hẹn hò, tìm quán, cá cược, đầu tư, album ẩn, công việc ngầm, sở thích…","tagline":"một dòng mô tả ứng dụng","why":"vì sao nhân vật này có nó — 1 câu như người lén xem đang nhận ra","rows":[{"title":"…","text":"chi tiết cụ thể","time":"…","tag":"nhãn ngắn (VD: Đang theo dõi, Match mới, Đã lưu, Thua cược…)","alert":true nếu là mục gây sốc hoặc liên quan tới tôi}]}]}. "special" là 1–2 ỨNG DỤNG RIÊNG phản ánh con người thật của nhân vật — thứ người ngoài không biết. Ví dụ: kẻ hay ghen, chiếm hữu, có thói rình rập → app định vị/giám sát có nhật ký vị trí và ảnh chụp lén của tôi; người đào hoa, hay thay người yêu/bạn giường → app hẹn hò đầy lượt match, hoặc app tìm quán bar/club với danh sách quán quen; dân cờ bạc → app cá cược; người hai mặt → album ẩn hoặc tài khoản phụ; kẻ làm ăn mờ ám → app nhắn tin mã hóa; người hiền lành bình thường → app của một sở thích rất riêng (nuôi mèo, học bánh, đọc truyện, game…). Thời cổ đại/trung cổ đổi sang vật tương đương: sổ ghi hành tung người khác, danh sách tửu lâu/kỹ viện quen, sổ nợ sòng bạc, mật thư của tổ chức ngầm… Mỗi app 3–6 mục cụ thể, có giờ giấc, khớp tính cách; ít nhất một mục liên quan tới tôi nếu hợp lý. Không suy ra được thì để []. Với era khác "modern": "chats" là thư từ/truyền âm của thời đó, "search" là tin đồn nghe ngóng được, "calls" là khách đến thăm/đi bái phỏng. Số lượng: 3–5 cuộc trò chuyện (mỗi cuộc 3–7 tin, có 1 cuộc với tôi), 2–4 ghi chú, 4–6 tìm kiếm, 3–5 bài nhạc (tên bài + ca sĩ có thật, hợp gu nhân vật, để có thể tìm nghe được), 3–5 cuộc gọi, 2–4 lịch hẹn, 4–6 địa điểm đã đi hôm nay theo thứ tự thời gian, 5–8 khoản thu chi gần đây.',
  bag:'Cho tôi (nhân vật của người dùng) xem bên trong túi/tay nải của nhân vật bạn đang nhập vai. Cấu trúc JSON: {"_lmp":"bag","era":"modern|ancient|medieval|future","owner":"tên nhân vật","bag":{"name":"tên/kiểu chiếc túi hợp thời đại","style":"tote | backpack | handbag | pouch | wallet | messenger | purse (túi gấm rút dây/hà bao) | bundle (tay nải bọc vải) | chest (rương nhỏ) | satchel (túi da)","color":"#màu túi","pattern":"plain hoặc dots hoặc stripes hoặc check hoặc stars"},"items":[{"name":"tên món đồ hợp thời đại","emoji":"1 emoji minh họa đúng món đó","color":"#màu tông món đồ","note":"lời kể ngắn theo góc nhìn nhân vật: vì sao mang theo","secret":true hoặc false}]}. Có 6–9 món: đồ dùng hằng ngày khớp tuổi, nghề, tài chính (người giàu có thể dùng thương hiệu thật xứng tầm, người khó khăn dùng đồ cũ, đồ được tặng, đồ đã sửa) xen món mang dấu ấn riêng; 1–2 món bí mật (secret:true) hé lộ điều nhân vật đang giấu. Thêm "pocket":{"name":"tên ngăn kín hợp kiểu túi (ngăn khóa kéo dưới lớp lót, đáy giả, túi vải khâu bên trong, kẹp trong thắt lưng…)","hint":"dấu hiệu khiến tôi phát hiện ra ngăn này","items":[cùng cấu trúc món đồ, 1–3 món]} NẾU tính cách có góc khuất (tâm cơ, nổi loạn, hai mặt, đang giấu chuyện, làm nghề nguy hiểm). Ví dụ học sinh nổi loạn, tâm cơ: thuốc lá, son giấu, giấy xin phép giả chữ ký phụ huynh, ảnh chụp lén ai đó; sát thủ: dao gấp, thẻ căn cước giả; cổ đại: ngân phiếu kẹp lớp lót, mật thư, độc dược. Nhân vật đơn giản, không có gì để giấu thì "pocket":null. Chọn kiểu túi hợp thời đại (cổ đại nên là purse/bundle/satchel).',
  gift:'Nhân vật bạn đang nhập vai chuẩn bị một món quà cho tôi (nhân vật của người dùng). Cấu trúc JSON: {"_lmp":"gift","era":"modern|ancient|medieval|future","from":"tên nhân vật","to":"tên tôi","occasion":"dịp tặng","box":{"color":"#màu hộp","ribbon":"#màu ruy băng/dây","pattern":"plain hoặc dots hoặc stripes hoặc stars hoặc hearts"},"items":[{"name":"…","emoji":"1 emoji minh họa","color":"#màu tông","note":"ý nghĩa món quà"}],"card":"lời nhắn viết tay trên thiệp/thư, đúng giọng nhân vật và lối nói của thời đại","budget":"rich | comfortable | modest | tight — mức tài chính THẬT của nhân vật","reason":"vì sao chọn món này vào lúc này, 1–2 câu theo góc nhìn nhân vật"}; mỗi món thêm "price":"giá trị ước chừng theo tiền tệ thời đại, hoặc \"tự làm\"" và có thể có 1 món "secret":true là món giấu dưới đáy hộp gây bất ngờ. 1–4 món. CHỌN DỊP theo thứ tự ưu tiên: (1) dịp tôi chỉ định; (2) mốc trong truyện nếu có (sinh nhật của tôi hoặc của nhân vật ghi trong system prompt, ngày kỷ niệm, lễ hội đang diễn ra trong truyện); (3) ngày lễ ngoài đời gần nhất bên dưới NẾU hợp thời đại và văn hóa của truyện (cổ đại dùng lễ tiết tương đương: Thất tịch, Trung thu, Tết Nguyên tiêu…); (4) không có dịp thì là quà bất chợt nhưng phải có lý do rõ (xin lỗi, cảm ơn, thấy là nhớ đến tôi…). CHỌN QUÀ theo: mối quan hệ hiện tại (mới quen thì lịch sự, chưa thân không tặng đồ quá riêng tư; người yêu thì tình cảm, có thể táo bạo nếu hợp tính cách), tính cách (người vụng về tặng đồ tự làm hơi lỗi, người tinh tế chọn món dựa trên một chi tiết nhỏ tôi từng nhắc, người kiêu ngạo tặng mà làm như không quan tâm) và NGÂN SÁCH THẬT: giàu có → món xứng tầm (đồ hiệu, trang sức, đặt làm riêng, trải nghiệm đắt tiền); dư dả vừa phải → món chỉn chu, có tâm; eo hẹp → món tự tay làm hoặc phải dành dụm mới mua được — giá trị tình cảm và sự tinh tế quan trọng hơn giá tiền. Không tặng thứ vượt quá khả năng của họ.',
  diary:'Cho tôi (nhân vật của người dùng) đọc trộm trang nhật ký/mật ký mới nhất của nhân vật bạn đang nhập vai. Cấu trúc JSON: {"_lmp":"diary","era":"modern|ancient|medieval|future","owner":"tên nhân vật","date":"ngày tháng theo cách gọi của thời đại","mood":"1 emoji tâm trạng","weather":"1 emoji thời tiết","title":"tiêu đề trang","body":"nội dung 120–220 chữ, ngôi thứ nhất, đúng giọng nhân vật và văn phong thời đại","color":"#màu bìa/chỉ","crossed":"một câu đã viết rồi gạch đi — điều thật lòng nhưng không dám thừa nhận (để rỗng nếu không hợp tính cách)","margin":"ghi chú nhỏ hoặc hình vẽ nguệch ngoạc bên lề, mô tả bằng chữ (có thể rỗng)","stain":"dấu vết trên trang nếu có: nước mắt, cà phê, mực nhòe, vết máu, cánh hoa ép… hoặc rỗng"}. Văn phong nhật ký phải khớp tuổi, trình độ, tính cách (học sinh viết khác tổng tài, võ tướng viết khác thư sinh; người ít nói viết cụt lủn). Nhật ký là nơi họ thành thật nhất, được lộ cảm xúc thật nhưng vẫn theo cách nói của chính họ; phải nhắc cụ thể ít nhất một chuyện vừa xảy ra với tôi.',
@@ -11750,14 +11757,15 @@ function xpPhone(o){
     ...txt.map(it=>{const ic=ico[xpS(it.kind,10).toLowerCase()]||"🗂️",tt=xpS(it.title,50)||"Không tiêu đề";return btn("lmp-xp-note","Mở",()=>show(shell(tt,()=>show(app("vault"),"lmp-xp-back"),xc("div","lmp-xp-paper",xc("small","",ic+" "+xpS(it.time,24)),xc("span","lmp-xp-b ",tt),xc("p","",xpT(it.text||it.desc,1200))))),xc("span","lmp-xp-b ",ic+" "+tt),xc("small","",xpS(it.time,24)+"  "+xpS(it.text||it.desc,60)))}));
   }
   if(k==="music"){
-   const songs=[];const add=t=>{t=xpS(t,90);if(t&&!songs.some(x=>x.toLowerCase()===t.toLowerCase()))songs.push(t)};
-   add([xpS(mu.title,60),xpS(mu.artist,50)].filter(Boolean).join(" – "));xpA(mu.list,8).forEach(add);
+   const songs=[];const add=t=>{t=xpS(t,170);if(t&&!songs.some(x=>x.toLowerCase()===t.toLowerCase()))songs.push(t)};
+   add([xpS(mu.title,60),xpS(mu.artist,50)].filter(Boolean).join(" – ")+(/^https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\//i.test(xpS(mu.url,120))?" "+xpS(mu.url,120):""));xpA(mu.list,8).forEach(add);
    const st=xc("small","lmp-xp-mst","Chạm ▶ hoặc tên bài để nghe");
    const yl=xc("a","lmp-xp-ytl","↗ Mở trên YouTube");yl.target="_blank";yl.rel="noopener noreferrer";
    const art=xc("div","lmp-xp-art",xc("span","",xpE(th.icon,"🎵")));
    const ttl=xc("span","lmp-xp-b ",xpS(mu.title,60)||"…"),sub=xc("small","",xpS(mu.artist,60));
    let cur=0,iv=0;
-   const rows=songs.map((t,i)=>btn("lmp-xp-sr is-song","Nghe "+t,()=>go(i),xc("span","",String(i+1)),xc("span","",t)));
+   const xpNoUrl=t=>String(t||"").replace(/\s*(?:\(|\[)?\s*https?:\/\/\S+?\s*(?:\)|\])?(?=\s|$)/g,"").replace(/\s+[–—-]\s*$/,"").trim()||t;
+   const rows=songs.map((t,i)=>btn("lmp-xp-sr is-song","Nghe "+xpNoUrl(t),()=>go(i),xc("span","",String(i+1)),xc("span","",xpNoUrl(t))));
    const mark=()=>{rows.forEach((r,i)=>r.classList.toggle("is-on",i===cur))};
    const sync=()=>{
     if(!pl.isConnected){clearInterval(iv);iv=0;return}
@@ -11767,7 +11775,7 @@ function xpPhone(o){
    const go=async i=>{
     if(busy)return;
     cur=((i%songs.length)+songs.length)%songs.length;mark();
-    const p=songs[cur].split(/\s+[–—-]\s+/);ttl.textContent=p[0]||songs[cur];sub.textContent=p[1]||"";
+    const p=xpNoUrl(songs[cur]).split(/\s+[–—-]\s+/);ttl.textContent=p[0]||xpNoUrl(songs[cur]);sub.textContent=p[1]||"";
     st.textContent="Đang tìm bài…";st.className="lmp-xp-mst is-busy";yl.classList.remove("is-show");busy=1;
     let r={ok:false,why:"lỗi bất ngờ"};
     try{r=await xpMusicPlay(songs[cur],xpS(o.owner,30),t=>{if(st.isConnected)st.textContent=t})}catch(e){Rt(e)}
@@ -11780,7 +11788,11 @@ function xpPhone(o){
    const pl=btn("lmp-xp-play","Phát / dừng",()=>{if(xpMusicOn(songs[cur])){xpMusicToggle();setTimeout(sync,250)}else go(cur)},"▶");
    const prev=btn("lmp-xp-mb","Bài trước",()=>go(cur-1),"⏮"),next=btn("lmp-xp-mb","Bài sau",()=>go(cur+1),"⏭");
    mark();setTimeout(sync,0);
-   return shell(AP.music[1],back,xc("div","lmp-xp-mu",art,ttl,sub,xc("div","lmp-xp-pg",h("span",{})),xc("div","lmp-xp-ctl",prev,pl,next),st,yl),xc("small","lmp-xp-cap",LB.pl),...rows);
+   /* v3.120.4 · mở app Nhạc là tự phát bài đầu (không phải chạm ▶); tắt được bằng nút nhỏ bên dưới */
+   const autoB=btn("lmp-xp-auto","Tự phát khi mở app Nhạc",()=>{const v=!(sget("xpauto",null)!==false);sset("xpauto",v);autoB.textContent=v?"♪ Tự phát khi mở: bật":"♪ Tự phát khi mở: tắt";autoB.classList.toggle("is-off",!v)},sget("xpauto",null)!==false?"♪ Tự phát khi mở: bật":"♪ Tự phát khi mở: tắt");
+   autoB.classList.toggle("is-off",sget("xpauto",null)===false);
+   if(sget("xpauto",null)!==false&&songs.length)setTimeout(()=>{if(pl.isConnected&&!busy&&!xpMusicOn(songs[cur]))go(cur)},350);
+   return shell(AP.music[1],back,xc("div","lmp-xp-mu",art,ttl,sub,xc("div","lmp-xp-pg",h("span",{})),xc("div","lmp-xp-ctl",prev,pl,next),st,yl,autoB),xc("small","lmp-xp-cap",LB.pl),...rows);
   }
   if(k==="maps")return xpMapsApp(places,back,shell,acc,root.classList.contains("is-dark"),seed,era,AP.maps[1],LB);
   if(k==="bank")return xpBankApp(bank,txs,back,xpS(o.owner,40),xpHex(bank.card,acc),seed,root,era,AP.bank[1],LB);
@@ -11870,7 +11882,8 @@ async function xpMusicPlay(song,owner,onStep){
  const say=t=>{try{onStep&&onStep(t)}catch(e){}};
  xpHold++;
  try{
-  const q=song.replace(/\s+[–—-]\s+/," ");
+  const lk=/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(song);
+  const q=song.replace(/\s*(?:\(|\[)?\s*https?:\/\/\S+/g," ").replace(/\s+[–—-]\s+/," ").replace(/\s+/g," ").trim();
   const name=xpMusicName(owner);
   let pl=MU.pls.find(p=>p.name===name);
   if(!pl){pl={id:uid(),name,tracks:[]};MU.pls.push(pl)}
@@ -11886,6 +11899,14 @@ async function xpMusicPlay(song,owner,onStep){
    playTrack(i);
    return pl.tracks[i];
   };
+  /* v3.120.4 · AI ghi sẵn link YouTube trong tên bài → phát thẳng link đó, không cần tìm; link hỏng mới đi tìm */
+  if(lk&&!XP_BAD.has(lk[1])){
+   say("Đang mở link bài hát…");
+   const tk=use({id:uid(),t:"yt",v:lk[1],title:song.slice(0,120)});
+   if(await wait(12000))return{ok:true,mode:"yt",why:""};
+   XP_BAD.add(lk[1]);try{ytStop()}catch(e){}
+   drop(tk);
+  }
   say("Đang tìm bài trên YouTube…");
   const yt=await xpYtFind(q+" audio");
   let why1=yt.why;
@@ -24882,6 +24903,8 @@ html{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 /* v3.120.3 · Siêu nhẹ: chuyển cảnh xong tức thì; hiệu ứng động của theme chạy xong ngay (vẫn báo "xong" cho code chờ). Vòng xoay đang tải của AI Studio không bị đụng. */
 html[data-lmp-lite] *,html[data-lmp-lite] *::before,html[data-lmp-lite] *::after{transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
 html[data-lmp-lite] :is([class*="lmp-"],[data-lmp],ms-chat-turn),html[data-lmp-lite] :is([class*="lmp-"],[data-lmp],ms-chat-turn)::before,html[data-lmp-lite] :is([class*="lmp-"],[data-lmp],ms-chat-turn)::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+html[data-lmp-theme] body .lmp-xp-auto{display:block;margin:6px auto 0;width:max-content;max-width:100%;padding:4px 11px;border-radius:999px;border:1px dashed color-mix(in srgb,currentColor 35%,transparent);background:transparent;color:inherit;opacity:.8;font:600 10.5px/1.2 var(--font-ui,system-ui);cursor:pointer}
+html[data-lmp-theme] body .lmp-xp-auto.is-off{opacity:.5}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 const MK_TPL=[
