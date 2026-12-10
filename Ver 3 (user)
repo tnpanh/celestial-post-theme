@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.7
+// @version      3.123.8
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.7";
+const __VER="3.123.8";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -25182,7 +25182,7 @@ function affCalc(b){
    if(isNum(x.lv)&&x.lw)cur+=.12*x.lw*(x.lv-cur);
    cur=clamp(Math.round(cur),-100,100);
   }
-  steps.push({id:x.id,tn:x.tn,from:p,to:cur,d:cur-p,why:x.why||"",src:x.src||"loc",stage:x.stage||""});
+  steps.push({id:x.id,tn:x.tn,no:x.no||0,from:p,to:cur,d:cur-p,why:x.why||"",src:x.src||"loc",stage:x.stage||""});
  }
  return{score:cur,steps};
 }
@@ -25366,7 +25366,17 @@ function affBeforeSend(){
  Bp(inp,cur.replace(/\s+$/,"")+"\n\n"+d);
 }
 /* --- quét lượt chat --- */
-const AF={cid:"",seen:new WeakMap(),txt:new Map(),bar:null,pop:null,iv:0,job:false,stop:false,prog:null,siT:0,lastPaint:"",pos:"",hold:0};
+const AF={cid:"",seen:new WeakMap(),txt:new Map(),bar:null,pop:null,iv:0,job:false,stop:false,prog:null,siT:0,lastPaint:"",pos:"",hold:0,
+ visT:0,swT:0,oldF:null,oldL:null,lastF:null,lastL:null,miss:new Map()};
+/* v3.123.8 · HẢO CẢM — 3 chốt an toàn:
+   (1) lượt chat = chỉ lượt thật (bỏ khung "thinking" riêng), đánh số khớp No. trên bong bóng; lượt không có id dùng số thứ tự lượt thật
+   (2) lượt đã chấm thì CHỐT: đọc lại thấy chữ ngắn hẳn đi / mất thẻ chấm của AI (AI Studio đang gỡ bớt chữ khi lượt ở ngoài màn hình,
+       hay lúc vừa quay lại tab) → giữ nguyên điểm cũ, không chấm lại bằng phần chữ thiếu; chữ mới phải đọc ra giống nhau 2 lần mới chấm
+   (3) vừa quay lại tab / mở lại app (≤ 5 giây) hoặc vừa chuyển phiên mà khung chat còn là của phiên cũ → chỉ hiện điểm đã lưu, không quét;
+       lượt biến mất khỏi khung chat phải vắng liền ≥ 12 giây (lúc đang xem) mới bị bỏ khỏi bảng điểm */
+const affLive=t=>!t.classList.contains("lmp-thought-only");
+const affTid=(t,i)=>t.id||"i"+i;
+try{const mark=()=>{AF.visT=E()};document.addEventListener("visibilitychange",mark,true);addEventListener("pageshow",mark,true);addEventListener("focus",mark,true)}catch(e){}
 function affSiNow(cid){
  try{const ta=siFindTa();if(ta){const v=siVal(ta);if(v&&v.trim())return v}}catch(e){}
  try{return siRecall(cid)||""}catch(e){return""}
@@ -25390,35 +25400,43 @@ function affBaseCheck(b,cid,force){
  if(!b.bSrc){let fu="";for(const v of AF.txt.values())if(v.u){fu=v.tx;break}return affSetBase(b,"",fu)}
  return false;
 }
-function affEntry(b,tid,tn,raw,aiTx,usTx){
- const sig=ar("v2|"+(raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800));
+function affEntry(b,tid,tn,raw,aiTx,usTx,no,full){
+ const sig=ar("v2|"+(raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800)),len=(raw||"").length;
  const old=b.t[tid];
- if(old&&old.sig===sig&&old.src!=="man"){if(old.tn!==tn){old.tn=tn;return true}return false}
+ const keep=()=>{let c=false;if(old.tn!==tn){old.tn=tn;c=true}if(no&&old.no!==no){old.no=no;c=true}return c};
+ if(old&&old.sig===sig&&old.src!=="man"){const c=keep();if(!old.len){old.len=len;return true}return c}
  const tg=affTag(raw);
- if(tg){b.t[tid]={tn,sig,abs:true,s:tg.s,d:tg.d,why:tg.why,stage:tg.stage,src:"ai"};if(!b.bSrc||b.bSrc==="none"){const c0=Object.keys(b.t).length;if(c0===1&&isNum(tg.d)){b.base=clamp(tg.s-tg.d,-100,100);b.bSrc="ai0";b.bWhy="AI chấm theo System instructions ở lượt đầu tiên có thẻ."}}return true}
+ /* v3.123.8 · chốt lượt đã chấm: mất thẻ của AI hoặc chữ ngắn hẳn đi = đang đọc thiếu → giữ điểm cũ (quét lại từ đầu thì bỏ qua chốt) */
+ if(old&&old.src!=="man"&&!full&&!tg&&(old.src==="ai"||(old.len&&len<old.len*.85)))return keep();
+ if(tg){b.t[tid]={tn,no:no||0,len,sig,abs:true,s:tg.s,d:tg.d,why:tg.why,stage:tg.stage,src:"ai"};if(!b.bSrc||b.bSrc==="none"){const c0=Object.keys(b.t).length;if(c0===1&&isNum(tg.d)){b.base=clamp(tg.s-tg.d,-100,100);b.bSrc="ai0";b.bWhy="AI chấm theo System instructions ở lượt đầu tiên có thẻ."}}return true}
  const est=affEstimate(aiTx,usTx);
- b.t[tid]={tn,sig,d:est.d,why:est.why,src:"loc"};if(est.lv!=null){b.t[tid].lv=est.lv;b.t[tid].lw=+est.lw.toFixed(2)}
+ b.t[tid]={tn,no:no||0,len,sig,d:est.d,why:est.why,src:"loc"};if(est.lv!=null){b.t[tid].lv=est.lv;b.t[tid].lw=+est.lw.toFixed(2)}
  return true;
 }
 function affScan(b,cid){
- const ts=F(C.turn),N=ts.length;let ch=false;
+ const ts=F(C.turn).filter(affLive),N=ts.length;let ch=false;
  const td=TD.on(),from=td?0:Math.max(0,N-8),ids=new Set();
  const dirty=new Set();
  /* v3.123.0 · lần đầu mở chat dài: đọc tối đa 40 lượt mới mỗi nhịp (lượt gần nhất trước), phần còn lại các nhịp sau */
  let budget=40;
  for(let i=N-1;i>=0;i--){
-  const t=ts[i],tid=lcTid(t,i);ids.add(tid);
+  const t=ts[i],tid=affTid(t,i);ids.add(tid);
   if(i<from)continue;
   const key=(td?TD.gen(t):(t.textContent||"").length)+"|"+i+"|"+cid;
-  if(AF.seen.get(t)===key&&AF.txt.has(tid))continue;
-  if(t.classList.contains("lmp-thought-only")){AF.seen.set(t,key);continue}
+  if(AF.seen.get(t)===key&&AF.txt.has(tid)){const v=AF.txt.get(tid);if(v.tn!==i||v.no!==(t.__lmpN||0)){v.tn=i;v.no=t.__lmpN||0;dirty.add(i)}continue}
   if(budget<=0){AF.more=true;continue}budget--;
   let r=null;try{r=lcRead(t)}catch(e){}
   if(!r||!r.raw){continue} /* chưa nạp chữ: chờ AI Studio nạp (sẽ có thay đổi → quét lại) */
-  AF.seen.set(t,key);
   const prev=AF.txt.get(tid);
   const tx=nxNorm(r.text||"").slice(0,6000);
-  if(!prev||prev.tx!==tx||prev.raw!==r.raw.length){AF.txt.set(tid,{u:r.user,tx,tn:i,raw:r.raw.length,rw:r.user?"":r.raw.slice(-2400)});dirty.add(i)}
+  if(!prev||prev.tx!==tx||prev.raw!==r.raw.length){
+   /* v3.123.8 · chữ mới phải đọc ra giống hệt 2 lần liền (cách ≥ 1 nhịp) mới chấm — lúc AI Studio đang nạp dần chữ thì chờ */
+   const pd=AF.pend||(AF.pend=new Map()),pk=tx.length+"|"+r.raw.length+"|"+ar(tx.slice(-400));
+   if(pd.get(tid)!==pk){pd.set(tid,pk);continue}
+   pd.delete(tid);
+   AF.txt.set(tid,{u:r.user,tx,tn:i,no:t.__lmpN||0,raw:r.raw.length,rw:r.user?"":r.raw.slice(-2400)});dirty.add(i)
+  }
+  AF.seen.set(t,key);
   if(!r.user)try{affHideIn(t)}catch(e){}
  }
  if(AF.txt.size>400){const ks=[...AF.txt.keys()];for(const k of ks)if(!ids.has(k))AF.txt.delete(k)}
@@ -25426,25 +25444,39 @@ function affScan(b,cid){
   /* lượt AI đổi, hoặc lượt user ngay trước nó đổi → chấm lại lượt AI đó */
   let lastU="";
   for(let i=0;i<N;i++){
-   const tid=lcTid(ts[i],i),v=AF.txt.get(tid);if(!v)continue;
+   const tid=affTid(ts[i],i),v=AF.txt.get(tid);if(!v)continue;
    if(v.u){lastU=v.tx;continue}
    const need=dirty.has(i)||dirty.has(i-1)||!b.t[tid];
-   if(need&&affEntry(b,tid,i,v.rw,v.tx,lastU))ch=true;
+   if(need&&affEntry(b,tid,i,v.rw,v.tx,lastU,ts[i].__lmpN||0))ch=true;
    lastU="";
   }
  }
- /* lượt đã bị xóa khỏi chat (chỉ xét khi AI Studio đặt id thật cho lượt) */
- if(N&&ts.every(t=>t.id))for(const k of Object.keys(b.t))if(!ids.has(k)&&b.t[k].src!=="man"){delete b.t[k];ch=true}
+ /* lượt đã bị xóa khỏi chat: phải vắng liền ≥ 12 giây trong lúc đang xem trang mới bỏ (AI Studio có lúc gỡ tạm lượt khi vừa quay lại tab) */
+ if(N){const n=E();
+  for(const k of Object.keys(b.t)){
+   if(b.t[k].src==="man")continue;
+   if(ids.has(k)){AF.miss.delete(k);continue}
+   const m0=AF.miss.get(k);if(!m0){AF.miss.set(k,n);continue}
+   if(n-m0>=12000){delete b.t[k];AF.miss.delete(k);ch=true}
+  }}
  return ch;
 }
 function affTick(){
  if(!AFC.on){affBarHide();return}
  const cid=barsId();
+ /* phiên mới chưa lưu (new_chat, chưa có id) → không đọc, không ghi bảng điểm nào; 0 lượt → chưa khởi tạo, ẩn thanh */
  if(!cid||!document.querySelector(C.turn)){affBarHide();return}
- if(cid!==AF.cid){AF.cid=cid;AF.seen=new WeakMap();AF.txt=new Map();affPopClose()}
+ const all=F(C.turn),f0=all[0]||null,l0=all[all.length-1]||null;
+ if(cid!==AF.cid){
+  /* v3.123.8 · đổi phiên: nhớ lượt đầu / cuối của khung chat phiên cũ — chừng nào khung chat vẫn còn là của phiên cũ thì không quét vào phiên mới */
+  if(AF.cid){AF.oldF=AF.lastF;AF.oldL=AF.lastL;AF.swT=E()}else{AF.oldF=AF.oldL=null}
+  AF.cid=cid;AF.seen=new WeakMap();AF.txt=new Map();AF.miss=new Map();AF.pend=new Map();affPopClose();
+ }
+ const stale=E()-AF.swT<15000&&((AF.oldF&&f0===AF.oldF)||(AF.oldL&&l0===AF.oldL));
+ if(!stale){AF.lastF=f0;AF.lastL=l0}
  const b=affBoard(cid,true);let ch=false;
- /* chỉ đọc lượt chat khi AI đã viết xong (không chạy nặng lúc đang stream) */
- if(!nxBusy()&&E()-((bgS&&bgS.genEnd)||0)>500&&!AF.job){
+ /* chỉ đọc lượt chat khi AI đã viết xong (không chạy nặng lúc đang stream); vừa quay lại tab ≤ 5 giây / khung còn của phiên cũ → chỉ hiện điểm đã lưu */
+ if(!stale&&!document.hidden&&E()-AF.visT>5000&&!nxBusy()&&E()-((bgS&&bgS.genEnd)||0)>500&&!AF.job){
   try{ch=affScan(b,cid)||ch}catch(e){Rt(e)}
   try{ch=affBaseCheck(b,cid,false)||ch}catch(e){Rt(e)}
  }
@@ -25471,13 +25503,17 @@ async function affRescan(paint){
   const b=affBoard(cid,true);
   const keep={};for(const k of Object.keys(b.t))if(b.t[k].src==="man")keep[k]=b.t[k];
   b.t=keep;if(b.bSrc!=="man")b.bSrc="";
-  AF.txt=new Map();AF.seen=new WeakMap();
+  AF.txt=new Map();AF.seen=new WeakMap();AF.miss=new Map();AF.pend=new Map();
+  /* v3.123.8 · đánh số theo lượt thật (bỏ khung thinking riêng) — cùng cách với lúc quét thường → quét lại bao nhiêu lần cũng ra y hệt */
+  const allT=F(C.turn),vix=new Map();{let k=0;allT.forEach((t,i)=>{if(affLive(t))vix.set(i,k++)})}
   let lastU="",firstU="";
   for(const x of res.turns){
+   const ri=x.tn-1,t=allT[ri],vi=vix.get(ri);if(!t||vi==null)continue;
+   const tid=affTid(t,vi),no=t.__lmpN||0;
    const r=x.r,tx=nxNorm(r.text||"").slice(0,6000);
-   AF.txt.set(x.tid,{u:r.user,tx,tn:x.tn-1,raw:(r.raw||"").length,rw:r.user?"":(r.raw||"").slice(-2400)});
+   AF.txt.set(tid,{u:r.user,tx,tn:vi,no,raw:(r.raw||"").length,rw:r.user?"":(r.raw||"").slice(-2400)});
    if(r.user){if(!firstU)firstU=tx;lastU=tx;continue}
-   affEntry(b,x.tid,x.tn-1,(r.raw||"").slice(-2400),tx,lastU);lastU="";
+   affEntry(b,tid,vi,(r.raw||"").slice(-2400),tx,lastU,no,true);lastU="";
   }
   if(b.bSrc!=="man"){b.bSrc="";affSetBase(b,si,firstU)}
   b.scan={at:E(),read:res.turns.length,total:res.total,miss:res.miss,halted:res.halted};
@@ -25641,13 +25677,13 @@ function affPopFill(){
  }
  /* --- diễn biến --- */
  if(steps.length){
-  const t0=steps[0].tn+1,t1=steps[steps.length-1].tn+1,ups=steps.filter(s=>s.d>0).length,dns=steps.filter(s=>s.d<0).length;
+  const t0=steps[0].no||steps[0].tn+1,t1=steps[steps.length-1].no||steps[steps.length-1].tn+1,ups=steps.filter(s=>s.d>0).length,dns=steps.filter(s=>s.d<0).length;
   kids.push(h("div",{class:"lmp-affp-card"},affSpark(b,steps),xc("p","lmp-affp-cap",steps.length+" lượt đã chấm · lượt "+t0+" → "+t1+" · "+ups+" lần tăng, "+dns+" lần giảm")));
  }
  const moves=steps.filter(s=>s.d||s.src==="man").reverse();
  const all=!!AF.popAll,shown=all?moves:moves.slice(0,4);
  const list=h("div",{class:"lmp-affp-ls"+(all?" is-all":"")});
- for(const s of shown)list.append(h("div",{class:"lmp-affp-tl"},xc("b",s.d>0?"is-up":"is-dn",(s.d>0?"+":"")+s.d),h("span",{class:"lmp-affp-tw"},(s.src==="ai"?"AI · ":s.src==="man"?"chỉnh tay · ":"")+(s.why||"")),xc("small","","lượt "+(s.tn+1))));
+ for(const s of shown)list.append(h("div",{class:"lmp-affp-tl"},xc("b",s.d>0?"is-up":"is-dn",(s.d>0?"+":"")+s.d),h("span",{class:"lmp-affp-tw"},(s.src==="ai"?"AI · ":s.src==="man"?"chỉnh tay · ":"")+(s.why||"")),xc("small","","lượt "+(s.no||s.tn+1))));
  if(!moves.length)list.append(xc("p","lmp-affp-note",steps.length?"Chưa có biến động nào.":"Chưa chấm lượt nào — bấm “Quét lại từ đầu phiên” để đọc cả các tin đang ẩn."));
  const sec2=h("div",{class:"lmp-affp-sec"},h("div",{class:"lmp-affp-sh"},xc("span","","Gần đây"),moves.length>4?(()=>{const t=h("button",{type:"button",class:"lmp-affp-lk"},all?"thu gọn":"xem cả "+moves.length+" lần");t.addEventListener("click",()=>{AF.popAll=!all;affPopFill()});return t})():null),list);
  kids.push(sec2);
