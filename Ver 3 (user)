@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.122.0
+// @version      3.123.0
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/main/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -60,7 +60,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.122.0";
+const __VER="3.123.0";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -18283,7 +18283,13 @@ function barsFindHdr(leaf){
  }
  return best||document.querySelector("ms-toolbar,header.toolbar,.playground-header,ms-header-toolbar");
 }
+let bfdEl=null,bfdT=0;
 function barsFindDock(){
+ const n0=E();
+ if(bfdEl&&n0-bfdT<3000&&bfdEl.isConnected&&bfdEl.querySelector("textarea"))return bfdEl;
+ bfdEl=barsFindDock0();bfdT=n0;return bfdEl;
+}
+function barsFindDock0(){
  const ta=document.querySelector('ms-prompt-input-wrapper textarea,ms-prompt-box textarea,ms-prompt-input textarea,.prompt-input-wrapper textarea,textarea[aria-label*="prompt" i],textarea[placeholder*="Type" i]');
  if(!ta||ta.closest("[data-lmp],ms-system-instructions"))return null;
  let best=null,n=ta.parentElement,i=0;
@@ -19561,12 +19567,29 @@ function cpNear(){
  for(const t of F(C.turn)){const r=t.getBoundingClientRect();if(r.bottom>-h2/2&&r.top<h2)cpDirty.add(t)}
  cpOutside=true;
 }
+/* v3.123.0 · hàng chờ cho lượt đang ẩn */
+const cpLater=new Set;let cpLaterT=0;
+function cpLaterRun(){
+ if(cpLaterT||!cpLater.size)return;
+ cpLaterT=setTimeout(()=>afterPaint("cpLater",()=>{
+  cpLaterT=0;let n=0;
+  try{for(const t of [...cpLater]){cpLater.delete(t);if(!t.isConnected)continue;cpFit(t);if(++n>=12)break}cpFlush()}catch(e){try{Rt(e)}catch(x){}}
+  if(cpLater.size)cpLaterRun();
+ }),document.hidden?2000:260);
+}
+function cpWake(){
+ if(!cpLater.size)return;let w=false;
+ for(const t of [...cpLater])if(!t.isConnected)cpLater.delete(t);else if(!t.hasAttribute("data-lmp-old")){cpLater.delete(t);cpDirty.add(t);w=true}
+ if(w)cpQueue();
+}
 function cpScan(){
  if(document.documentElement.hasAttribute("data-lmp-prune")){cpT=setTimeout(cpScan,500);return}
  cpT=0;
  try{
   if(!document.querySelector('style[data-lmp="compat-css"]')){const s=document.createElement("style");s.setAttribute("data-lmp","compat-css");s.textContent=CP_CSS;(document.head||document.documentElement).appendChild(s)}
+  for(const t of cpDirty)if(t&&t.hasAttribute&&t.hasAttribute("data-lmp-old")){cpLater.add(t);cpDirty.delete(t)}
   for(const t of cpDirty)cpFit(t);cpFlush();for(const t of cpDirty)cpTight(t);
+  if(cpLater.size)cpLaterRun();
   cpDirty.clear();
   if(cpOutside){cpOutside=false;cpDock()}
  }catch(e){cpDirty.clear();try{Rt(e)}catch(x){}}
@@ -22586,6 +22609,7 @@ function rcTurns(){const a=[];for(const t of document.querySelectorAll("ms-chat-
 function rcClear(){
  try{rcUnlock()}catch(e){}
  for(const t of document.querySelectorAll("ms-chat-turn[data-lmp-old]"))t.removeAttribute("data-lmp-old");
+ try{cpWake()}catch(e){}
  if(rcBar)rcBar.remove();
  document.documentElement.removeAttribute("data-lmp-recent");
 }
@@ -22646,6 +22670,7 @@ function rcRun(force){
   if(ch){const sc=rcScroller(ts[ts.length-1]),root=sc===document.scrollingElement||sc===document.documentElement||sc===document.body,top=root?0:sc.getBoundingClientRect().top;
    for(let i=cut;i<ts.length;i++){const r=ts[i].getBoundingClientRect();if(r.height&&r.bottom>top+1){ref={el:ts[i],sc};ref0=r.top;break}}}}
  for(let i=0;i<ts.length;i++){const t=ts[i],old=i<cut;if(old!==t.hasAttribute("data-lmp-old"))old?t.setAttribute("data-lmp-old",""):t.removeAttribute("data-lmp-old")}
+ try{cpWake()}catch(e){}
  const showBar=hideN>0||(rcS.all&&msgs.length>RC.n);
  if(!showBar){if(rcBar&&rcBar.isConnected)rcBar.remove();rcFix(ref,ref0);return}
  const anchor=ts[cut];if(!anchor||!anchor.parentNode){rcFix(ref,ref0);return}
@@ -24939,1462 +24964,8 @@ html body ms-items-scrollbar:active .scrollbar-handle:not(#lmp-x),html body ms-i
 @media (pointer:coarse){html body :is(.lmp-pop,.lmp-sd,.lmp-modal,.lmp-fs,.lmp-mk,.lmp-affp) :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),textarea,select):not(#lmp-x){font-size:16px!important}}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
-const MK_TPL=[
-{id:"t1",ic:"📗",cat:"study",sub:"Sinh học 12",t:"Cơ chế di truyền và biến dị",b:`# Cơ chế di truyền và biến dị
-
-## 1. Gen và mã di truyền
-
-**Gen** là một đoạn phân tử ADN mang thông tin mã hóa một sản phẩm xác định (chuỗi pôlipeptit hoặc phân tử ARN). Một gen cấu trúc điển hình gồm ba vùng: **vùng điều hòa** (đầu 3' của mạch mã gốc, có trình tự để ARN pôlimeraza nhận biết và khởi động phiên mã), **vùng mã hóa** và **vùng kết thúc** (đầu 5' của mạch mã gốc).
-
-Ở sinh vật nhân sơ, vùng mã hóa liên tục (gen không phân mảnh). Ở phần lớn sinh vật nhân thực, vùng mã hóa xen kẽ các đoạn mã hóa axit amin (**êxôn**) và các đoạn không mã hóa (**intron**) — gen phân mảnh.
-
-**Mã di truyền** là trình tự các nuclêôtit trong gen quy định trình tự các axit amin trong prôtêin. Mã di truyền là **mã bộ ba**: cứ ba nuclêôtit liền nhau mã hóa một axit amin.
-
-| Đặc điểm | Nội dung |
-|---|---|
-| Đọc liên tục | đọc từ một điểm xác định theo từng bộ ba, không gối lên nhau |
-| Tính phổ biến | hầu hết các loài dùng chung một bộ mã (có vài ngoại lệ, ví dụ ở ti thể) |
-| Tính đặc hiệu | một bộ ba chỉ mã hóa một loại axit amin |
-| Tính thoái hóa | nhiều bộ ba khác nhau có thể cùng mã hóa một axit amin (trừ AUG và UGG) |
-
-Trong 64 bộ ba có 61 bộ ba mã hóa axit amin và 3 bộ ba kết thúc **UAA, UAG, UGA** (không mã hóa axit amin). Bộ ba **AUG** là mã mở đầu, mã hóa mêtiônin ở sinh vật nhân thực (foocmin mêtiônin ở sinh vật nhân sơ).
-
-## 2. Quá trình nhân đôi ADN
-
-Diễn ra ở pha S của kì trung gian, theo hai nguyên tắc **bổ sung** và **bán bảo toàn**.
-
-1. **Tháo xoắn:** enzim tháo xoắn làm hai mạch tách nhau, tạo chạc chữ Y.
-2. **Tổng hợp mạch mới:** enzim ARN pôlimeraza (primaza) tổng hợp đoạn mồi; ADN pôlimeraza lắp nuclêôtit tự do theo nguyên tắc bổ sung (A – T, G – X), **chỉ theo chiều 5' → 3'**. Trên mạch khuôn 3' → 5', mạch mới tổng hợp liên tục; trên mạch khuôn 5' → 3', mạch mới tổng hợp gián đoạn thành các **đoạn Okazaki**, sau đó được enzim **ligaza** nối lại.
-3. **Kết quả:** từ một ADN mẹ tạo ra hai ADN con giống hệt nhau và giống mẹ, mỗi ADN con có một mạch cũ và một mạch mới.
-
-Ở sinh vật nhân thực, mỗi phân tử ADN có nhiều đơn vị nhân đôi (nhiều điểm khởi đầu tái bản) nên quá trình diễn ra nhanh.
-
-## 3. Phiên mã và dịch mã
-
-**Phiên mã** là quá trình tổng hợp ARN trên khuôn ADN. ARN pôlimeraza bám vào vùng điều hòa, làm gen tháo xoắn, di chuyển trên **mạch mã gốc (chiều 3' → 5')** và tổng hợp mARN theo chiều 5' → 3' theo nguyên tắc bổ sung (A – U, T – A, G – X, X – G). Ở sinh vật nhân thực, mARN sơ khai được cắt bỏ intron, nối các êxôn thành mARN trưởng thành rồi ra tế bào chất.
-
-**Dịch mã** là quá trình tổng hợp chuỗi pôlipeptit:
-
-- **Hoạt hóa axit amin:** axit amin + ATP + tARN → phức hợp aa – tARN (nhờ enzim đặc hiệu).
-- **Mở đầu:** tiểu phần bé của ribôxôm gắn với mARN tại vị trí nhận biết đặc hiệu, di chuyển đến bộ ba mở đầu AUG; tARN mang mêtiônin khớp bổ sung (anticôđon UAX); tiểu phần lớn gắn vào.
-- **Kéo dài:** ribôxôm dịch chuyển từng bộ ba theo chiều 5' → 3' trên mARN; liên kết peptit hình thành giữa các axit amin.
-- **Kết thúc:** gặp bộ ba kết thúc, quá trình dừng; mêtiônin mở đầu được cắt bỏ, chuỗi pôlipeptit hình thành cấu trúc bậc cao.
-
-Nhiều ribôxôm cùng trượt trên một mARN tạo thành **pôliribôxôm**, giúp tăng hiệu suất tổng hợp prôtêin.
-
-## 4. Điều hòa hoạt động gen — mô hình Opêron Lac (Jacob và Monod)
-
-| Thành phần | Vai trò |
-|---|---|
-| Gen điều hòa R (nằm ngoài opêron) | mã hóa prôtêin ức chế |
-| Vùng khởi động P | nơi ARN pôlimeraza bám vào khởi đầu phiên mã |
-| Vùng vận hành O | nơi prôtêin ức chế liên kết, ngăn phiên mã |
-| Nhóm gen cấu trúc Z, Y, A | mã hóa các enzim phân giải lactôzơ |
-
-- **Môi trường không có lactôzơ:** prôtêin ức chế liên kết với vùng O → gen cấu trúc không phiên mã.
-- **Môi trường có lactôzơ:** lactôzơ (chất cảm ứng) liên kết làm biến đổi cấu hình prôtêin ức chế → prôtêin ức chế không bám được vào O → ARN pôlimeraza phiên mã các gen Z, Y, A. Khi lactôzơ cạn, prôtêin ức chế lại bám vào O.
-
-> Gen điều hòa R luôn hoạt động, dù môi trường có hay không có lactôzơ.
-
-## 5. Đột biến gen
-
-Đột biến gen là những biến đổi trong cấu trúc của gen, thường liên quan tới một cặp nuclêôtit (đột biến điểm): **thay thế, thêm, mất** một cặp nuclêôtit.
-
-| Dạng | Hậu quả thường gặp |
-|---|---|
-| Thay thế một cặp | có thể không đổi axit amin (đột biến đồng nghĩa), đổi một axit amin (đột biến sai nghĩa) hoặc tạo bộ ba kết thúc sớm (đột biến vô nghĩa) |
-| Thêm / mất một cặp | dịch khung đọc từ vị trí đột biến → thay đổi nhiều axit amin, hậu quả thường nặng |
-
-**Cơ chế phát sinh:** kết cặp không đúng khi nhân đôi (ví dụ bazơ dạng hiếm G* gây thay G – X bằng A – T); tác nhân hóa học **5-BU** gây thay thế A – T bằng G – X qua dạng trung gian A – 5BU → G – 5BU → G – X; tia tử ngoại làm hai bazơ timin trên cùng một mạch liên kết với nhau.
-
-Ví dụ: bệnh hồng cầu hình liềm do đột biến thay thế một cặp nuclêôtit làm axit glutamic ở vị trí số 6 của chuỗi β-hemôglôbin bị thay bằng valin.
-
-## 6. Nhiễm sắc thể và đột biến nhiễm sắc thể
-
-**Cấu trúc siêu hiển vi:** ADN quấn quanh khối 8 phân tử histôn tạo nuclêôxôm (khoảng 146 cặp nuclêôtit, quấn 1¾ vòng) → sợi cơ bản (11 nm) → sợi chất nhiễm sắc (30 nm) → siêu xoắn (300 nm) → crômatit (700 nm).
-
-| Loại đột biến | Dạng | Ví dụ |
-|---|---|---|
-| Cấu trúc | mất đoạn | mất đoạn NST số 5 ở người gây hội chứng tiếng mèo kêu |
-| Cấu trúc | lặp đoạn | lặp đoạn ở đại mạch làm tăng hoạt tính enzim amilaza |
-| Cấu trúc | đảo đoạn | góp phần tạo nguồn biến dị, cách li sinh sản |
-| Cấu trúc | chuyển đoạn | chuyển đoạn lớn thường gây chết hoặc giảm khả năng sinh sản |
-| Số lượng — lệch bội | thể ba (2n + 1), thể một (2n − 1) | hội chứng Đao (3 NST số 21), Tơcnơ (XO), Claiphentơ (XXY) |
-| Số lượng — đa bội | tự đa bội (3n, 4n), dị đa bội | dưa hấu, nho tam bội không hạt; cỏ Spartina dị đa bội |
-
-## 7. Bài tập mẫu
-
-**Bài 1.** Một gen dài 5100 Å, có A = 20% tổng số nuclêôtit.
-
-- Tổng số nuclêôtit: N = (5100 : 3,4) × 2 = **3000**.
-- A = T = 20% × 3000 = **600**; G = X = 30% × 3000 = **900**.
-- Số liên kết hiđrô: H = 2A + 3G = 1200 + 2700 = **3900**.
-- Gen nhân đôi 3 lần, số nuclêôtit tự do môi trường cung cấp: N × (2³ − 1) = 3000 × 7 = **21 000**.
-
-**Bài 2.** Gen trên phiên mã một lần (không có intron): mARN có 1500 nuclêôtit = 500 bộ ba; trừ bộ ba kết thúc còn 499 bộ ba mã hóa → chuỗi pôlipeptit vừa tổng hợp có 499 axit amin; prôtêin hoàn chỉnh (cắt bỏ axit amin mở đầu) có **498 axit amin**.
-
-**Bài 3.** Đột biến mất một cặp G – X ở gen trên: chiều dài giảm 3,4 Å; số liên kết hiđrô giảm 3; khung đọc dịch chuyển từ vị trí đột biến.
-
-## 8. Câu hỏi ôn tập
-
-1. Vì sao trên mỗi chạc chữ Y chỉ có một mạch được tổng hợp liên tục?
-2. Phân biệt mạch mã gốc và mạch bổ sung của gen.
-3. Trong opêron Lac, nếu đột biến làm vùng O không liên kết được với prôtêin ức chế thì điều gì xảy ra?
-4. So sánh thể lệch bội và thể đa bội về cơ chế phát sinh và hậu quả.
-
-**Gợi ý:** 1. ADN pôlimeraza chỉ tổng hợp theo chiều 5' → 3'. · 3. Các gen cấu trúc phiên mã liên tục kể cả khi không có lactôzơ. · 4. Lệch bội do một hoặc vài cặp NST không phân li; đa bội do toàn bộ bộ NST không phân li; lệch bội thường gây hậu quả nặng hơn.
-`},
-{id:"t2",ic:"📜",cat:"study",sub:"Lịch sử 12",t:"Chiến dịch Điện Biên Phủ 1954",b:`# Chiến dịch Điện Biên Phủ (13/3 – 7/5/1954)
-
-## 1. Bối cảnh
-
-Năm 1953, sau 8 năm chiến tranh, thực dân Pháp ngày càng sa lầy ở Đông Dương. Được Mĩ viện trợ, Pháp cử tướng Na-va sang làm Tổng chỉ huy và đề ra **kế hoạch Na-va**, hi vọng trong 18 tháng giành thắng lợi quyết định để "kết thúc chiến tranh trong danh dự".
-
-Trước cuộc tiến công chiến lược Đông – Xuân 1953–1954 của ta, khối cơ động của Pháp bị phân tán. Na-va quyết định xây dựng Điện Biên Phủ thành **tập đoàn cứ điểm mạnh nhất Đông Dương**, coi đây là "pháo đài bất khả xâm phạm", trung tâm của kế hoạch Na-va.
-
-## 2. Tập đoàn cứ điểm Điện Biên Phủ
-
-- Gồm **49 cứ điểm**, chia thành 3 phân khu: Bắc, Trung tâm (Mường Thanh) và Nam (Hồng Cúm).
-- Có 2 sân bay (Mường Thanh và Hồng Cúm), lực lượng lúc cao nhất khoảng **16.200 quân**, được pháo binh, xe tăng và không quân yểm trợ.
-- Chỉ huy là tướng Đờ Cát-xtơ-ri (De Castries).
-
-## 3. Chủ trương của ta
-
-Tháng 12/1953, Bộ Chính trị Trung ương Đảng quyết định mở chiến dịch Điện Biên Phủ nhằm tiêu diệt lực lượng địch, giải phóng Tây Bắc, tạo điều kiện giải phóng Bắc Lào. Đại tướng **Võ Nguyên Giáp** được cử làm Chỉ huy trưởng kiêm Bí thư Đảng ủy mặt trận.
-
-Ngày 26/1/1954, Đại tướng quyết định thay đổi phương châm tác chiến từ "đánh nhanh, thắng nhanh" sang **"đánh chắc, tiến chắc"** — một quyết định được đánh giá là khó khăn nhất trong cuộc đời cầm quân của ông, bảo đảm cho chiến dịch giành thắng lợi.
-
-Hàng chục vạn dân công, hàng vạn xe đạp thồ, ngựa thồ, thuyền bè được huy động; pháo được kéo bằng tay vào trận địa trên núi cao.
-
-## 4. Diễn biến: ba đợt tiến công
-
-| Đợt | Thời gian | Nội dung chính |
-|---|---|---|
-| Đợt 1 | 13/3 – 17/3/1954 | Tiêu diệt cụm cứ điểm Him Lam và toàn bộ phân khu Bắc (Độc Lập), bức hàng Bản Kéo; mở cửa vào trung tâm |
-| Đợt 2 | 30/3 – 30/4/1954 | Đồng loạt tiến công các cao điểm phía đông phân khu Trung tâm (E1, D1, C1, C2, A1); chiếm phần lớn khu đông, siết chặt vòng vây, khống chế sân bay |
-| Đợt 3 | 1/5 – 7/5/1954 | Tổng công kích, tiêu diệt các cứ điểm còn lại; 17 giờ 30 phút ngày 7/5 bắt sống tướng Đờ Cát-xtơ-ri cùng toàn bộ Bộ chỉ huy |
-
-Trận đánh trên đồi **A1** diễn ra ác liệt nhất, kéo dài nhiều ngày; ta phải đào đường hầm, đặt khối bộc phá gần 1 tấn mới phá được hầm ngầm kiên cố của địch (đêm 6/5).
-
-## 5. Kết quả
-
-- Ta loại khỏi vòng chiến đấu toàn bộ **16.200 quân** địch, bắn rơi và phá hủy **62 máy bay**, thu toàn bộ vũ khí, phương tiện chiến tranh.
-- Chiến dịch kéo dài **56 ngày đêm**.
-
-## 6. Ý nghĩa lịch sử
-
-1. Đập tan hoàn toàn kế hoạch Na-va, làm xoay chuyển cục diện chiến tranh ở Đông Dương.
-2. Tạo cơ sở thực lực quyết định cho cuộc đấu tranh ngoại giao, dẫn tới việc kí **Hiệp định Giơ-ne-vơ (21/7/1954)** về chấm dứt chiến tranh, lập lại hòa bình ở Đông Dương.
-3. Là thắng lợi lớn nhất trong cuộc kháng chiến chống thực dân Pháp, cổ vũ mạnh mẽ phong trào giải phóng dân tộc trên thế giới.
-
-> "Lừng lẫy năm châu, chấn động địa cầu" — cách nói quen thuộc về tầm vóc của chiến thắng Điện Biên Phủ.
-
-## 7. Nguyên nhân thắng lợi
-
-- Sự lãnh đạo đúng đắn của Đảng, đứng đầu là Chủ tịch Hồ Chí Minh; nghệ thuật quân sự sáng tạo.
-- Tinh thần chiến đấu dũng cảm của quân đội; sức mạnh hậu phương và sự chi viện to lớn của nhân dân.
-- Tình đoàn kết chiến đấu Việt – Miên – Lào và sự giúp đỡ của các nước xã hội chủ nghĩa.
-
-**Mốc cần thuộc:** 13/3 nổ súng · 26/1 đổi phương châm · 7/5 toàn thắng · 21/7 kí Hiệp định Giơ-ne-vơ.
-
-## 8. Kế hoạch Na-va — nội dung ba bước
-
-| Bước | Thời gian dự kiến | Nội dung |
-|---|---|---|
-| Bước 1 | Thu – đông 1953 và xuân 1954 | Giữ thế phòng ngự chiến lược ở miền Bắc, tiến công chiến lược để bình định miền Trung và miền Nam Đông Dương; xây dựng khối cơ động mạnh |
-| Bước 2 | Từ thu – đông 1954 | Chuyển lực lượng ra chiến trường miền Bắc, thực hiện tiến công chiến lược, giành thắng lợi quân sự quyết định |
-| Mục tiêu | Trong 18 tháng | Kết thúc chiến tranh trong danh dự |
-
-Kế hoạch Na-va thể hiện sự cố gắng cao nhất và cũng là cuối cùng của Pháp có Mĩ giúp sức. Mĩ chi viện ngày càng lớn: năm 1954 viện trợ của Mĩ chiếm khoảng 73% chi phí chiến tranh Đông Dương của Pháp.
-
-## 9. Cuộc tiến công chiến lược Đông – Xuân 1953–1954
-
-Phương hướng chiến lược của ta: tập trung lực lượng tiến công vào những hướng quan trọng mà địch tương đối yếu, buộc chúng phải phân tán lực lượng.
-
-1. **Tháng 12/1953:** quân ta giải phóng Lai Châu; Pháp phải tăng cường lực lượng cho Điện Biên Phủ — nơi tập trung binh lực thứ hai.
-2. **Đầu tháng 12/1953:** liên quân Lào – Việt tiến công Trung Lào, giải phóng Thà Khẹt; Pháp tăng viện cho Xê-nô — nơi tập trung thứ ba.
-3. **Cuối tháng 1/1954:** tiến công Thượng Lào, giải phóng lưu vực sông Nậm Hu; Pháp tăng viện cho Luông Pha-bang — nơi tập trung thứ tư.
-4. **Tháng 2/1954:** quân ta tiến công Bắc Tây Nguyên, giải phóng Kon Tum; Pháp tăng viện cho Plây-cu — nơi tập trung thứ năm.
-
-Kết quả: khối cơ động của Pháp bị xé lẻ, kế hoạch Na-va bước đầu bị phá sản. Ở vùng sau lưng địch, chiến tranh du kích phát triển mạnh, phối hợp với chiến trường chính.
-
-## 10. Công tác hậu cần — "tất cả cho tiền tuyến"
-
-- Huy động khoảng **26 vạn dân công**, hơn 2 vạn xe đạp thồ, hàng nghìn xe ô tô, hàng vạn con ngựa thồ, hàng nghìn thuyền bè.
-- Vận chuyển hàng chục nghìn tấn lương thực, thực phẩm, đạn dược ra mặt trận qua những tuyến đường dài hàng trăm cây số trong điều kiện bị máy bay địch đánh phá ngày đêm.
-- Pháo binh được kéo bằng tay lên các điểm cao bao quanh lòng chảo Mường Thanh — điều mà Bộ chỉ huy Pháp cho là không thể.
-
-## 11. Hiệp định Giơ-ne-vơ 1954 — nội dung cơ bản
-
-1. Các nước tham dự cam kết tôn trọng độc lập, chủ quyền, thống nhất và toàn vẹn lãnh thổ của Việt Nam, Lào, Cam-pu-chia.
-2. Các bên tham chiến thực hiện ngừng bắn, lập lại hòa bình trên toàn Đông Dương.
-3. Thực hiện tập kết, chuyển quân, chuyển giao khu vực. Ở Việt Nam, lấy vĩ tuyến 17 (dọc sông Bến Hải) làm giới tuyến quân sự tạm thời cùng với khu phi quân sự ở hai bên.
-4. Việt Nam tiến tới thống nhất bằng cuộc tổng tuyển cử tự do trong cả nước, dự kiến tổ chức vào tháng 7/1956 dưới sự giám sát của một Ủy ban quốc tế.
-
-**Ý nghĩa:** văn bản pháp lí quốc tế ghi nhận các quyền dân tộc cơ bản của nhân dân Đông Dương; đánh dấu thắng lợi của cuộc kháng chiến chống Pháp, miền Bắc được giải phóng. **Hạn chế:** đất nước tạm thời bị chia cắt hai miền.
-
-## 12. Bài học kinh nghiệm
-
-| Bài học | Biểu hiện trong chiến dịch |
-|---|---|
-| Nắm vững quy luật chiến tranh | Chọn Điện Biên Phủ làm điểm quyết chiến chiến lược |
-| Phương châm linh hoạt | Đổi từ "đánh nhanh, thắng nhanh" sang "đánh chắc, tiến chắc" |
-| Kết hợp sức mạnh toàn dân | Hậu phương huy động sức người, sức của tối đa |
-| Kết hợp quân sự – ngoại giao | Thắng lợi trên chiến trường tạo thế cho đàm phán Giơ-ne-vơ |
-| Đoàn kết quốc tế | Liên minh chiến đấu Việt – Lào – Cam-pu-chia |
-
-## 13. Câu hỏi tự luận thường gặp
-
-1. Vì sao Pháp chọn Điện Biên Phủ để xây dựng tập đoàn cứ điểm? *Gợi ý: vị trí chiến lược then chốt ở Đông Dương và Đông Nam Á, có thể bảo vệ Thượng Lào và tái chiếm Tây Bắc; là lòng chảo rộng thuận lợi cho phòng ngự và tiếp tế đường không.*
-2. Phân tích ý nghĩa của quyết định thay đổi phương châm tác chiến. *Gợi ý: phù hợp so sánh lực lượng; đảm bảo đánh chắc thắng; tránh tổn thất lớn khi chưa chuẩn bị đủ.*
-3. Chứng minh chiến thắng Điện Biên Phủ là đỉnh cao của cuộc tiến công chiến lược Đông – Xuân 1953–1954. *Gợi ý: tiêu diệt toàn bộ tập đoàn cứ điểm mạnh nhất, đập tan kế hoạch Na-va, buộc Pháp kí Hiệp định Giơ-ne-vơ.*
-`},
-{id:"t3",ic:"⚗️",cat:"study",sub:"Hóa học 12",t:"Oxi hóa – khử, pin điện và điện phân",b:`# Phản ứng oxi hóa – khử, pin điện và điện phân
-
-## 1. Số oxi hóa
-
-Số oxi hóa là điện tích của nguyên tử trong phân tử nếu giả định các cặp electron chung chuyển hẳn về nguyên tử có độ âm điện lớn hơn.
-
-**Quy tắc xác định:**
-
-1. Số oxi hóa của nguyên tố trong đơn chất bằng 0 (Na, Fe, H2, O2, Cl2…).
-2. Trong hầu hết hợp chất: H có số oxi hóa +1 (trừ hiđrua kim loại như NaH, CaH2: −1); O có số oxi hóa −2 (trừ H2O2: −1, OF2: +2).
-3. Kim loại kiềm luôn +1, kim loại kiềm thổ luôn +2, Al luôn +3.
-4. Tổng số oxi hóa các nguyên tử trong phân tử bằng 0; trong ion đa nguyên tử bằng điện tích ion.
-
-| Chất / ion | Nguyên tố cần tìm | Số oxi hóa |
-|---|---|---|
-| H2SO4 | S | +6 |
-| KMnO4 | Mn | +7 |
-| K2Cr2O7 | Cr | +6 |
-| NH3 | N | −3 |
-| HNO3 | N | +5 |
-| Fe3O4 | Fe | +8/3 (trung bình) |
-| NH4⁺ | N | −3 |
-| SO4²⁻ | S | +6 |
-
-## 2. Các khái niệm
-
-- **Chất khử** (chất bị oxi hóa): chất nhường electron, số oxi hóa tăng.
-- **Chất oxi hóa** (chất bị khử): chất nhận electron, số oxi hóa giảm.
-- **Quá trình oxi hóa** (sự oxi hóa): quá trình nhường electron.
-- **Quá trình khử** (sự khử): quá trình nhận electron.
-- **Phản ứng oxi hóa – khử**: phản ứng có sự thay đổi số oxi hóa của một số nguyên tố, tức là có sự chuyển electron giữa các chất.
-
-> Mẹo nhớ: "Khử cho – O nhận" (chất khử cho electron, chất oxi hóa nhận electron); "tăng bị oxi hóa – giảm bị khử".
-
-## 3. Cân bằng bằng phương pháp thăng bằng electron
-
-Nguyên tắc: tổng số electron chất khử nhường bằng tổng số electron chất oxi hóa nhận.
-
-1. Xác định số oxi hóa, tìm chất khử và chất oxi hóa.
-2. Viết quá trình oxi hóa và quá trình khử.
-3. Tìm hệ số sao cho số electron nhường bằng số electron nhận.
-4. Đặt hệ số vào phương trình, cân bằng các nguyên tố còn lại (thường cân bằng H và O sau cùng), kiểm tra lại.
-
-**Ví dụ 1:** Cu + HNO3 (loãng) → Cu(NO3)2 + NO + H2O
-
-- Cu⁰ → Cu⁺² + 2e (nhân 3)
-- N⁺⁵ + 3e → N⁺² (nhân 2)
-
-Phương trình: **3Cu + 8HNO3 → 3Cu(NO3)2 + 2NO + 4H2O**. Trong 8 phân tử HNO3 chỉ có 2 phân tử đóng vai trò chất oxi hóa, 6 phân tử còn lại tạo muối.
-
-**Ví dụ 2:** KMnO4 + HCl (đặc) → KCl + MnCl2 + Cl2 + H2O
-
-- 2Cl⁻ → Cl2⁰ + 2e (nhân 5)
-- Mn⁺⁷ + 5e → Mn⁺² (nhân 2)
-
-Phương trình: **2KMnO4 + 16HCl → 2KCl + 2MnCl2 + 5Cl2 + 8H2O**.
-
-**Ví dụ 3:** Fe2O3 + CO → Fe + CO2 (luyện gang)
-
-- C⁺² → C⁺⁴ + 2e (nhân 3)
-- 2Fe⁺³ + 6e → 2Fe⁰ (nhân 1)
-
-Phương trình: **Fe2O3 + 3CO → 2Fe + 3CO2** (nhiệt độ cao).
-
-## 4. Phân loại phản ứng theo số oxi hóa
-
-| Loại phản ứng | Có thay đổi số oxi hóa? | Ví dụ |
-|---|---|---|
-| Phản ứng hóa hợp | có thể có hoặc không | 2H2 + O2 → 2H2O (có); CaO + CO2 → CaCO3 (không) |
-| Phản ứng phân hủy | có thể có hoặc không | 2KClO3 → 2KCl + 3O2 (có); CaCO3 → CaO + CO2 (không) |
-| Phản ứng thế (trong hóa vô cơ) | luôn có | Zn + 2HCl → ZnCl2 + H2 |
-| Phản ứng trao đổi | không bao giờ | NaOH + HCl → NaCl + H2O |
-
-## 5. Ý nghĩa thực tiễn
-
-Phản ứng oxi hóa – khử có mặt ở khắp nơi: sự cháy của nhiên liệu, hô hấp tế bào, quang hợp, luyện kim (điều chế kim loại từ quặng), sản xuất hóa chất (NH3, HNO3, H2SO4), pin và acquy. Mặt có hại: sự ăn mòn kim loại, thực phẩm bị ôi thiu.
-
-**Lưu ý khi làm bài:** luôn kiểm tra lại số nguyên tử O hai vế; với HNO3, H2SO4 đặc phải nhớ phần axit tạo muối không đổi số oxi hóa.
-
-## 6. Cân bằng các trường hợp đặc biệt
-
-**a) Phản ứng có môi trường (axit tham gia tạo muối):**
-
-> FeSO4 + KMnO4 + H2SO4 → Fe2(SO4)3 + MnSO4 + K2SO4 + H2O
-
-- 2Fe⁺² → 2Fe⁺³ + 2e (nhân 5) — lấy 2 nguyên tử Fe vì sản phẩm Fe2(SO4)3 có 2 Fe
-- Mn⁺⁷ + 5e → Mn⁺² (nhân 2)
-
-Phương trình: **10FeSO4 + 2KMnO4 + 8H2SO4 → 5Fe2(SO4)3 + 2MnSO4 + K2SO4 + 8H2O**. Kiểm tra S: vế trái 10 + 8 = 18; vế phải 15 + 2 + 1 = 18 ✓.
-
-**b) Một chất vừa là chất khử vừa là chất oxi hóa (tự oxi hóa – khử):**
-
-> Cl2 + 2NaOH → NaCl + NaClO + H2O
-
-Một nguyên tử Cl⁰ nhường 1e lên Cl⁺¹, nguyên tử Cl⁰ còn lại nhận 1e xuống Cl⁻¹.
-
-**c) Nhiều nguyên tố cùng thay đổi số oxi hóa trong một chất:**
-
-> 4FeS2 + 11O2 → 2Fe2O3 + 8SO2
-
-- FeS2 → Fe⁺³ + 2S⁺⁴ + 11e (Fe tăng 1, mỗi S tăng 5 từ −1 lên +4) — nhân 4
-- O2 + 4e → 2O⁻² — nhân 11
-
-**d) Kim loại tác dụng với HNO3 tạo nhiều sản phẩm khử:** cần thêm dữ kiện tỉ lệ mol giữa các sản phẩm (ví dụ NO : N2O = 1 : 1) rồi viết quá trình khử gộp.
-
-## 7. Dãy hoạt động hóa học và chiều phản ứng
-
-Phản ứng oxi hóa – khử xảy ra theo chiều: **chất oxi hóa mạnh + chất khử mạnh → chất oxi hóa yếu hơn + chất khử yếu hơn**.
-
-| Cặp oxi hóa/khử (tính oxi hóa của ion tăng dần →) | |
-|---|---|
-| K⁺/K, Na⁺/Na, Mg²⁺/Mg, Al³⁺/Al, Zn²⁺/Zn, Fe²⁺/Fe | kim loại khử mạnh |
-| Ni²⁺/Ni, Sn²⁺/Sn, Pb²⁺/Pb, 2H⁺/H2 | trung bình |
-| Cu²⁺/Cu, Fe³⁺/Fe²⁺, Ag⁺/Ag, Au³⁺/Au | ion oxi hóa mạnh |
-
-Ví dụ: Fe + CuSO4 → FeSO4 + Cu xảy ra được vì Cu²⁺ oxi hóa mạnh hơn Fe²⁺ và Fe khử mạnh hơn Cu. Ngược lại, Cu không khử được Fe²⁺. Tuy nhiên Cu khử được Fe³⁺: Cu + 2FeCl3 → CuCl2 + 2FeCl2.
-
-## 8. Phương pháp bảo toàn electron trong bài tập định lượng
-
-Trong mọi phản ứng oxi hóa – khử: **tổng số mol electron nhường = tổng số mol electron nhận**. Phương pháp này cho phép giải nhanh mà không cần viết đầy đủ phương trình.
-
-**Bài 1.** Hòa tan hoàn toàn 5,6 g Fe trong dung dịch HNO3 loãng, dư, thu được V lít khí NO (sản phẩm khử duy nhất, đktc). Tính V.
-
-- n(Fe) = 5,6 : 56 = 0,1 mol; Fe → Fe⁺³ + 3e ⇒ số mol e nhường = 0,3 mol.
-- N⁺⁵ + 3e → N⁺² ⇒ n(NO) = 0,3 : 3 = 0,1 mol.
-- V = 0,1 × 22,4 = **2,24 lít**.
-
-**Bài 2.** Cho 2,7 g Al tác dụng hết với dung dịch H2SO4 đặc, nóng, dư, thu được khí SO2 (sản phẩm khử duy nhất). Tính thể tích SO2 ở đktc.
-
-- n(Al) = 0,1 mol; Al → Al⁺³ + 3e ⇒ 0,3 mol e.
-- S⁺⁶ + 2e → S⁺⁴ ⇒ n(SO2) = 0,15 mol ⇒ V = **3,36 lít**.
-
-**Bài 3.** Hỗn hợp gồm 0,1 mol Mg và 0,1 mol Zn tác dụng với dung dịch HCl dư. Tính thể tích H2 (đktc).
-
-- Tổng e nhường = 0,1 × 2 + 0,1 × 2 = 0,4 mol; 2H⁺ + 2e → H2 ⇒ n(H2) = 0,2 mol ⇒ V = **4,48 lít**.
-
-## 9. Ứng dụng: điện phân và pin điện hóa
-
-| | Pin điện hóa | Điện phân |
-|---|---|---|
-| Bản chất | phản ứng oxi hóa – khử tự xảy ra, sinh ra dòng điện | dùng dòng điện một chiều gây ra phản ứng oxi hóa – khử |
-| Cực âm | anot — nơi xảy ra sự oxi hóa | catot — nơi xảy ra sự khử |
-| Cực dương | catot — nơi xảy ra sự khử | anot — nơi xảy ra sự oxi hóa |
-| Ví dụ | pin Zn – Cu: Zn + Cu²⁺ → Zn²⁺ + Cu | điện phân nóng chảy Al2O3 để sản xuất nhôm |
-
-> Ghi nhớ: dù là pin hay điện phân, **anot luôn là nơi xảy ra sự oxi hóa**, **catot luôn là nơi xảy ra sự khử**.
-
-## 10. Bài tập tự luyện
-
-1. Xác định số oxi hóa của N trong: N2, NH4Cl, NO2, N2O, HNO2, Ca(NO3)2.
-2. Cân bằng: Al + HNO3 → Al(NO3)3 + N2O + H2O.
-3. Cân bằng: K2Cr2O7 + HCl → KCl + CrCl3 + Cl2 + H2O.
-4. Cho 6,4 g Cu tác dụng hết với HNO3 đặc, thu được khí NO2. Tính thể tích NO2 (đktc).
-
-**Đáp án:** 1. 0; −3; +4; +1; +3; +5 · 2. 8Al + 30HNO3 → 8Al(NO3)3 + 3N2O + 15H2O · 3. K2Cr2O7 + 14HCl → 2KCl + 2CrCl3 + 3Cl2 + 7H2O · 4. n(Cu) = 0,1 mol → 0,2 mol e → n(NO2) = 0,2 mol → V = 4,48 lít.
-
-## 11. Điện phân dung dịch và định luật Faraday (Hóa học 12)
-
-**Thứ tự phản ứng ở các điện cực (điện cực trơ):**
-
-| Điện cực | Thứ tự |
-|---|---|
-| Catot (cực âm — sự khử) | ion kim loại có tính oxi hóa mạnh hơn bị khử trước: Ag⁺ > Fe³⁺ (về Fe²⁺) > Cu²⁺ > H⁺ (của axit) > … ; các ion từ Al³⁺ trở về trước trong dãy điện hóa (K⁺, Na⁺, Mg²⁺, Al³⁺) không bị khử, thay vào đó nước bị khử: 2H2O + 2e → H2 + 2OH⁻ |
-| Anot (cực dương — sự oxi hóa) | ion halogenua bị oxi hóa trước (I⁻ > Br⁻ > Cl⁻); các ion SO4²⁻, NO3⁻ không bị oxi hóa, thay vào đó nước bị oxi hóa: 2H2O → O2 + 4H⁺ + 4e |
-
-**Định luật Faraday:** m = A·I·t / (n·F), với F = 96 500 C/mol; số mol electron trao đổi n(e) = I·t / F.
-
-**Ví dụ.** Điện phân dung dịch CuSO4 bằng điện cực trơ, cường độ I = 5 A trong 1930 giây.
-
-- n(e) = 5 × 1930 : 96 500 = 0,1 mol.
-- Catot: Cu²⁺ + 2e → Cu ⇒ n(Cu) = 0,05 mol ⇒ m(Cu) = **3,2 g**.
-- Anot: 2H2O → O2 + 4H⁺ + 4e ⇒ n(O2) = 0,025 mol ⇒ V(O2) = **0,56 lít** (đktc).
-- Phương trình điện phân: 2CuSO4 + 2H2O → 2Cu + O2 + 2H2SO4.
-
-## 12. Ăn mòn kim loại
-
-| | Ăn mòn hóa học | Ăn mòn điện hóa |
-|---|---|---|
-| Bản chất | kim loại phản ứng trực tiếp với chất oxi hóa trong môi trường | tạo pin điện hóa; kim loại mạnh hơn làm cực âm và bị ăn mòn |
-| Dòng điện | không phát sinh | có dòng electron từ cực âm sang cực dương |
-| Ví dụ | thép bị oxi hóa trong lò đốt | gang, thép để trong không khí ẩm; tôn bị trầy xước |
-
-**Điều kiện ăn mòn điện hóa:** (1) hai điện cực khác bản chất; (2) hai điện cực tiếp xúc trực tiếp hoặc gián tiếp qua dây dẫn; (3) cùng tiếp xúc với dung dịch chất điện li.
-
-**Chống ăn mòn:** phương pháp bảo vệ bề mặt (sơn, mạ, bôi dầu mỡ) và phương pháp điện hóa — gắn kim loại hoạt động mạnh hơn (thường là kẽm) vào vật cần bảo vệ, ví dụ gắn khối kẽm vào vỏ tàu biển bằng thép: kẽm bị ăn mòn thay cho thép.
-`},
-{id:"t4",ic:"📐",cat:"study",sub:"Toán 12",t:"Đạo hàm và khảo sát hàm số",b:`# Đạo hàm và khảo sát hàm số
-
-## 1. Định nghĩa
-
-Cho hàm số y = f(x) xác định trên khoảng (a; b) và x0 thuộc (a; b). Nếu tồn tại giới hạn hữu hạn
-
-> f'(x0) = lim (Δx → 0) [f(x0 + Δx) − f(x0)] / Δx
-
-thì giới hạn đó gọi là **đạo hàm** của hàm số tại x0. Nếu hàm số có đạo hàm tại x0 thì liên tục tại x0 (điều ngược lại không đúng — ví dụ y = |x| liên tục nhưng không có đạo hàm tại x = 0).
-
-## 2. Bảng đạo hàm cơ bản
-
-| Hàm số | Đạo hàm | Hàm hợp (u = u(x)) |
-|---|---|---|
-| c (hằng số) | 0 | — |
-| x^n | n·x^(n−1) | n·u^(n−1)·u' |
-| √x | 1 / (2√x) | u' / (2√u) |
-| 1/x | −1/x² | −u'/u² |
-| sin x | cos x | u'·cos u |
-| cos x | −sin x | −u'·sin u |
-| tan x | 1/cos²x | u'/cos²u |
-| cot x | −1/sin²x | −u'/sin²u |
-| e^x | e^x | u'·e^u |
-| a^x | a^x·ln a | u'·a^u·ln a |
-| ln x | 1/x | u'/u |
-| log_a x | 1/(x·ln a) | u'/(u·ln a) |
-
-## 3. Quy tắc tính đạo hàm
-
-1. (u ± v)' = u' ± v'
-2. (k·u)' = k·u' (k là hằng số)
-3. (u·v)' = u'·v + u·v'
-4. (u/v)' = (u'·v − u·v') / v² (v ≠ 0)
-5. Đạo hàm hàm hợp: nếu y = f(u), u = g(x) thì y'x = y'u · u'x
-
-**Ví dụ:**
-
-- y = (x² + 1)⁵ ⇒ y' = 5(x² + 1)⁴ · 2x = 10x(x² + 1)⁴
-- y = sin(2x + 1) ⇒ y' = 2cos(2x + 1)
-- y = x·e^x ⇒ y' = e^x + x·e^x = (x + 1)e^x
-- y = ln(x² + 3) ⇒ y' = 2x / (x² + 3)
-
-## 4. Ý nghĩa của đạo hàm
-
-**Ý nghĩa hình học:** f'(x0) là hệ số góc của tiếp tuyến với đồ thị tại điểm M(x0; f(x0)). Phương trình tiếp tuyến:
-
-> y = f'(x0)·(x − x0) + f(x0)
-
-**Ví dụ:** viết phương trình tiếp tuyến của đồ thị y = x³ − 3x² + 2 tại điểm có hoành độ x0 = 1.
-
-- y(1) = 1 − 3 + 2 = 0
-- y' = 3x² − 6x ⇒ y'(1) = −3
-- Tiếp tuyến: y = −3(x − 1) + 0, tức **y = −3x + 3**
-
-**Ý nghĩa vật lí:** nếu s = s(t) là phương trình chuyển động thì vận tốc tức thời v(t) = s'(t) và gia tốc tức thời a(t) = v'(t) = s''(t).
-
-## 5. Đạo hàm cấp hai
-
-Đạo hàm của f'(x) gọi là đạo hàm cấp hai, kí hiệu f''(x). Ví dụ: f(x) = x⁴ − 2x² ⇒ f'(x) = 4x³ − 4x ⇒ f''(x) = 12x² − 4.
-
-## 6. Các dạng bài thường gặp
-
-| Dạng | Cách làm |
-|---|---|
-| Tính đạo hàm bằng định nghĩa | lập tỉ số Δy/Δx rồi tính giới hạn khi Δx → 0 |
-| Tiếp tuyến tại điểm cho trước | tính f(x0), f'(x0), thay vào công thức |
-| Tiếp tuyến biết hệ số góc k | giải f'(x0) = k tìm x0 |
-| Tiếp tuyến song song / vuông góc | song song: cùng hệ số góc; vuông góc: k1·k2 = −1 |
-| Bài toán chuyển động | lấy đạo hàm của quãng đường theo thời gian |
-
-**Lỗi hay gặp:** quên nhân u' khi đạo hàm hàm hợp; nhầm dấu của (cos x)' và (cot x)'; dùng sai công thức thương (tử số là u'v − uv', không phải uv' − u'v).
-
-## 7. Đạo hàm và tính đơn điệu (ứng dụng ở lớp 12)
-
-Cho hàm số y = f(x) có đạo hàm trên khoảng K:
-
-- Nếu f'(x) > 0 với mọi x thuộc K thì hàm số **đồng biến** trên K.
-- Nếu f'(x) < 0 với mọi x thuộc K thì hàm số **nghịch biến** trên K.
-- Nếu f'(x) đổi dấu khi đi qua x0 thì x0 là **điểm cực trị**: đổi từ + sang − là cực đại, từ − sang + là cực tiểu.
-
-**Ví dụ:** khảo sát y = x³ − 3x² + 2.
-
-- y' = 3x² − 6x = 3x(x − 2); y' = 0 ⇔ x = 0 hoặc x = 2.
-
-| x | −∞ | | 0 | | 2 | | +∞ |
-|---|---|---|---|---|---|---|---|
-| y' | | + | 0 | − | 0 | + | |
-| y | −∞ | ↗ | 2 (CĐ) | ↘ | −2 (CT) | ↗ | +∞ |
-
-Kết luận: hàm số đồng biến trên (−∞; 0) và (2; +∞), nghịch biến trên (0; 2); đạt cực đại y = 2 tại x = 0, cực tiểu y = −2 tại x = 2.
-
-## 8. Đạo hàm cấp cao và vi phân
-
-- Đạo hàm cấp n: f⁽ⁿ⁾(x) = [f⁽ⁿ⁻¹⁾(x)]'.
-- (sin x)⁽ⁿ⁾ = sin(x + nπ/2); (cos x)⁽ⁿ⁾ = cos(x + nπ/2); (e^x)⁽ⁿ⁾ = e^x.
-- Vi phân: dy = f'(x)·dx. Ứng dụng tính gần đúng: f(x0 + Δx) ≈ f(x0) + f'(x0)·Δx.
-
-**Ví dụ tính gần đúng:** √4,01 ≈ √4 + (1/(2√4))·0,01 = 2 + 0,0025 = **2,0025**.
-
-## 9. Giới hạn đặc biệt cần nhớ khi tính đạo hàm bằng định nghĩa
-
-| Giới hạn | Giá trị |
-|---|---|
-| lim (x → 0) sin x / x | 1 |
-| lim (x → 0) (e^x − 1) / x | 1 |
-| lim (x → 0) ln(1 + x) / x | 1 |
-| lim (x → 0) (1 − cos x) / x² | 1/2 |
-
-**Ví dụ:** chứng minh (sin x)' = cos x. Ta có sin(x + Δx) − sin x = 2cos(x + Δx/2)·sin(Δx/2). Chia cho Δx và cho Δx → 0, dùng giới hạn sin t / t → 1, thu được cos x.
-
-## 10. Bài toán thực tế
-
-**Bài 1 (chuyển động).** Một vật chuyển động theo phương trình s(t) = t³ − 6t² + 9t (s tính bằng mét, t tính bằng giây). Tìm vận tốc và gia tốc tại thời điểm t = 2 s; tìm thời điểm vật dừng lại.
-
-- v(t) = s'(t) = 3t² − 12t + 9 ⇒ v(2) = 12 − 24 + 9 = **−3 m/s** (vật đang chuyển động ngược chiều dương).
-- a(t) = v'(t) = 6t − 12 ⇒ a(2) = **0 m/s²**.
-- Vật dừng khi v = 0 ⇔ t = 1 s hoặc t = 3 s.
-
-**Bài 2 (tối ưu).** Từ một tấm bìa hình vuông cạnh 12 cm, cắt bỏ ở bốn góc bốn hình vuông bằng nhau cạnh x rồi gấp thành hộp không nắp. Tìm x để thể tích hộp lớn nhất.
-
-- V(x) = x(12 − 2x)² với 0 < x < 6.
-- V'(x) = (12 − 2x)² − 4x(12 − 2x) = (12 − 2x)(12 − 6x); V'(x) = 0 ⇔ x = 2 (loại x = 6).
-- V(2) = 2 · 8² = **128 cm³** là thể tích lớn nhất.
-
-## 11. Bài tập tự luyện
-
-1. Tính đạo hàm: y = (2x − 1)/(x + 3).
-2. Tính đạo hàm: y = √(x² + 2x + 5).
-3. Tính đạo hàm: y = e^(2x)·cos 3x.
-4. Viết phương trình tiếp tuyến của đồ thị y = x² − 4x + 3 biết tiếp tuyến song song với đường thẳng y = 2x + 1.
-
-**Đáp án:**
-
-1. y' = [2(x + 3) − (2x − 1)] / (x + 3)² = 7/(x + 3)²
-2. y' = (2x + 2) / [2√(x² + 2x + 5)] = (x + 1)/√(x² + 2x + 5)
-3. y' = 2e^(2x)·cos 3x − 3e^(2x)·sin 3x = e^(2x)(2cos 3x − 3sin 3x)
-4. y' = 2x − 4 = 2 ⇒ x0 = 3, y0 = 0 ⇒ tiếp tuyến y = 2(x − 3), tức y = 2x − 6.
-
-## 12. Giá trị lớn nhất, nhỏ nhất trên một đoạn (Toán 12)
-
-Để tìm giá trị lớn nhất (GTLN), nhỏ nhất (GTNN) của hàm số liên tục f(x) trên đoạn [a; b]:
-
-1. Tính f'(x), tìm các điểm x1, x2, … thuộc (a; b) mà tại đó f'(x) = 0 hoặc không xác định.
-2. Tính f(a), f(b), f(x1), f(x2), …
-3. So sánh: số lớn nhất là GTLN, số nhỏ nhất là GTNN.
-
-**Ví dụ:** f(x) = x³ − 3x + 1 trên [0; 2]. f'(x) = 3x² − 3 = 0 ⇔ x = 1 (nhận) hoặc x = −1 (loại). f(0) = 1, f(1) = −1, f(2) = 3. Vậy **max = 3** tại x = 2, **min = −1** tại x = 1.
-
-## 13. Đường tiệm cận
-
-| Loại | Điều kiện | Ví dụ với y = (2x + 1)/(x − 1) |
-|---|---|---|
-| Tiệm cận đứng x = x0 | lim y = ±∞ khi x → x0⁺ hoặc x0⁻ | x = 1 |
-| Tiệm cận ngang y = y0 | lim y = y0 khi x → +∞ hoặc −∞ | y = 2 |
-| Tiệm cận xiên y = ax + b | a = lim y/x, b = lim (y − ax) khi x → ±∞ | không có |
-
-Với hàm phân thức bậc nhất trên bậc nhất y = (ax + b)/(cx + d) (c ≠ 0, ad − bc ≠ 0): tiệm cận đứng x = −d/c, tiệm cận ngang y = a/c; đồ thị nhận giao điểm hai tiệm cận làm tâm đối xứng.
-
-## 14. Sơ đồ khảo sát và vẽ đồ thị hàm số
-
-1. Tập xác định.
-2. Sự biến thiên: tính y', tìm nghiệm, xét dấu; giới hạn và tiệm cận; lập bảng biến thiên; kết luận khoảng đồng biến, nghịch biến, cực trị.
-3. Vẽ đồ thị: điểm đặc biệt (giao với các trục, điểm uốn với hàm bậc ba), tính đối xứng.
-
-| Hàm số | Hình dạng đồ thị |
-|---|---|
-| Bậc ba y = ax³ + bx² + cx + d | có hai cực trị khi y' = 0 có hai nghiệm phân biệt; nhận điểm uốn làm tâm đối xứng |
-| Trùng phương y = ax⁴ + bx² + c | đối xứng qua trục Oy; có ba cực trị khi ab < 0, một cực trị khi ab ≥ 0 |
-| Phân thức y = (ax + b)/(cx + d) | hai nhánh hypebol, luôn đơn điệu trên từng khoảng xác định |
-`},
-{id:"t5",ic:"🔤",cat:"study",sub:"Tiếng Anh · ôn thi tốt nghiệp THPT",t:"Các thì cơ bản trong tiếng Anh",b:`# Các thì cơ bản trong tiếng Anh (English Tenses)
-
-Thì (tense) cho biết thời điểm và trạng thái của hành động. Dưới đây là 8 thì dùng nhiều nhất trong bài thi và giao tiếp.
-
-## 1. Bảng tổng hợp
-
-| Thì | Công thức khẳng định | Cách dùng chính | Dấu hiệu nhận biết |
-|---|---|---|---|
-| Hiện tại đơn | S + V(s/es) | thói quen, sự thật hiển nhiên, lịch trình | always, usually, often, every day |
-| Hiện tại tiếp diễn | S + am/is/are + V-ing | đang xảy ra lúc nói, kế hoạch gần đã sắp xếp | now, at the moment, Look!, Listen! |
-| Hiện tại hoàn thành | S + have/has + V3/ed | kết quả còn liên quan hiện tại, trải nghiệm | already, yet, just, ever, never, since, for |
-| Quá khứ đơn | S + V2/ed | hành động đã xong ở thời điểm xác định | yesterday, ago, last week, in 2010 |
-| Quá khứ tiếp diễn | S + was/were + V-ing | đang xảy ra tại một thời điểm trong quá khứ | at 8 p.m. yesterday, while, when |
-| Quá khứ hoàn thành | S + had + V3/ed | xảy ra trước một hành động khác trong quá khứ | before, after, by the time |
-| Tương lai đơn | S + will + V | quyết định tức thời, dự đoán, lời hứa | tomorrow, next week, I think |
-| Tương lai gần | S + am/is/are + going to + V | dự định có trước, dự đoán có căn cứ | (kế hoạch, dấu hiệu rõ ràng) |
-
-## 2. Hiện tại đơn và hiện tại tiếp diễn
-
-- She **works** at a hospital. (công việc lâu dài)
-- She **is working** from home this week. (tạm thời)
-- Water **boils** at 100 °C. (sự thật)
-- Look! The bus **is coming**.
-
-Một số động từ chỉ trạng thái **không dùng ở dạng tiếp diễn**: know, believe, like, love, hate, want, need, belong, seem, understand. Ví dụ: I **know** the answer (không nói I am knowing).
-
-## 3. Quá khứ đơn và hiện tại hoàn thành
-
-- I **visited** Hue last summer. (thời gian xác định → quá khứ đơn)
-- I **have visited** Hue twice. (trải nghiệm, không nói khi nào → hiện tại hoàn thành)
-- He **has lived** here **since** 2019 / **for** five years.
-
-> Since + mốc thời gian (since Monday, since 2019); for + khoảng thời gian (for two hours, for ten years).
-
-## 4. Quá khứ tiếp diễn và quá khứ đơn
-
-Hành động đang diễn ra (quá khứ tiếp diễn) bị một hành động khác xen vào (quá khứ đơn):
-
-- I **was reading** when the phone **rang**.
-- **While** they **were playing** football, it **started** to rain.
-
-## 5. Quá khứ hoàn thành
-
-- When we arrived, the film **had** already **started**.
-- She **had finished** her homework **before** she went out.
-
-## 6. Will và be going to
-
-| Will | Be going to |
-|---|---|
-| quyết định ngay lúc nói: "I'll answer the door." | dự định đã có: "I'm going to study abroad next year." |
-| dự đoán theo ý kiến: "I think it will rain." | dự đoán có căn cứ: "Look at those clouds! It's going to rain." |
-| lời hứa, đề nghị: "I'll help you." | — |
-
-## 7. Câu phủ định và nghi vấn (mẫu)
-
-- Hiện tại đơn: She **doesn't** like coffee. / **Does** she like coffee?
-- Quá khứ đơn: They **didn't** go. / **Did** they go?
-- Hiện tại hoàn thành: I **haven't** finished yet. / **Have** you finished yet?
-
-## 8. Bài tập nhanh (đáp án cuối bài)
-
-1. My father usually (drink) ___ tea in the morning.
-2. Listen! Someone (knock) ___ at the door.
-3. I (not see) ___ her since we left school.
-4. When I came home, my mother (cook) ___ dinner.
-5. By the time we got to the station, the train (leave) ___.
-
-**Đáp án:** 1. drinks · 2. is knocking · 3. haven't seen · 4. was cooking · 5. had left
-
-## 9. Bảng động từ bất quy tắc thường gặp
-
-| Nguyên mẫu (V1) | Quá khứ (V2) | Quá khứ phân từ (V3) | Nghĩa |
-|---|---|---|---|
-| be | was / were | been | thì, là, ở |
-| begin | began | begun | bắt đầu |
-| bring | brought | brought | mang đến |
-| buy | bought | bought | mua |
-| choose | chose | chosen | chọn |
-| do | did | done | làm |
-| eat | ate | eaten | ăn |
-| feel | felt | felt | cảm thấy |
-| find | found | found | tìm thấy |
-| forget | forgot | forgotten | quên |
-| give | gave | given | cho |
-| go | went | gone | đi |
-| know | knew | known | biết |
-| leave | left | left | rời đi |
-| make | made | made | làm, chế tạo |
-| meet | met | met | gặp |
-| see | saw | seen | nhìn thấy |
-| take | took | taken | cầm, lấy |
-| teach | taught | taught | dạy |
-| write | wrote | written | viết |
-
-## 10. Quy tắc thêm -s/-es và -ed
-
-**Thêm -s/-es (hiện tại đơn, ngôi thứ ba số ít):**
-
-- Động từ tận cùng bằng -o, -s, -x, -z, -ch, -sh thêm **-es**: go → goes, watch → watches, fix → fixes.
-- Phụ âm + y → đổi y thành i rồi thêm -es: study → studies; nguyên âm + y giữ nguyên: play → plays.
-- Cách phát âm: /s/ sau âm vô thanh /p, t, k, f, θ/; /ɪz/ sau /s, z, ʃ, tʃ, dʒ/; /z/ trong các trường hợp còn lại.
-
-**Thêm -ed (quá khứ đơn, quá khứ phân từ):**
-
-- Tận cùng -e chỉ thêm -d: live → lived.
-- Phụ âm + y → -ied: carry → carried.
-- Động từ một âm tiết dạng phụ âm – nguyên âm – phụ âm thì gấp đôi phụ âm cuối: stop → stopped, plan → planned.
-- Cách phát âm: /ɪd/ sau /t, d/; /t/ sau âm vô thanh /p, k, f, s, ʃ, tʃ/; /d/ trong các trường hợp còn lại.
-
-## 11. Các thì tiếp diễn hoàn thành (nâng cao)
-
-| Thì | Công thức | Cách dùng | Ví dụ |
-|---|---|---|---|
-| Hiện tại hoàn thành tiếp diễn | have/has been + V-ing | nhấn mạnh quá trình kéo dài từ quá khứ đến hiện tại | I have been waiting for two hours. |
-| Quá khứ hoàn thành tiếp diễn | had been + V-ing | quá trình kéo dài trước một thời điểm trong quá khứ | She had been working there for years before she quit. |
-| Tương lai tiếp diễn | will be + V-ing | đang diễn ra tại một thời điểm trong tương lai | At 9 a.m. tomorrow, I will be taking the exam. |
-| Tương lai hoàn thành | will have + V3 | hoàn tất trước một thời điểm trong tương lai | By 2030, they will have built the bridge. |
-
-## 12. Sự phối hợp thì trong câu có mệnh đề thời gian
-
-- Mệnh đề chính ở tương lai thì mệnh đề thời gian (when, as soon as, until, before, after) dùng **hiện tại đơn**, không dùng will: *I will call you **when** I **arrive**.*
-- Hành động xảy ra trước trong quá khứ dùng quá khứ hoàn thành, sau dùng quá khứ đơn: *After she **had finished** her work, she **went** home.*
-- Câu tường thuật lùi thì: hiện tại đơn → quá khứ đơn; hiện tại hoàn thành → quá khứ hoàn thành; will → would.
-
-## 13. Lỗi thường gặp
-
-| Câu sai | Câu đúng | Lí do |
-|---|---|---|
-| I am agree with you. | I agree with you. | agree là động từ, không dùng với be |
-| She has gone to Paris last year. | She went to Paris last year. | có mốc thời gian xác định trong quá khứ |
-| I will tell him when he will come. | I will tell him when he comes. | mệnh đề thời gian dùng hiện tại |
-| He don't like tea. | He doesn't like tea. | ngôi thứ ba số ít dùng does |
-| I have lived here since five years. | I have lived here for five years. | khoảng thời gian dùng for |
-
-## 14. Bài tập bổ sung (đáp án cuối)
-
-6. By the time you get there, the meeting (already / start) ___.
-7. Look at the sky! It (rain) ___.
-8. I (study) ___ English for three years, and I still find grammar difficult.
-9. This time next week, we (lie) ___ on the beach in Nha Trang.
-10. She said that she (lose) ___ her keys.
-
-**Đáp án:** 6. will already have started · 7. is going to rain · 8. have been studying · 9. will be lying · 10. had lost
-`},
-{id:"t6",ic:"🧲",cat:"study",sub:"Vật lí · ôn thi tốt nghiệp THPT",t:"Dao động điều hòa",b:`# Dao động điều hòa
-
-## 1. Khái niệm
-
-- **Dao động cơ:** chuyển động qua lại quanh một vị trí cân bằng.
-- **Dao động tuần hoàn:** sau những khoảng thời gian bằng nhau, vật trở lại vị trí cũ theo hướng cũ.
-- **Dao động điều hòa:** dao động trong đó li độ của vật là một hàm côsin (hoặc sin) của thời gian.
-
-> Phương trình: x = A·cos(ωt + φ)
-
-## 2. Các đại lượng đặc trưng
-
-| Đại lượng | Kí hiệu | Đơn vị | Ý nghĩa |
-|---|---|---|---|
-| Li độ | x | m, cm | độ lệch khỏi vị trí cân bằng |
-| Biên độ | A | m, cm | li độ cực đại, luôn dương |
-| Tần số góc | ω | rad/s | tốc độ biến đổi pha |
-| Pha ban đầu | φ | rad | trạng thái lúc t = 0 |
-| Pha dao động | ωt + φ | rad | trạng thái tại thời điểm t |
-| Chu kì | T = 2π/ω | s | thời gian thực hiện một dao động toàn phần |
-| Tần số | f = 1/T = ω/2π | Hz | số dao động trong 1 giây |
-
-## 3. Vận tốc và gia tốc
-
-- Vận tốc: v = x' = −ωA·sin(ωt + φ), sớm pha π/2 so với li độ. Tốc độ cực đại **vmax = ωA** ở vị trí cân bằng; v = 0 ở hai biên.
-- Gia tốc: a = v' = −ω²·x, luôn hướng về vị trí cân bằng, ngược pha với li độ. Độ lớn cực đại **amax = ω²A** ở hai biên; a = 0 ở vị trí cân bằng.
-- Hệ thức độc lập với thời gian: **A² = x² + v²/ω²**.
-
-## 4. Con lắc lò xo và con lắc đơn
-
-| | Con lắc lò xo | Con lắc đơn (góc nhỏ, α0 ≤ 10°) |
-|---|---|---|
-| Cấu tạo | vật m gắn vào lò xo độ cứng k | vật m treo vào sợi dây dài l |
-| Lực kéo về | F = −k·x | F = −m·g·s/l |
-| Tần số góc | ω = √(k/m) | ω = √(g/l) |
-| Chu kì | T = 2π·√(m/k) | T = 2π·√(l/g) |
-| Phụ thuộc | m và k, không phụ thuộc g | l và g, không phụ thuộc m |
-
-## 5. Năng lượng
-
-Cơ năng của con lắc lò xo được bảo toàn (bỏ qua ma sát):
-
-> W = Wđ + Wt = ½·k·A² = ½·m·ω²·A²
-
-Động năng và thế năng biến thiên tuần hoàn với tần số góc 2ω (chu kì T/2). Khi x = ±A/√2 thì Wđ = Wt.
-
-## 6. Bài tập mẫu
-
-Một con lắc lò xo có k = 100 N/m, vật nặng m = 250 g, dao động với biên độ A = 4 cm.
-
-1. Tần số góc: ω = √(k/m) = √(100/0,25) = **20 rad/s**.
-2. Chu kì: T = 2π/ω = π/10 ≈ **0,314 s**.
-3. Tốc độ cực đại: vmax = ωA = 20·4 = **80 cm/s**.
-4. Gia tốc cực đại: amax = ω²A = 400·4 = 1600 cm/s² = **16 m/s²**.
-5. Cơ năng: W = ½·100·(0,04)² = **0,08 J**.
-
-Nếu chọn t = 0 lúc vật ở biên dương thì φ = 0 và phương trình là x = 4cos(20t) (cm).
-
-## 7. Mẹo xác định pha ban đầu
-
-| Trạng thái lúc t = 0 | φ |
-|---|---|
-| Ở biên dương (x = A) | 0 |
-| Ở biên âm (x = −A) | π |
-| Qua vị trí cân bằng theo chiều dương | −π/2 |
-| Qua vị trí cân bằng theo chiều âm | +π/2 |
-| x = A/2 và đang đi theo chiều dương | −π/3 |
-
-**Ghi nhớ:** v nhanh pha π/2 so với x · a ngược pha với x · đổi cm sang m khi tính năng lượng.
-
-## 8. Các vị trí đặc biệt và thời gian ngắn nhất
-
-Dùng **vòng tròn lượng giác**: chuyển động của vật dao động điều hòa tương ứng với hình chiếu của một điểm chuyển động tròn đều có bán kính A, tốc độ góc ω.
-
-| Đi từ | Đến | Thời gian ngắn nhất |
-|---|---|---|
-| Vị trí cân bằng (x = 0) | x = A/2 | T/12 |
-| x = 0 | x = A/√2 | T/8 |
-| x = 0 | x = A√3/2 | T/6 |
-| x = 0 | x = A (biên) | T/4 |
-| x = A/2 | x = A | T/6 |
-| x = −A | x = A | T/2 |
-
-**Quãng đường:** trong một chu kì vật đi được 4A; trong nửa chu kì đi được 2A (với mọi thời điểm bắt đầu); trong T/4 chỉ đi được A nếu bắt đầu từ vị trí cân bằng hoặc từ biên.
-
-## 9. Đồ thị li độ, vận tốc, gia tốc
-
-- Đồ thị x(t), v(t), a(t) đều là đường hình sin.
-- v sớm pha π/2 so với x; a sớm pha π/2 so với v, tức ngược pha với x.
-- Đồ thị a theo x là **đoạn thẳng** đi qua gốc tọa độ, hệ số góc −ω².
-- Đồ thị v theo x là **đường elip**; đồ thị a theo v cũng là đường elip.
-
-## 10. Dao động tắt dần, dao động cưỡng bức, cộng hưởng
-
-| Loại dao động | Nguyên nhân / đặc điểm | Ứng dụng |
-|---|---|---|
-| Tắt dần | biên độ giảm dần do lực cản (ma sát, lực cản không khí); cơ năng chuyển thành nhiệt | giảm xóc ô tô, xe máy |
-| Duy trì | bù năng lượng đúng phần mất đi sau mỗi chu kì, giữ nguyên chu kì riêng | con lắc đồng hồ |
-| Cưỡng bức | chịu ngoại lực tuần hoàn; tần số bằng tần số ngoại lực; biên độ phụ thuộc biên độ và tần số ngoại lực | máy rung, loa |
-| Cộng hưởng | biên độ dao động cưỡng bức đạt cực đại khi tần số ngoại lực bằng tần số riêng | lên dây đàn; phải tránh khi thiết kế cầu, nhà cao tầng |
-
-## 11. Tổng hợp hai dao động cùng phương, cùng tần số
-
-Cho x1 = A1cos(ωt + φ1), x2 = A2cos(ωt + φ2). Dao động tổng hợp x = Acos(ωt + φ) với:
-
-> A² = A1² + A2² + 2A1A2·cos(φ2 − φ1)
-
-- Cùng pha (Δφ = 2kπ): A = A1 + A2 — lớn nhất.
-- Ngược pha (Δφ = (2k + 1)π): A = |A1 − A2| — nhỏ nhất.
-- Vuông pha (Δφ = π/2 + kπ): A = √(A1² + A2²).
-
-**Ví dụ:** x1 = 3cos(10t) cm và x2 = 4cos(10t + π/2) cm vuông pha ⇒ A = √(9 + 16) = **5 cm**.
-
-## 12. Bài tập luyện tập
-
-1. Một vật dao động điều hòa với phương trình x = 6cos(4πt − π/3) cm. Tìm biên độ, chu kì, tần số và li độ tại t = 0.
-2. Con lắc đơn có chiều dài 1 m dao động tại nơi có g = 9,8 m/s². Tính chu kì dao động. Nếu tăng chiều dài lên 4 lần thì chu kì thay đổi thế nào?
-3. Con lắc lò xo có k = 40 N/m, m = 100 g. Kéo vật khỏi vị trí cân bằng 5 cm rồi thả nhẹ. Viết phương trình dao động, chọn t = 0 lúc thả vật, chiều dương theo chiều kéo.
-4. Một vật dao động với biên độ 10 cm, khi vật có li độ 6 cm thì tốc độ là 40π cm/s. Tìm tần số góc.
-
-**Đáp án:**
-
-1. A = 6 cm; ω = 4π rad/s ⇒ T = 0,5 s, f = 2 Hz; x(0) = 6cos(−π/3) = 3 cm.
-2. T = 2π√(1/9,8) ≈ 2,01 s; tăng l lên 4 lần thì T tăng 2 lần.
-3. ω = √(40/0,1) = 20 rad/s; A = 5 cm; φ = 0 ⇒ x = 5cos(20t) cm.
-4. v² = ω²(A² − x²) ⇒ (40π)² = ω²(100 − 36) ⇒ ω = 40π/8 = 5π rad/s.
-`},
-{id:"u1",ic:"📕",cat:"uni",sub:"Triết học Mác – Lênin · Đại học",t:"Chủ nghĩa duy vật biện chứng và phép biện chứng duy vật",b:`# Chủ nghĩa duy vật biện chứng và phép biện chứng duy vật
-
-## 1. Vấn đề cơ bản của triết học
-
-Theo Ph. Ăngghen, vấn đề cơ bản lớn của mọi triết học là **quan hệ giữa tư duy và tồn tại** (giữa ý thức và vật chất). Vấn đề này có hai mặt:
-
-- **Mặt thứ nhất (bản thể luận):** giữa vật chất và ý thức, cái nào có trước, cái nào có sau, cái nào quyết định cái nào? Cách trả lời chia các nhà triết học thành hai trường phái lớn: **chủ nghĩa duy vật** và **chủ nghĩa duy tâm** (duy tâm chủ quan và duy tâm khách quan).
-- **Mặt thứ hai (nhận thức luận):** con người có khả năng nhận thức được thế giới hay không? Đa số nhà triết học trả lời khẳng định (khả tri luận); một số phủ nhận hoặc nghi ngờ (bất khả tri luận, hoài nghi luận).
-
-| Hình thức chủ nghĩa duy vật | Đặc điểm |
-|---|---|
-| Duy vật chất phác (thời cổ đại) | đồng nhất vật chất với một hay vài chất cụ thể (nước, lửa, nguyên tử…); mang tính trực quan, ngây thơ |
-| Duy vật siêu hình (thế kỉ XVII – XVIII) | chịu ảnh hưởng của phương pháp siêu hình, máy móc; xem xét thế giới trong trạng thái cô lập, tĩnh tại |
-| Duy vật biện chứng (C. Mác, Ph. Ăngghen, V.I. Lênin) | thống nhất thế giới quan duy vật với phép biện chứng; xem xét thế giới trong mối liên hệ và sự phát triển |
-
-## 2. Vật chất
-
-**Định nghĩa của V.I. Lênin** (trong tác phẩm *Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán*, 1908): vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh và tồn tại không lệ thuộc vào cảm giác.
-
-**Nội dung cơ bản của định nghĩa:**
-
-1. Vật chất là **thực tại khách quan** — tồn tại bên ngoài, độc lập với ý thức con người. Đây là thuộc tính cơ bản nhất để phân biệt vật chất với ý thức.
-2. Vật chất tác động vào giác quan, **gây nên cảm giác** ở con người.
-3. Ý thức là **sự phản ánh** của vật chất; con người có thể nhận thức được thế giới vật chất.
-
-**Ý nghĩa:** khắc phục hạn chế của chủ nghĩa duy vật trước Mác (đồng nhất vật chất với vật thể); chống chủ nghĩa duy tâm và bất khả tri; làm cơ sở cho việc xác định vật chất trong lĩnh vực xã hội; định hướng cho khoa học tự nhiên tiếp tục khám phá thế giới.
-
-**Phương thức và hình thức tồn tại của vật chất:**
-
-- **Vận động** là phương thức tồn tại của vật chất, là mọi sự biến đổi nói chung. Ph. Ăngghen chia thành năm hình thức cơ bản từ thấp đến cao: **cơ học, vật lí, hóa học, sinh học, xã hội**. Hình thức cao bao hàm hình thức thấp nhưng không quy về hình thức thấp.
-- Vận động là tuyệt đối; **đứng im** là tương đối, tạm thời — chỉ là trạng thái đặc biệt của vận động (vận động trong cân bằng).
-- **Không gian và thời gian** là hình thức tồn tại của vật chất: không gian thể hiện quảng tính, kết cấu; thời gian thể hiện độ dài diễn biến, sự kế tiếp của các quá trình.
-
-**Tính thống nhất vật chất của thế giới:** chỉ có một thế giới duy nhất là thế giới vật chất; mọi bộ phận của thế giới đều là những dạng cụ thể của vật chất, có mối liên hệ thống nhất với nhau; thế giới vật chất tồn tại vĩnh viễn, vô hạn, không do ai sinh ra và không mất đi.
-
-## 3. Ý thức
-
-**Nguồn gốc:**
-
-| Nguồn gốc | Yếu tố |
-|---|---|
-| Tự nhiên | bộ óc người (sản phẩm tiến hóa lâu dài của vật chất) và sự tác động của thế giới khách quan lên bộ óc tạo nên quá trình phản ánh |
-| Xã hội | **lao động** và **ngôn ngữ** — hai sức kích thích chủ yếu làm bộ óc vượn dần chuyển thành bộ óc người; nguồn gốc xã hội là nguồn gốc trực tiếp, quyết định |
-
-**Bản chất:** ý thức là **hình ảnh chủ quan của thế giới khách quan**; là sự phản ánh tích cực, sáng tạo hiện thực khách quan của bộ óc người; mang bản chất xã hội.
-
-**Kết cấu của ý thức:**
-
-- Theo các yếu tố hợp thành: **tri thức** (yếu tố cơ bản, cốt lõi), **tình cảm**, **ý chí**.
-- Theo chiều sâu nội tâm: **tự ý thức, tiềm thức, vô thức**.
-
-## 4. Mối quan hệ giữa vật chất và ý thức
-
-1. **Vật chất quyết định ý thức:** vật chất quyết định nguồn gốc, nội dung, bản chất và sự vận động, phát triển của ý thức.
-2. **Ý thức có tính độc lập tương đối và tác động trở lại vật chất** thông qua hoạt động thực tiễn của con người: ý thức đúng đắn thúc đẩy, ý thức sai lầm kìm hãm hoạt động thực tiễn.
-
-**Ý nghĩa phương pháp luận:** trong nhận thức và hoạt động thực tiễn phải **xuất phát từ thực tế khách quan, tôn trọng khách quan**, đồng thời **phát huy tính năng động chủ quan**; chống bệnh chủ quan duy ý chí, nóng vội, bất chấp quy luật khách quan và chống thái độ thụ động, trông chờ, ỷ lại.
-
-## 5. Hai nguyên lí của phép biện chứng duy vật
-
-| Nguyên lí | Nội dung | Tính chất | Quan điểm rút ra |
-|---|---|---|---|
-| Mối liên hệ phổ biến | các sự vật, hiện tượng tồn tại trong sự quy định, tác động qua lại, chuyển hóa lẫn nhau | khách quan, phổ biến, đa dạng phong phú | **quan điểm toàn diện**, quan điểm lịch sử – cụ thể |
-| Sự phát triển | quá trình vận động từ thấp đến cao, từ đơn giản đến phức tạp, từ kém hoàn thiện đến hoàn thiện hơn | khách quan, phổ biến, kế thừa, đa dạng | **quan điểm phát triển** |
-
-Quan điểm toàn diện đòi hỏi xem xét sự vật trong mối liên hệ giữa các bộ phận, các yếu tố, các mặt của chính nó và với sự vật khác; tránh phiến diện, chiết trung, ngụy biện. Quan điểm phát triển đòi hỏi nhìn sự vật trong sự vận động, thấy được khuynh hướng tương lai; chống bảo thủ, trì trệ, định kiến.
-
-## 6. Sáu cặp phạm trù cơ bản
-
-| Cặp phạm trù | Mối quan hệ chủ yếu |
-|---|---|
-| Cái riêng — cái chung | cái chung chỉ tồn tại trong cái riêng, thông qua cái riêng; cái riêng là cái toàn bộ, phong phú hơn cái chung; cái đơn nhất và cái chung có thể chuyển hóa cho nhau |
-| Nguyên nhân — kết quả | nguyên nhân sinh ra kết quả và có trước kết quả; một kết quả có thể do nhiều nguyên nhân; kết quả tác động trở lại nguyên nhân |
-| Tất nhiên — ngẫu nhiên | tất nhiên chi phối sự phát triển; ngẫu nhiên làm sự phát triển diễn ra nhanh hay chậm; tất nhiên vạch đường đi cho mình thông qua vô số ngẫu nhiên |
-| Nội dung — hình thức | nội dung quyết định hình thức; hình thức tác động trở lại nội dung (phù hợp thì thúc đẩy, không phù hợp thì kìm hãm) |
-| Bản chất — hiện tượng | thống nhất nhưng mâu thuẫn; bản chất bộc lộ qua hiện tượng; hiện tượng phong phú hơn, bản chất sâu sắc, ổn định hơn |
-| Khả năng — hiện thực | khả năng chuyển hóa thành hiện thực khi có đủ điều kiện; hiện thực mới lại chứa đựng khả năng mới |
-
-## 7. Ba quy luật cơ bản
-
-**a) Quy luật chuyển hóa từ những thay đổi về lượng thành những thay đổi về chất và ngược lại** — chỉ ra **cách thức** của sự phát triển.
-
-- **Chất:** tính quy định khách quan vốn có của sự vật, là sự thống nhất hữu cơ các thuộc tính làm cho nó là nó mà không phải cái khác.
-- **Lượng:** tính quy định về quy mô, trình độ, số lượng, tốc độ… của sự vật.
-- **Độ:** khoảng giới hạn trong đó lượng thay đổi chưa làm thay đổi căn bản về chất. **Điểm nút:** thời điểm lượng đủ để làm chất thay đổi. **Bước nhảy:** sự chuyển hóa về chất.
-- Ví dụ quen thuộc: nước ở áp suất tiêu chuẩn giữ trạng thái lỏng trong khoảng từ 0 °C đến 100 °C (độ); 0 °C và 100 °C là các điểm nút.
-- Ý nghĩa: phải kiên trì tích lũy về lượng; khi đủ điều kiện phải dám thực hiện bước nhảy; chống tả khuynh (nóng vội, chủ quan) và hữu khuynh (bảo thủ, trì trệ).
-
-**b) Quy luật thống nhất và đấu tranh của các mặt đối lập** — chỉ ra **nguồn gốc, động lực** của sự phát triển; là hạt nhân của phép biện chứng.
-
-- **Mặt đối lập:** những mặt có đặc điểm, khuynh hướng biến đổi trái ngược nhau trong cùng một sự vật.
-- **Thống nhất** của các mặt đối lập là sự nương tựa, đòi hỏi có nhau (tương đối); **đấu tranh** là sự tác động qua lại theo xu hướng bài trừ, phủ định nhau (tuyệt đối).
-- Phân loại mâu thuẫn: bên trong – bên ngoài; cơ bản – không cơ bản; chủ yếu – thứ yếu; đối kháng – không đối kháng.
-- Ý nghĩa: phải phát hiện, phân tích đúng mâu thuẫn và giải quyết mâu thuẫn bằng con đường đấu tranh, theo phương thức phù hợp với từng loại mâu thuẫn.
-
-**c) Quy luật phủ định của phủ định** — chỉ ra **khuynh hướng** của sự phát triển.
-
-- **Phủ định biện chứng** là sự tự phủ định, mang tính khách quan và tính kế thừa.
-- Qua hai lần phủ định, sự vật dường như quay lại điểm xuất phát nhưng trên cơ sở cao hơn; phát triển theo **đường xoáy ốc**.
-- Ví dụ thường dùng: hạt lúa → cây lúa (phủ định lần thứ nhất) → những hạt lúa mới (phủ định của phủ định), nhiều hơn về số lượng.
-- Ý nghĩa: tin vào khuynh hướng phát triển đi lên của cái mới; kế thừa có chọn lọc; chống phủ định sạch trơn.
-
-## 8. Lí luận nhận thức
-
-**Thực tiễn** là toàn bộ hoạt động vật chất có mục đích, mang tính lịch sử – xã hội của con người nhằm cải biến tự nhiên và xã hội. Ba hình thức cơ bản: **hoạt động sản xuất vật chất** (cơ bản nhất), **hoạt động chính trị – xã hội**, **thực nghiệm khoa học**.
-
-Vai trò của thực tiễn đối với nhận thức: là **cơ sở, động lực, mục đích** của nhận thức và là **tiêu chuẩn của chân lí**.
-
-Con đường biện chứng của nhận thức (theo V.I. Lênin): từ **trực quan sinh động** đến **tư duy trừu tượng**, và từ tư duy trừu tượng đến **thực tiễn**.
-
-| Giai đoạn | Hình thức | Đặc điểm |
-|---|---|---|
-| Nhận thức cảm tính | cảm giác, tri giác, biểu tượng | phản ánh trực tiếp, bề ngoài |
-| Nhận thức lí tính | khái niệm, phán đoán, suy luận | phản ánh gián tiếp, khái quát, đi vào bản chất |
-
-## 9. Câu hỏi ôn thi thường gặp
-
-1. Phân tích định nghĩa vật chất của V.I. Lênin và ý nghĩa của định nghĩa này.
-2. Trình bày mối quan hệ biện chứng giữa vật chất và ý thức. Liên hệ việc chống bệnh chủ quan duy ý chí.
-3. Phân tích nội dung quy luật lượng – chất; vận dụng vào quá trình học tập của sinh viên.
-4. Vì sao nói quy luật thống nhất và đấu tranh của các mặt đối lập là hạt nhân của phép biện chứng?
-5. Phân tích vai trò của thực tiễn đối với nhận thức.
-
-**Gợi ý câu 3:** tích lũy kiến thức hằng ngày (lượng) đến một mức độ nhất định thì có bước nhảy (đỗ kì thi, đạt trình độ mới); không thể "học dồn" một lúc mà mong có chất lượng thật; sau mỗi bước nhảy lại bắt đầu chu trình tích lũy mới ở trình độ cao hơn.
-`},
-{id:"u2",ic:"📕",cat:"uni",sub:"Triết học Mác – Lênin · Đại học",t:"Chủ nghĩa duy vật lịch sử",b:`# Chủ nghĩa duy vật lịch sử
-
-## 1. Sản xuất vật chất — cơ sở của sự tồn tại và phát triển xã hội
-
-Sản xuất vật chất là quá trình con người sử dụng công cụ lao động tác động vào tự nhiên, cải biến các dạng vật chất của tự nhiên để tạo ra của cải đáp ứng nhu cầu tồn tại và phát triển. Sản xuất vật chất là hoạt động nền tảng, quyết định mọi mặt của đời sống xã hội: con người trước hết phải ăn, uống, ở, mặc rồi mới có thể làm chính trị, khoa học, nghệ thuật, tôn giáo.
-
-## 2. Phương thức sản xuất — lực lượng sản xuất và quan hệ sản xuất
-
-**Phương thức sản xuất** là cách thức con người tiến hành sản xuất vật chất ở mỗi giai đoạn lịch sử, là sự thống nhất giữa lực lượng sản xuất và quan hệ sản xuất tương ứng.
-
-**Lực lượng sản xuất** biểu hiện mối quan hệ giữa con người với tự nhiên:
-
-- **Người lao động** — yếu tố hàng đầu, chủ thể của quá trình sản xuất.
-- **Tư liệu sản xuất** gồm **tư liệu lao động** (trong đó **công cụ lao động** là yếu tố động nhất, cách mạng nhất) và **đối tượng lao động**.
-- Ngày nay, **khoa học trở thành lực lượng sản xuất trực tiếp**.
-
-**Quan hệ sản xuất** biểu hiện mối quan hệ giữa người với người trong sản xuất, gồm ba mặt:
-
-| Mặt | Vai trò |
-|---|---|
-| Quan hệ sở hữu về tư liệu sản xuất | quan hệ xuất phát, cơ bản, quyết định các quan hệ khác |
-| Quan hệ tổ chức, quản lí sản xuất | quyết định trực tiếp quy mô, tốc độ, hiệu quả của sản xuất |
-| Quan hệ phân phối sản phẩm | kích thích trực tiếp lợi ích con người, là "chất xúc tác" của kinh tế |
-
-**Quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất:**
-
-1. Lực lượng sản xuất **quyết định** quan hệ sản xuất: khi lực lượng sản xuất phát triển đến một trình độ nhất định, quan hệ sản xuất cũ trở nên lỗi thời, kìm hãm, đòi hỏi phải được thay thế bằng quan hệ sản xuất mới phù hợp.
-2. Quan hệ sản xuất **tác động trở lại** lực lượng sản xuất: phù hợp thì thúc đẩy, không phù hợp (lạc hậu hoặc "vượt trước" quá xa) thì kìm hãm.
-
-Đây là quy luật cơ bản nhất của sự vận động, phát triển xã hội.
-
-## 3. Cơ sở hạ tầng và kiến trúc thượng tầng
-
-- **Cơ sở hạ tầng:** toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế của một xã hội nhất định (gồm quan hệ sản xuất thống trị, tàn dư của quan hệ sản xuất cũ và mầm mống của quan hệ sản xuất mới).
-- **Kiến trúc thượng tầng:** toàn bộ những quan điểm chính trị, pháp quyền, triết học, đạo đức, tôn giáo, nghệ thuật… cùng các thiết chế tương ứng (nhà nước, đảng phái, giáo hội, đoàn thể…). **Nhà nước** là bộ phận có quyền lực mạnh nhất.
-
-**Mối quan hệ:** cơ sở hạ tầng quyết định kiến trúc thượng tầng (cơ sở hạ tầng nào sinh ra kiến trúc thượng tầng ấy; cơ sở hạ tầng thay đổi thì sớm muộn kiến trúc thượng tầng cũng thay đổi); kiến trúc thượng tầng tác động trở lại cơ sở hạ tầng, có thể thúc đẩy hoặc kìm hãm sự phát triển kinh tế.
-
-## 4. Hình thái kinh tế – xã hội
-
-**Hình thái kinh tế – xã hội** là phạm trù chỉ xã hội ở từng giai đoạn lịch sử nhất định, với một kiểu quan hệ sản xuất đặc trưng phù hợp với một trình độ nhất định của lực lượng sản xuất, và một kiến trúc thượng tầng tương ứng được xây dựng trên những quan hệ sản xuất ấy.
-
-Cấu trúc gồm ba yếu tố cơ bản: **lực lượng sản xuất** (nền tảng vật chất – kĩ thuật), **quan hệ sản xuất** (quan hệ kinh tế cơ bản, tiêu chuẩn khách quan để phân biệt các hình thái), **kiến trúc thượng tầng**.
-
-Lịch sử loài người đã và đang trải qua các hình thái: **cộng sản nguyên thủy, chiếm hữu nô lệ, phong kiến, tư bản chủ nghĩa** và đi tới **cộng sản chủ nghĩa** (giai đoạn đầu là chủ nghĩa xã hội). C. Mác khẳng định sự phát triển của các hình thái kinh tế – xã hội là **một quá trình lịch sử – tự nhiên**: tuân theo quy luật khách quan chứ không theo ý muốn chủ quan; đồng thời mỗi dân tộc có thể phát triển tuần tự hoặc bỏ qua một hay vài hình thái khi có điều kiện lịch sử phù hợp.
-
-## 5. Giai cấp và đấu tranh giai cấp
-
-**Định nghĩa của V.I. Lênin** (tác phẩm *Sáng kiến vĩ đại*, 1919), tóm lược: giai cấp là những tập đoàn người to lớn khác nhau về **địa vị** trong một hệ thống sản xuất xã hội nhất định trong lịch sử, khác nhau về **quan hệ đối với tư liệu sản xuất**, về **vai trò trong tổ chức lao động xã hội**, và như vậy khác nhau về **cách thức hưởng thụ và phần của cải** xã hội ít hay nhiều mà họ được hưởng; tập đoàn này có thể chiếm đoạt lao động của tập đoàn khác.
-
-- **Nguồn gốc trực tiếp:** sự ra đời và tồn tại của chế độ tư hữu về tư liệu sản xuất. **Nguồn gốc sâu xa:** sự phát triển của lực lượng sản xuất làm xuất hiện "của dư" tương đối.
-- **Đấu tranh giai cấp** là một động lực quan trọng của sự phát triển xã hội có giai cấp; đỉnh cao là **cách mạng xã hội**, thay thế hình thái kinh tế – xã hội cũ bằng hình thái mới tiến bộ hơn.
-
-## 6. Nhà nước
-
-Nhà nước là một tổ chức chính trị của giai cấp thống trị về kinh tế, nhằm bảo vệ trật tự hiện hành và đàn áp sự phản kháng của các giai cấp khác. Đặc trưng: quản lí dân cư theo lãnh thổ; có hệ thống cơ quan quyền lực chuyên nghiệp (quân đội, cảnh sát, nhà tù…); có hệ thống thuế khóa. Chức năng: **thống trị chính trị** và **xã hội**; **đối nội** và **đối ngoại**.
-
-## 7. Tồn tại xã hội và ý thức xã hội
-
-| Khái niệm | Nội dung |
-|---|---|
-| Tồn tại xã hội | toàn bộ sinh hoạt vật chất và điều kiện sinh hoạt vật chất của xã hội: phương thức sản xuất (quan trọng nhất), điều kiện tự nhiên – môi trường địa lí, dân số và mật độ dân số |
-| Ý thức xã hội | mặt tinh thần của đời sống xã hội: quan điểm, tư tưởng, tình cảm, tâm trạng, truyền thống… nảy sinh từ tồn tại xã hội và phản ánh tồn tại xã hội |
-
-Tồn tại xã hội **quyết định** ý thức xã hội. Đồng thời ý thức xã hội có **tính độc lập tương đối**:
-
-1. Thường **lạc hậu** hơn tồn tại xã hội (tàn dư tư tưởng cũ còn dai dẳng).
-2. Có thể **vượt trước** tồn tại xã hội (tư tưởng khoa học dự báo được tương lai).
-3. Có **tính kế thừa** trong sự phát triển.
-4. Các hình thái ý thức xã hội **tác động qua lại** lẫn nhau.
-5. **Tác động trở lại** tồn tại xã hội.
-
-Các hình thái ý thức xã hội: ý thức chính trị, pháp quyền, đạo đức, thẩm mĩ (nghệ thuật), tôn giáo, khoa học, triết học.
-
-## 8. Con người và vai trò của quần chúng nhân dân
-
-Trong *Luận cương về Phoiơbắc* (1845), C. Mác viết rằng trong tính hiện thực của nó, **bản chất con người là tổng hòa những quan hệ xã hội**. Con người là thực thể thống nhất giữa mặt sinh học và mặt xã hội; vừa là sản phẩm, vừa là chủ thể của lịch sử.
-
-**Quần chúng nhân dân** là chủ thể sáng tạo chân chính ra lịch sử: là lực lượng sản xuất cơ bản của xã hội; là động lực cơ bản của các cuộc cách mạng; là người sáng tạo ra các giá trị văn hóa tinh thần. Lãnh tụ có vai trò to lớn nhưng không quyết định tiến trình lịch sử thay cho quần chúng.
-
-## 9. Bảng tóm tắt các cặp quan hệ "quyết định — tác động trở lại"
-
-| Cặp | Yếu tố quyết định | Yếu tố tác động trở lại |
-|---|---|---|
-| Lực lượng sản xuất — quan hệ sản xuất | lực lượng sản xuất | quan hệ sản xuất |
-| Cơ sở hạ tầng — kiến trúc thượng tầng | cơ sở hạ tầng | kiến trúc thượng tầng |
-| Tồn tại xã hội — ý thức xã hội | tồn tại xã hội | ý thức xã hội |
-| Vật chất — ý thức (chủ nghĩa duy vật biện chứng) | vật chất | ý thức |
-
-## 10. Câu hỏi ôn thi
-
-1. Phân tích quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất; liên hệ với đường lối đổi mới kinh tế ở Việt Nam.
-2. Trình bày mối quan hệ biện chứng giữa cơ sở hạ tầng và kiến trúc thượng tầng.
-3. Vì sao nói sự phát triển của các hình thái kinh tế – xã hội là một quá trình lịch sử – tự nhiên?
-4. Phân tích tính độc lập tương đối của ý thức xã hội và cho ví dụ.
-
-**Gợi ý câu 1:** trước đổi mới, quan hệ sản xuất được thiết lập "đi trước" so với trình độ còn thấp của lực lượng sản xuất (công hữu hóa nhanh, cơ chế tập trung bao cấp) nên kìm hãm sản xuất; từ năm 1986, phát triển nền kinh tế nhiều thành phần, vận hành theo cơ chế thị trường có sự quản lí của Nhà nước nhằm làm quan hệ sản xuất phù hợp hơn với lực lượng sản xuất.
-`},
-{id:"u3",ic:"📈",cat:"uni",sub:"Kinh tế chính trị Mác – Lênin · Đại học",t:"Hàng hóa, tiền tệ và học thuyết giá trị thặng dư",b:`# Hàng hóa, tiền tệ và học thuyết giá trị thặng dư
-
-## 1. Hàng hóa
-
-**Hàng hóa** là sản phẩm của lao động, có thể thỏa mãn một nhu cầu nào đó của con người thông qua trao đổi, mua bán.
-
-**Hai thuộc tính của hàng hóa:**
-
-| Thuộc tính | Nội dung |
-|---|---|
-| Giá trị sử dụng | công dụng của vật phẩm thỏa mãn nhu cầu con người; do thuộc tính tự nhiên quy định; là phạm trù vĩnh viễn |
-| Giá trị | lao động xã hội của người sản xuất hàng hóa kết tinh trong hàng hóa; biểu hiện ra bên ngoài là giá trị trao đổi; là phạm trù lịch sử |
-
-**Tính hai mặt của lao động sản xuất hàng hóa** (phát hiện của C. Mác):
-
-- **Lao động cụ thể:** lao động có ích dưới một hình thức cụ thể của nghề nghiệp chuyên môn (thợ may, thợ mộc…) → tạo ra **giá trị sử dụng**.
-- **Lao động trừu tượng:** sự hao phí sức lao động nói chung (cơ bắp, thần kinh) không kể hình thức cụ thể → tạo ra **giá trị**.
-
-**Lượng giá trị** của hàng hóa được đo bằng **thời gian lao động xã hội cần thiết** — thời gian cần để sản xuất một hàng hóa trong điều kiện bình thường của xã hội, với trình độ kĩ thuật trung bình, trình độ thành thạo trung bình và cường độ lao động trung bình.
-
-**Các nhân tố ảnh hưởng đến lượng giá trị của một đơn vị hàng hóa:**
-
-| Nhân tố | Ảnh hưởng |
-|---|---|
-| Năng suất lao động tăng | lượng giá trị một đơn vị hàng hóa **giảm** (tỉ lệ nghịch) |
-| Cường độ lao động tăng | tổng sản phẩm và tổng giá trị tăng nhưng giá trị **một đơn vị** hàng hóa **không đổi** |
-| Lao động phức tạp | trong cùng thời gian tạo ra nhiều giá trị hơn lao động giản đơn (lao động phức tạp là bội số của lao động giản đơn) |
-
-**Cấu thành lượng giá trị:** W = c + v + m — trong đó c là giá trị cũ (tư liệu sản xuất) được chuyển vào sản phẩm, v + m là giá trị mới do lao động sống tạo ra.
-
-## 2. Tiền tệ và quy luật giá trị
-
-Tiền tệ là hàng hóa đặc biệt được tách ra làm vật ngang giá chung cho các hàng hóa khác. **Năm chức năng của tiền:**
-
-1. Thước đo giá trị.
-2. Phương tiện lưu thông.
-3. Phương tiện cất trữ.
-4. Phương tiện thanh toán.
-5. Tiền tệ thế giới.
-
-**Quy luật giá trị:** sản xuất và trao đổi hàng hóa phải dựa trên cơ sở hao phí lao động xã hội cần thiết. Trong trao đổi, giá cả lên xuống xoay quanh giá trị dưới tác động của cung – cầu, cạnh tranh.
-
-Tác động của quy luật giá trị: (1) **điều tiết sản xuất và lưu thông** hàng hóa; (2) **kích thích cải tiến kĩ thuật**, hợp lí hóa sản xuất, tăng năng suất lao động; (3) **phân hóa** những người sản xuất thành người giàu, người nghèo.
-
-## 3. Sự chuyển hóa của tiền thành tư bản
-
-- Công thức lưu thông hàng hóa giản đơn: **H – T – H** (bán để mua).
-- Công thức chung của tư bản: **T – H – T'**, với T' = T + ΔT; ΔT là **giá trị thặng dư** (m).
-- **Mâu thuẫn của công thức chung:** giá trị thặng dư không thể sinh ra trong lưu thông (trao đổi ngang giá hay không ngang giá đều không làm tăng tổng giá trị xã hội), nhưng cũng không thể xuất hiện ở ngoài lưu thông. Lời giải: nhà tư bản mua được một loại hàng hóa đặc biệt — **hàng hóa sức lao động**.
-
-**Hàng hóa sức lao động:**
-
-- **Điều kiện** để sức lao động trở thành hàng hóa: người lao động được tự do về thân thể; người lao động không có đủ tư liệu sản xuất cần thiết để tự kết hợp với sức lao động của mình.
-- **Giá trị** của hàng hóa sức lao động do thời gian lao động xã hội cần thiết để sản xuất và tái sản xuất ra sức lao động quyết định (gồm giá trị tư liệu sinh hoạt cho người lao động và gia đình, chi phí đào tạo); có yếu tố tinh thần và lịch sử.
-- **Giá trị sử dụng đặc biệt:** khi được sử dụng, nó tạo ra một lượng giá trị mới **lớn hơn** giá trị của bản thân nó. Đây là nguồn gốc của giá trị thặng dư.
-
-## 4. Sản xuất giá trị thặng dư
-
-**Giá trị thặng dư** là bộ phận giá trị mới dôi ra ngoài giá trị sức lao động do công nhân làm thuê tạo ra và bị nhà tư bản chiếm không.
-
-- **Tư bản bất biến (c):** bộ phận tư bản tồn tại dưới hình thức tư liệu sản xuất, giá trị được chuyển nguyên vẹn vào sản phẩm, không thay đổi về lượng.
-- **Tư bản khả biến (v):** bộ phận tư bản dùng để mua sức lao động; trong quá trình sản xuất tăng thêm về lượng.
-
-**Tỉ suất giá trị thặng dư:** m' = (m / v) × 100% = (thời gian lao động thặng dư / thời gian lao động tất yếu) × 100%.
-**Khối lượng giá trị thặng dư:** M = m' × V (V là tổng tư bản khả biến).
-
-**Hai phương pháp sản xuất giá trị thặng dư:**
-
-| Phương pháp | Cách làm | Ví dụ (ngày lao động 8 giờ, ban đầu 4 giờ tất yếu, 4 giờ thặng dư, m' = 100%) |
-|---|---|---|
-| Giá trị thặng dư tuyệt đối | kéo dài ngày lao động hoặc tăng cường độ lao động, thời gian lao động tất yếu không đổi | kéo dài ngày lao động lên 10 giờ: tất yếu 4 giờ, thặng dư 6 giờ → m' = **150%** |
-| Giá trị thặng dư tương đối | rút ngắn thời gian lao động tất yếu nhờ tăng năng suất lao động xã hội, ngày lao động không đổi | thời gian tất yếu giảm còn 2 giờ: thặng dư 6 giờ → m' = **300%** |
-
-**Giá trị thặng dư siêu ngạch:** phần giá trị thặng dư thu được do giá trị cá biệt của hàng hóa thấp hơn giá trị xã hội (doanh nghiệp đi đầu áp dụng kĩ thuật mới). Đây là hình thức biến tướng của giá trị thặng dư tương đối và là động lực mạnh thúc đẩy các nhà tư bản cải tiến kĩ thuật.
-
-## 5. Tích lũy tư bản
-
-- **Thực chất** của tích lũy tư bản: tư bản hóa giá trị thặng dư — biến một phần giá trị thặng dư thành tư bản phụ thêm để mở rộng sản xuất.
-- **Nhân tố ảnh hưởng** đến quy mô tích lũy: tỉ suất giá trị thặng dư; năng suất lao động xã hội; chênh lệch giữa tư bản sử dụng và tư bản tiêu dùng; đại lượng tư bản ứng trước.
-- **Tích tụ tư bản:** tăng quy mô tư bản cá biệt bằng cách tư bản hóa giá trị thặng dư. **Tập trung tư bản:** hợp nhất nhiều tư bản cá biệt thành một tư bản lớn hơn (sáp nhập, cạnh tranh thôn tính).
-- **Cấu tạo hữu cơ của tư bản (c/v):** cấu tạo giá trị do cấu tạo kĩ thuật quyết định; có xu hướng tăng lên trong quá trình tích lũy.
-
-## 6. Các hình thái biểu hiện của giá trị thặng dư
-
-**Chi phí sản xuất tư bản chủ nghĩa:** k = c + v. Khi đó W = k + m.
-
-**Lợi nhuận (p)** là hình thức biến tướng của giá trị thặng dư, khi giá trị thặng dư được quan niệm là con đẻ của toàn bộ tư bản ứng trước.
-
-**Tỉ suất lợi nhuận:** p' = m / (c + v) × 100%.
-
-**Ví dụ.** Một tư bản ứng trước 1000 đơn vị, cấu tạo 800c + 200v, tỉ suất giá trị thặng dư m' = 100%.
-
-- m = 100% × 200 = 200; giá trị hàng hóa W = 800 + 200 + 200 = **1200**.
-- Tỉ suất lợi nhuận p' = 200 / 1000 = **20%**, luôn nhỏ hơn m' (100%) — che giấu mức độ bóc lột thực tế.
-
-**Lợi nhuận bình quân và giá cả sản xuất:** do cạnh tranh giữa các ngành, tư bản di chuyển từ ngành có tỉ suất lợi nhuận thấp sang ngành có tỉ suất lợi nhuận cao, hình thành **tỉ suất lợi nhuận bình quân**; giá trị hàng hóa chuyển hóa thành **giá cả sản xuất** = k + p̄ (chi phí sản xuất cộng lợi nhuận bình quân).
-
-**Các hình thức khác:** lợi nhuận thương nghiệp, lợi tức (của tư bản cho vay), địa tô tư bản chủ nghĩa (địa tô chênh lệch I, II và địa tô tuyệt đối).
-
-## 7. Bài tập tự luyện
-
-1. Tư bản ứng trước 500 000 USD, cấu tạo hữu cơ c/v = 4/1, m' = 200%. Tính giá trị hàng hóa và tỉ suất lợi nhuận.
-2. Ngày lao động 8 giờ, m' = 300%. Nhà tư bản kéo dài ngày lao động lên 10 giờ, giá trị sức lao động không đổi. Tính m' mới.
-
-**Đáp án:**
-
-1. c = 400 000, v = 100 000, m = 200 000; W = 400 000 + 100 000 + 200 000 = **700 000 USD**; p' = 200 000 / 500 000 = **40%**.
-2. m' = 300% ⇒ thời gian tất yếu 2 giờ, thặng dư 6 giờ. Ngày lao động 10 giờ ⇒ thặng dư 8 giờ ⇒ m' = 8/2 = **400%**.
-`},
-{id:"u4",ic:"🧮",cat:"uni",sub:"Toán cao cấp · Đại học",t:"Đại số tuyến tính: ma trận, định thức, hệ phương trình",b:`# Đại số tuyến tính: ma trận, định thức, hệ phương trình tuyến tính
-
-## 1. Ma trận
-
-Ma trận cỡ m × n là bảng gồm m hàng, n cột các số thực a(ij). Ma trận vuông cấp n có m = n.
-
-| Phép toán | Điều kiện | Ghi chú |
-|---|---|---|
-| Cộng A + B | cùng cỡ | cộng các phần tử tương ứng |
-| Nhân với số k·A | — | nhân mọi phần tử với k |
-| Nhân AB | số cột của A = số hàng của B | phần tử (AB)(ij) = tổng a(ik)·b(kj); nói chung **AB ≠ BA** |
-| Chuyển vị Aᵀ | — | đổi hàng thành cột; (AB)ᵀ = BᵀAᵀ |
-
-**Ví dụ nhân ma trận:**
-
-> A = [[1, 2], [3, 4]], B = [[0, 1], [1, 0]] ⇒ AB = [[2, 1], [4, 3]], còn BA = [[3, 4], [1, 2]] — hai kết quả khác nhau.
-
-## 2. Định thức
-
-- Cấp 2: det [[a, b], [c, d]] = ad − bc. Ví dụ: det [[2, 1], [3, 4]] = 8 − 3 = **5**.
-- Cấp 3 (quy tắc Sarrus hoặc khai triển theo một hàng): det A = Σ (−1)^(i+j)·a(ij)·M(ij), với M(ij) là định thức con bỏ hàng i, cột j.
-
-**Ví dụ.** A = [[1, 2, 3], [0, 1, 4], [5, 6, 0]]. Khai triển theo hàng 1:
-
-det A = 1·(1·0 − 4·6) − 2·(0·0 − 4·5) + 3·(0·6 − 1·5) = −24 + 40 − 15 = **1**.
-
-**Tính chất quan trọng:**
-
-1. det Aᵀ = det A.
-2. Đổi chỗ hai hàng (cột) thì định thức đổi dấu.
-3. Có hai hàng tỉ lệ hoặc một hàng toàn số 0 thì định thức bằng 0.
-4. Cộng vào một hàng một bội của hàng khác thì định thức không đổi.
-5. det(AB) = det A · det B.
-
-## 3. Ma trận nghịch đảo
-
-Ma trận vuông A khả nghịch khi và chỉ khi **det A ≠ 0**. Khi đó A⁻¹ = (1 / det A) · adj(A), trong đó adj(A) là chuyển vị của ma trận các phần bù đại số A(ij) = (−1)^(i+j)·M(ij).
-
-**Ví dụ** (tiếp ma trận A ở mục 2, det A = 1):
-
-> A⁻¹ = [[−24, 18, 5], [20, −15, −4], [−5, 4, 1]]
-
-Kiểm tra hàng 1 của A nhân cột 1 của A⁻¹: 1·(−24) + 2·20 + 3·(−5) = 1; hàng 1 nhân cột 2: 1·18 + 2·(−15) + 3·4 = 0 — đúng với ma trận đơn vị.
-
-Cách khác: biến đổi sơ cấp trên hàng ma trận ghép [A | I] cho tới khi được [I | A⁻¹] (phương pháp Gauss – Jordan).
-
-## 4. Hạng của ma trận
-
-Hạng r(A) là cấp cao nhất của định thức con khác 0 của A; bằng số hàng khác 0 của ma trận bậc thang thu được sau khi biến đổi sơ cấp. Các phép biến đổi sơ cấp trên hàng không làm thay đổi hạng.
-
-## 5. Hệ phương trình tuyến tính
-
-Hệ AX = B với ma trận hệ số A và ma trận mở rộng Ā = [A | B].
-
-**Định lí Kronecker – Capelli:** hệ có nghiệm khi và chỉ khi r(A) = r(Ā). Khi đó, nếu r = n (số ẩn) thì hệ có nghiệm duy nhất; nếu r < n thì hệ có vô số nghiệm phụ thuộc n − r tham số.
-
-**a) Quy tắc Cramer** (hệ vuông, det A ≠ 0): x(i) = D(i) / D.
-
-> Hệ 2x + y = 5, x − y = 1: D = 2·(−1) − 1·1 = −3; D(x) = 5·(−1) − 1·1 = −6; D(y) = 2·1 − 5·1 = −3 ⇒ **x = 2, y = 1**.
-
-**b) Phương pháp Gauss** (khử dần ẩn):
-
-Giải hệ: x + y + z = 6; 2x − y + z = 3; x + 2y − z = 2.
-
-1. Lấy phương trình 2 trừ 2 lần phương trình 1: −3y − z = −9.
-2. Lấy phương trình 3 trừ phương trình 1: y − 2z = −4 ⇒ y = 2z − 4.
-3. Thay vào: −3(2z − 4) − z = −9 ⇒ −7z + 12 = −9 ⇒ **z = 3**, suy ra **y = 2**, **x = 1**.
-
-Thử lại: 1 + 2 + 3 = 6; 2 − 2 + 3 = 3; 1 + 4 − 3 = 2 — thỏa mãn.
-
-**c) Hệ thuần nhất AX = 0** luôn có nghiệm tầm thường X = 0; có nghiệm không tầm thường khi và chỉ khi r(A) < n (với hệ vuông: det A = 0).
-
-## 6. Không gian vectơ (tóm tắt)
-
-- Hệ vectơ {v1, …, vk} **độc lập tuyến tính** nếu c1·v1 + … + ck·vk = 0 chỉ xảy ra khi mọi c(i) = 0.
-- **Cơ sở** của không gian V là hệ độc lập tuyến tính sinh ra V; số vectơ trong cơ sở là **số chiều** dim V. Ví dụ dim ℝⁿ = n.
-- Hạng của hệ vectơ bằng hạng của ma trận có các vectơ đó làm hàng (hoặc cột).
-
-## 7. Trị riêng và vectơ riêng
-
-Số λ là **trị riêng** của ma trận vuông A nếu tồn tại vectơ v ≠ 0 sao cho Av = λv; v là **vectơ riêng** ứng với λ. Trị riêng là nghiệm của **phương trình đặc trưng** det(A − λI) = 0.
-
-**Ví dụ.** A = [[4, 1], [2, 3]].
-
-- det(A − λI) = (4 − λ)(3 − λ) − 2 = λ² − 7λ + 10 = 0 ⇒ **λ1 = 2, λ2 = 5**.
-- Với λ = 5: (A − 5I)v = 0 ⇔ −x1 + x2 = 0 ⇒ v = (1, 1).
-- Với λ = 2: (A − 2I)v = 0 ⇔ 2x1 + x2 = 0 ⇒ v = (1, −2).
-- A chéo hóa được: P = [[1, 1], [1, −2]] (các cột là vectơ riêng), P⁻¹AP = diag(5, 2).
-
-Kiểm tra nhanh: tổng các trị riêng 2 + 5 = 7 bằng vết của A (4 + 3); tích 2 · 5 = 10 bằng det A (12 − 2).
-
-## 8. Bài tập tự luyện
-
-1. Tính det [[2, 0, 1], [1, 3, 2], [1, 1, 1]].
-2. Tìm m để hệ x + y = 1, 2x + my = 3 có nghiệm duy nhất.
-3. Tìm trị riêng của A = [[2, 1], [1, 2]].
-
-**Đáp án:**
-
-1. 2·(3·1 − 2·1) − 0 + 1·(1·1 − 3·1) = 2·1 + (−2) = **0**.
-2. D = m − 2 ≠ 0 ⇔ **m ≠ 2**.
-3. (2 − λ)² − 1 = 0 ⇒ **λ = 1** hoặc **λ = 3**.
-`},
-{id:"o1",ic:"📊",cat:"office",sub:"Báo cáo · Phòng Kinh doanh",t:"Báo cáo kết quả kinh doanh quý III/2026",b:`# Báo cáo kết quả kinh doanh quý III/2026
-
-**Đơn vị lập:** Phòng Kinh doanh · **Kỳ báo cáo:** 01/07/2026 – 30/09/2026 · **Mức độ:** Nội bộ
-
-## 1. Tóm tắt
-
-Quý III/2026, doanh thu thuần toàn công ty đạt **48,6 tỷ đồng**, tăng 12,5% so với quý II/2026 (43,2 tỷ đồng) và đạt 97,2% kế hoạch quý (50,0 tỷ đồng). Lợi nhuận gộp đạt 15,1 tỷ đồng, biên lợi nhuận gộp 31,1%, giảm 0,8 điểm phần trăm do chi phí nguyên vật liệu đầu vào tăng trong tháng 8. Kênh bán hàng trực tuyến tiếp tục là động lực tăng trưởng chính, chiếm 36% doanh thu.
-
-Ba điểm cần lưu ý:
-
-1. Kênh trực tuyến tăng 28% so với quý trước, vượt kế hoạch 8%.
-2. Kênh đại lý khu vực miền Trung giảm 6% do ảnh hưởng mùa mưa bão và hai đại lý cấp 1 tạm ngừng nhập hàng.
-3. Công nợ quá hạn trên 60 ngày tăng lên 2,4 tỷ đồng, cần xử lý dứt điểm trong quý IV.
-
-## 2. Kết quả theo kênh bán hàng
-
-| Kênh | Quý II/2026 (tỷ đồng) | Quý III/2026 (tỷ đồng) | Tăng/giảm | Tỉ trọng quý III |
-|---|---|---|---|---|
-| Đại lý cấp 1 | 17,0 | 17,8 | +4,7% | 36,6% |
-| Bán lẻ tại cửa hàng | 12,5 | 13,3 | +6,4% | 27,4% |
-| Trực tuyến (website, sàn TMĐT) | 13,7 | 17,5 | +27,7% | 36,0% |
-| **Tổng cộng** | **43,2** | **48,6** | **+12,5%** | **100%** |
-
-Nhận xét: tăng trưởng kênh trực tuyến đến chủ yếu từ chương trình khuyến mại "Ngày hội mua sắm 9.9" (đóng góp 3,1 tỷ đồng trong ba ngày) và việc mở thêm gian hàng chính hãng trên một sàn thương mại điện tử mới từ tháng 7.
-
-## 3. Kết quả theo khu vực
-
-| Khu vực | Doanh thu (tỷ đồng) | So với kế hoạch | Ghi chú |
-|---|---|---|---|
-| Miền Bắc | 19,4 | 101,0% | hoàn thành kế hoạch |
-| Miền Trung | 8,7 | 87,0% | chưa đạt; ảnh hưởng thời tiết |
-| Miền Nam | 20,5 | 98,6% | gần đạt |
-| **Toàn quốc** | **48,6** | **97,2%** | |
-
-## 4. Chi phí và lợi nhuận
-
-| Chỉ tiêu | Giá trị (tỷ đồng) | Tỉ lệ trên doanh thu |
-|---|---|---|
-| Doanh thu thuần | 48,6 | 100% |
-| Giá vốn hàng bán | 33,5 | 68,9% |
-| Lợi nhuận gộp | 15,1 | 31,1% |
-| Chi phí bán hàng | 6,8 | 14,0% |
-| Chi phí quản lí doanh nghiệp | 3,9 | 8,0% |
-| Lợi nhuận thuần từ hoạt động kinh doanh | 4,4 | 9,1% |
-
-Chi phí bán hàng tăng 0,9 tỷ đồng so với quý II, chủ yếu do chi phí quảng cáo trực tuyến và phí sàn. Hiệu quả quảng cáo đo bằng doanh thu trên mỗi đồng chi phí quảng cáo (ROAS) đạt 6,2 lần, cao hơn mức mục tiêu 5,0 lần.
-
-## 5. Chỉ số vận hành chính (KPI)
-
-| KPI | Mục tiêu | Thực hiện | Đánh giá |
-|---|---|---|---|
-| Số khách hàng mới | 4.500 | 5.120 | vượt |
-| Tỉ lệ khách mua lại trong 90 ngày | 30% | 27,5% | chưa đạt |
-| Giá trị đơn hàng trung bình (trực tuyến) | 420.000 đ | 396.000 đ | chưa đạt |
-| Tỉ lệ đơn giao đúng hẹn | 95% | 96,3% | đạt |
-| Tỉ lệ hoàn trả | dưới 3% | 2,4% | đạt |
-| Số ngày tồn kho bình quân | 45 ngày | 52 ngày | chưa đạt |
-
-## 6. Đánh giá nguyên nhân
-
-**Nguyên nhân khách quan:** giá nguyên liệu nhập khẩu tăng khoảng 7% trong tháng 8; mưa bão kéo dài tại các tỉnh miền Trung làm gián đoạn vận chuyển khoảng 10 ngày; cạnh tranh về giá trên các sàn thương mại điện tử gay gắt hơn.
-
-**Nguyên nhân chủ quan:** chính sách chiết khấu cho đại lý chưa linh hoạt theo mùa; công tác dự báo nhu cầu chưa sát nên tồn kho một số mã hàng chậm luân chuyển; quy trình nhắc nợ chưa được thực hiện đều đặn hằng tuần.
-
-## 7. Kế hoạch quý IV/2026
-
-| Mục tiêu | Chỉ tiêu | Đơn vị chủ trì | Thời hạn |
-|---|---|---|---|
-| Doanh thu thuần | 56,0 tỷ đồng (+15,2% so với quý III) | Phòng Kinh doanh | 31/12/2026 |
-| Thu hồi công nợ quá hạn trên 60 ngày | giảm từ 2,4 xuống dưới 1,0 tỷ đồng | Phòng Kế toán phối hợp Kinh doanh | 30/11/2026 |
-| Giảm tồn kho | về mức 45 ngày | Phòng Kho vận | 31/12/2026 |
-| Tỉ lệ khách mua lại | 30% | Phòng Marketing | 31/12/2026 |
-| Khôi phục kênh miền Trung | đạt 100% kế hoạch tháng 12 | Chi nhánh Đà Nẵng | 31/12/2026 |
-
-**Giải pháp chính:**
-
-1. Triển khai chương trình khách hàng thân thiết (tích điểm, ưu đãi sinh nhật) cho kênh trực tuyến từ ngày 15/10.
-2. Điều chỉnh chính sách chiết khấu đại lý theo bậc doanh số; hỗ trợ chi phí vận chuyển cho đại lý miền Trung trong tháng 10 và 11.
-3. Rà soát danh mục hàng tồn trên 90 ngày; xả hàng qua chương trình "Black Friday" và cuối năm.
-4. Áp dụng lịch nhắc nợ tự động hằng tuần; khóa hạn mức với khách hàng có nợ quá hạn trên 90 ngày.
-5. Cập nhật mô hình dự báo nhu cầu hằng tháng dựa trên dữ liệu bán hàng 12 tháng gần nhất.
-
-## 8. Đề xuất
-
-- Phê duyệt ngân sách marketing quý IV là 4,2 tỷ đồng (quý III: 3,5 tỷ đồng, nằm trong chi phí bán hàng), trong đó 60% dành cho kênh trực tuyến.
-- Phê duyệt tuyển thêm 02 nhân sự chăm sóc khách hàng trực tuyến để đáp ứng cao điểm cuối năm.
-- Giao Phòng Kế toán báo cáo tình hình công nợ định kỳ hằng tuần cho Ban Giám đốc.
-
-*Phụ lục kèm theo: chi tiết doanh thu theo mã hàng; danh sách công nợ quá hạn; kế hoạch truyền thông quý IV.*
-`},
-{id:"o2",ic:"📝",cat:"office",sub:"Biên bản · Ban Dự án",t:"Biên bản họp triển khai dự án hệ thống CRM",b:`# Biên bản cuộc họp triển khai dự án hệ thống quản lí khách hàng (CRM)
-
-**Thời gian:** 09 giờ 00 – 11 giờ 15, thứ Hai ngày 05/10/2026
-**Địa điểm:** Phòng họp tầng 5 và trực tuyến
-**Chủ trì:** Phó Giám đốc phụ trách vận hành
-**Thư kí:** Chuyên viên Văn phòng Ban Dự án
-**Thành phần:** đại diện các phòng Kinh doanh, Chăm sóc khách hàng, Marketing, Công nghệ thông tin, Kế toán và đơn vị tư vấn triển khai
-
-## 1. Mục đích cuộc họp
-
-1. Thống nhất phạm vi, mục tiêu và tiến độ giai đoạn 1 của dự án CRM.
-2. Phân công trách nhiệm cho các phòng ban.
-3. Xác định các rủi ro chính và phương án xử lí.
-
-## 2. Nội dung trình bày
-
-### 2.1. Hiện trạng
-
-Hiện dữ liệu khách hàng đang được lưu ở bốn nơi khác nhau: bảng tính của Phòng Kinh doanh, phần mềm bán hàng tại cửa hàng, hệ thống quản lí đơn trực tuyến và sổ ghi nhận khiếu nại của Phòng Chăm sóc khách hàng. Việc trùng lặp và thiếu nhất quán khiến:
-
-- Khoảng 18% hồ sơ khách hàng bị trùng (cùng một khách nhưng nhiều mã).
-- Thời gian tổng hợp báo cáo khách hàng hằng tháng mất trung bình 4 ngày công.
-- Chưa theo dõi được lịch sử tương tác đầy đủ của một khách hàng qua các kênh.
-
-### 2.2. Mục tiêu giai đoạn 1 (đến hết tháng 3/2027)
-
-| Mục tiêu | Chỉ số đo | Giá trị cần đạt |
-|---|---|---|
-| Hợp nhất dữ liệu khách hàng | tỉ lệ hồ sơ trùng | dưới 2% |
-| Rút ngắn thời gian lập báo cáo | số ngày công mỗi tháng | dưới 0,5 ngày |
-| Quản lí cơ hội bán hàng | tỉ lệ cơ hội được cập nhật trạng thái hằng tuần | trên 90% |
-| Chuẩn hóa xử lí khiếu nại | thời gian phản hồi đầu tiên | dưới 4 giờ làm việc |
-
-### 2.3. Phạm vi chức năng
-
-- **Trong phạm vi:** quản lí khách hàng và liên hệ; quản lí cơ hội bán hàng (pipeline); quản lí phiếu hỗ trợ và khiếu nại; báo cáo tổng hợp; đồng bộ với phần mềm bán hàng và hệ thống đơn trực tuyến.
-- **Ngoài phạm vi giai đoạn 1:** tự động hóa chiến dịch marketing; ứng dụng di động cho nhân viên thị trường; tích hợp tổng đài.
-
-## 3. Ý kiến thảo luận
-
-- **Phòng Kinh doanh:** đề nghị giữ quy trình phân chia khách hàng theo khu vực như hiện tại, đồng thời yêu cầu có cảnh báo khi cơ hội bán hàng không được cập nhật quá 7 ngày.
-- **Phòng Chăm sóc khách hàng:** cần phân loại khiếu nại theo 3 mức độ ưu tiên và tự động chuyển cấp khi quá hạn xử lí.
-- **Phòng Công nghệ thông tin:** lưu ý dữ liệu cũ chưa chuẩn hóa (số điện thoại thiếu mã vùng, địa chỉ viết tắt); đề nghị dành riêng 3 tuần cho làm sạch dữ liệu trước khi chuyển đổi.
-- **Phòng Kế toán:** yêu cầu thông tin công nợ được hiển thị trên hồ sơ khách hàng nhưng chỉ ở chế độ xem, không cho phép sửa từ CRM.
-- **Đơn vị tư vấn:** khuyến nghị triển khai thí điểm tại một chi nhánh trong 4 tuần trước khi áp dụng toàn công ty.
-
-## 4. Kế hoạch triển khai
-
-| Giai đoạn | Nội dung chính | Thời gian | Kết quả bàn giao |
-|---|---|---|---|
-| Khảo sát | phỏng vấn người dùng, mô tả quy trình hiện tại | 06/10 – 30/10/2026 | tài liệu yêu cầu nghiệp vụ |
-| Thiết kế | thiết kế quy trình mới, cấu hình mẫu | 02/11 – 27/11/2026 | tài liệu thiết kế, bản mẫu |
-| Làm sạch và chuyển đổi dữ liệu | chuẩn hóa, gộp hồ sơ trùng | 30/11 – 18/12/2026 | bộ dữ liệu sạch đã nạp thử |
-| Thí điểm | chạy thật tại Chi nhánh Hà Nội | 04/01 – 29/01/2027 | báo cáo đánh giá thí điểm |
-| Triển khai toàn công ty | đào tạo, chuyển đổi chính thức | 01/02 – 26/03/2027 | hệ thống vận hành chính thức |
-| Nghiệm thu | đánh giá chỉ số mục tiêu | 29/03 – 31/03/2027 | biên bản nghiệm thu |
-
-## 5. Phân công trách nhiệm (ma trận RACI)
-
-R — thực hiện · A — chịu trách nhiệm cuối cùng · C — được tham vấn · I — được thông báo
-
-| Công việc | Ban Dự án | Kinh doanh | Chăm sóc KH | CNTT | Kế toán | Tư vấn |
-|---|---|---|---|---|---|---|
-| Tài liệu yêu cầu nghiệp vụ | A | R | R | C | C | R |
-| Thiết kế quy trình | A | C | C | C | I | R |
-| Làm sạch dữ liệu | A | R | R | R | C | C |
-| Cấu hình hệ thống | I | I | I | C | I | R/A |
-| Đào tạo người dùng | A | R | R | C | I | R |
-| Nghiệm thu | A | C | C | C | C | I |
-
-## 6. Rủi ro và phương án xử lí
-
-| Rủi ro | Khả năng | Ảnh hưởng | Phương án |
-|---|---|---|---|
-| Người dùng ngại thay đổi, tiếp tục dùng bảng tính | cao | cao | đưa chỉ số cập nhật CRM vào đánh giá hằng tháng; mỗi phòng cử một "người dùng chủ chốt" |
-| Dữ liệu cũ sai, thiếu | cao | trung bình | làm sạch trước khi chuyển; quy định trường bắt buộc |
-| Chậm tiến độ do nhân sự bận cao điểm cuối năm | trung bình | cao | dời các buổi đào tạo sang tháng 1; họp tiến độ ngắn hằng tuần |
-| Lỗi đồng bộ với hệ thống bán hàng | trung bình | cao | kiểm thử tích hợp tối thiểu 2 vòng trước thí điểm |
-
-## 7. Kết luận của chủ trì
-
-1. Thống nhất phạm vi và mục tiêu giai đoạn 1 như mục 2.2 và 2.3.
-2. Đồng ý triển khai thí điểm tại Chi nhánh Hà Nội theo đề xuất của đơn vị tư vấn.
-3. Các phòng cử người dùng chủ chốt và gửi danh sách cho Ban Dự án **trước ngày 09/10/2026**.
-4. Phòng Công nghệ thông tin chủ trì kế hoạch làm sạch dữ liệu, trình duyệt **trước ngày 23/10/2026**.
-5. Họp tiến độ định kì vào **9 giờ sáng thứ Hai hằng tuần**, mỗi buổi không quá 30 phút.
-
-Cuộc họp kết thúc lúc 11 giờ 15 cùng ngày. Biên bản được gửi tới các thành phần tham dự để theo dõi thực hiện.
-
-| Thư kí | Chủ trì |
-|---|---|
-| (đã kí) | (đã kí) |
-`}];
+/* (đã nén gzip+base64 lúc dựng bản — xem tools: tpl_pack.js) */
+const MK_TPL=[{"id":"t1","ic":"📗","cat":"study","sub":"Sinh học 12","t":"Cơ chế di truyền và biến dị","z":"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","w":1590,"th":["Gen và mã di truyền","Gen là một đoạn phân tử ADN mang thông tin mã hóa một sản phẩm xác địn","Ở sinh vật nhân sơ, vùng mã hóa liên tục (gen không phân mảnh). Ở phần","Mã di truyền là trình tự các nuclêôtit trong gen quy định trình tự các"]},{"id":"t2","ic":"📜","cat":"study","sub":"Lịch sử 12","t":"Chiến dịch Điện Biên Phủ 1954","z":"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","w":1593,"th":["Bối cảnh","Năm 1953, sau 8 năm chiến tranh, thực dân Pháp ngày càng sa lầy ở Đông","Trước cuộc tiến công chiến lược Đông – Xuân 1953–1954 của ta, khối cơ ","Tập đoàn cứ điểm Điện Biên Phủ"]},{"id":"t3","ic":"⚗️","cat":"study","sub":"Hóa học 12","t":"Oxi hóa – khử, pin điện và điện phân","z":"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","w":2056,"th":["Số oxi hóa","Số oxi hóa là điện tích của nguyên tử trong phân tử nếu giả định các c","Quy tắc xác định:","Số oxi hóa của nguyên tố trong đơn chất bằng 0 (Na, Fe, H2, O2, Cl2…)."]},{"id":"t4","ic":"📐","cat":"study","sub":"Toán 12","t":"Đạo hàm và khảo sát hàm số","z":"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","w":1823,"th":["Định nghĩa","Cho hàm số y = f(x) xác định trên khoảng (a; b) và x0 thuộc (a; b). Nế","f'(x0) = lim (Δx → 0) [f(x0 + Δx) − f(x0)] / Δx","thì giới hạn đó gọi là đạo hàm của hàm số tại x0. Nếu hàm số có đạo hà"]},{"id":"t5","ic":"🔤","cat":"study","sub":"Tiếng Anh · ôn thi tốt nghiệp THPT","t":"Các thì cơ bản trong tiếng Anh","z":"H4sIAAAAAAACA41ZW4/bxhV+5684SR6ipSnKtyS2DDSInQJewA5SeGE/BiNyRE5Fzmg5w9XK0EMCoy0Ko0A2aVAERdBdLwzDjg0ntYs0EgoD4cJA+tD/wPyS+pyhJFLaTfKwS2pu58y5fOfCN+BKcRCAiYvHELw8gF45PZRgMiUjMKKcvpARvCdjaP1WRonQMWxxqbnecJwt3NIy+HMDglhBD5cbMHE5+0rA0Z4oZ3dS2Cn2wWTl9AAPjIsDAUE5e8AgLvZlDEd75exLGfnw/stvytnfcVtxbwxJsQ8XLFNh8b2MQMainH2Sg4zL6X1T8dcr9gWYWBCNSDBlOR76jvPGG3DGh8t4mQhMOftCRhCXs8Oh40yAOJ/AleI58VTOHgYwiMvpMxkRQ3dlTNMHQVyRD+LiCQ2+X07v54DM/Mky80TO7z1xJu12u/HnTOAqLpVgyukBXu7lgYQJ3IBTcLOlO1xvwASv+UzAds6lB7qcfYssTZ8YonJH4tWLR9KDpJzdDWIwWfGYWGHJiI21B7nOWZKMPVB9g0fwHZ6NIWRjWKNvxQOhKGd/mPPB0o7QHZZx5KktZPTqlkd7TEawW04Px5AxSIppALJ4JjwYlNMXEKtyirKJyukDiRo7BF1Onw5xx4shTECqkQcMTYFDqlIujQfXlBq85sE1oQ2Xr63zFqtiX6Is9ul2yFrMdngnZho5O9fhIUyIvoHtvJweQlD8U0KCwnk1wKTVSnWcRzZ3KEBGNJySwDLOwrEHY248+H2ujRWWB9I+tJAB96CvMmLvd3lxgHYxe9hU3FnLSsOArRR20SrL2T9WfWAXXWxpWWOuDc9CNvaAReqVZpk2MOJ84IGQcPb0mdOr9I9T3Ijpzoj/nN6sYNNy9uWaV1oH2l5SmKC+LsDQT/06f6NYJBwfXK7ydKzCwpqulnxk5NxBxUpTcIOY8Gednx7vq4x7wPoGldMbkzkZkXLiZOvlNy8RUxLW9KuRSBJkAiawnY/JXOaSN+TpVhIehOhqR3uqOLDO9ZVAhHjI0CNVqrIMjVjy3blqNhFq5GCNuPWCdWeKFCrFqIqZipzlJCieLaTS4IRmgqM7ElESpdCqexwureFPVvwLsmJfRhswIcg76x+HN4iO8Ykw4DhtuBFzcN2RygbaddEQGMRKD4VhiQ+tgHByB08IICnu5RAW+2JjsU9owK1CRq4L/UylEKuUo7Q0ic6HFtJNK8njxlvM8Axct6dEUpE8c/o0/PDNFR9aNQzEtQQcsBVz6OXakgtUStR8x7lOJqXL2d7Cokw5+xqCuJz9eSXwuO4gprtYUEdHDav5ukRctwsDgrAeTwTf4R4kYoD/Fb7HzKBHMAQ1yXlIy5SMPNCcpx7kMuSZNkyGPtwsnqB273dhE6lLNXJdMmMm9Yhn0KoYQnCFTWApERYy2rAx7Jy/jkJr6qw7ImoTSe0ILQwPXReu5twCjM7TlGeoDAsFkWCyiUw//fGzugsSuY3qQMRiaJ5qRiLgeF4TaT2oX2oQC5DFvqLDT2QbqVzlREZDInaIRozg5rqEyq6LuHgROuC6fZWhoYkdDmPOMu07zm/gBq6CUwgxe3Mft1ds0QFwXUlCNPsLD9u4RFB/CgboXodVLrDYhnNmpCBWeaZtVDBcWpKVes77J4M0qmlVmI5zdSVoIF5XGzIGre0TTtuAXjm7+zP4ucuJomocYRXYndvEiGnACGgdlSAdTXEYK4lyzph1qTa47i2EfWuqY9yJmhgmbFz5uFKmx5LEA2FQQYZl1iqMgowJaYXzln9StECGbiH5EQeWZahuj1jpiyQlI8DDqnBdJ+AvMAcjTV9IoeO5qRDoIA4hrFDocF3QMYcRlwZUbixXb/twCyMEqqfHFyCNaSGNT+DycrSe0znr8URGbLxMjrrw+uabSTJ3bbxPqFTmv74K/pQqBMUz2pAuiWmTh2NgvUyx0AYetDXc70waMcLEXEHxHxhQfo7HVKFJGBv+SAk1uuuRpQuvI67aJE1pDkGi8lC/BpvmTb1kaX6QM6lHSI+u8gl6fDm7O793zJMhjFVOhH/6+K9VTHrHhysYM4ZxOXuwkAGKHwEDdsrpfQmttJx+nW+gYawHsG6l81BxLd80rktwDIHq9zn3CRLeV1xX6q7Nveu01+Czi5EEjSoUoT0sUtUZIpxbfKTeXeWkbr/dBSLaE+aGiImlPesq20HzG6u8MfkuSeSCD5epcimnT4avigiG5dXRXnEwBNJTXs72BBU3G45zxofrY+gzgyZepfrQCjMhBxvw0UcfgeEMs0abamdSyMh3zvqLPPuGSjn6d2sgVVBtqTJzsk7nnA+b0JLKYPiy80jKwuSIQ8L7BnQQK5X4znnfOu4mBCzl5HIepGNIFfHXCpSqaIRCSp75zls+XK5lbiN0LoOmhUPaMCOUtM5v0NiglXC2Y/nwHcd1jz6t5NJ1XSzp6OYafvgOkx2hga6F1vrDdxgtK6XgXSQOnfcxTwbkq1r0lk9pKl6LtHFxUSY28oce1Znb+RjV9BQjCmZrX8kI873vqIz8IMrHWHyQ7ULr5hks5mr21rp5dmVkGBf3pD2/dfMcTn4QxUeYch5bO/Y4TIj9DhAC4wjm4VQYe1gke5TE2LWRkLQiYtUzp2c5fUqINX2Q24WZrRV6mcqj2DTeUmbFMH1hs/1ePsb5xcLFupxYxqofsYNelk9JL+XsL/aQUCEQCawIQrTECTKe0hRnhgoPHOTM0E5EKJzrc45o3OeJWT6CcnpIeeT0vi1v+0LiwX2VN56meNxcprKI0zkqQ/ubv1iS2zmqEddFmFRMIGL2IXaqyyg7izehcILvdJWjPUFTmLZheSq5fagRCX/RGQAya7w7utPikc2LMlqTsgEnLYS1BwrLQ3lOXxAUWVZSTtdJa//JLmlSc9yoGbKircXIuHgs6xIxlpbBIGB/SSvfBylWQ4tlnAUxLahUv3jBzNmuGWWCNDjKVPUUlWB35venfsxpTAiW/lQ8SqGtO22uKRq0eYj+vlUfb8VrwcADGRXPhW3bQI/Z1L94Yja6rovx4+jTmhcbatAElO73yum3MoK28qCtPWjvetC+7UEby6q2jiuOXLeNoaSLysaUNVJcY7ZvApsf0xsO9cUuDfTFLteYmHwYl7P7UNxL4RSMaQoB5QsB43mRLFDfn4v53bnuVjEfF+Ob4PoSyApW5idFopw9nY92KQ2jDfhChG2jahgXBwY3daGjO6BZTifsFM9fyQpDTGfogfFg4EHfg//9u3MJOj8+um1XdrQHtz347x0PDP4L//sZzt/uVIV5YGv0OQRSJ63qv6Bq/JrmeLieg3r1THgJgnOVbdW01Obz0s0eF3apHqAbU2FwvKjbgoddCFiW2d/4JuzihkHYDBp3GmubVQE4XJz408efN1SAv5ez1JKMyun9IaZxz0VtysZtVKkaVhpVwyGmtsOEybnKpLRcrSvtx0dhpQzjQYjiNyep0epQLxSGi8Nfryt0xjN+rfHbrFwajZ2WLO7hoUxtnNQ6bbZKJ4ui99d0RBu0Vrtci/4fhb1lm4uawBR3D2RsTavqig6Kh4q6E1bbDTukqNYAlAlsEg17/ogJg+c36j7/Z7te6wyHq7yewF2zI/bLzTnMgBenV90WzJoyTvxSUVp1zCgL3s6F8ddaVav8UrHQW+8gLivSX2whmtrxE3jPwEVg2ENcttA2F2QMm7MNfJel6/yttBRpHykIm4ooXztffQL4ZRE2mbs8hrOnz532bI6/PLyXi8RmxL1MhBH35wHrrA83sIBCH98TlSdZh6k87V5OZVWKRhVXVVGtiYDgdr0+V31HoBZxXS945kmHQAtLdQ+YBq2UBIY9f2lE4jVbpBuVA7ruetR03UVXxi7C23fBrXQTsCShYsV1kZbrUoFjS3PX9V0shhpNh/XW7prNWjrbx3uOR8C2tqSq0Nz38D5kx8dW+mj/XjWN6RgOq5QTn1Rrmjn4mTinTylJ8b2VchfWhXNs3+vSyc2q1fX1uUtWoJQpqDwJK7Q958O1cvY3cVwZQRxrslB6PdorpuSL1xBH1SqKOhPbKGRRxjmMhImp6CYwWx+zI/g5rV7drBjDDn1569m+ukUabRNco+BDlgltO4jUjqjAiNLg46crj1hpwzU6jesIR9ci2RmOjilS26FCUmSiqGA4eRHOI1qf7Eb2rs0AgOEIC2EsGalxYDjDQ2iQug2N4RNSz+po3FFdhHCF0hXbxbTVdK1lCcetQiRvrjm2M2mp2a9UZF3nGw2FXjn7AnQuo/WmwobjvN2sx9HpsTKiUGLrcCwtEKZb8wZcB6gBV9Xk7/iw7Bxx0IMxNo2ghdV7teQCtRQotbXNgPm3YwqtMVok3dADJkPYBG1QpVTKRRlLU5ZBKPp9EeSJ8Z2LPmzhpwTit/Y9ZsShlYiqZaFsB6RH5YqQ8EHMYAs7mr6DdQdarGYixBzKEHK0EqVr7Y4Bx1x6td/wtm+tbS4JUljVjcRewjvUgmh0y3D4gl9LK0gMVe/hor+Ihcl8DNmjhoTSxvk/Q0FGXY4fAAA=","w":1588,"th":["Thì (tense) cho biết thời điểm và trạng thái của hành động. Dưới đây l","Bảng tổng hợp","Thì | Công thức khẳng định | Cách dùng chính | Dấu hiệu nhận biết |","Hiện tại đơn | S + V(s/es) | thói quen, sự thật hiển nhiên, lịch trình"]},{"id":"t6","ic":"🧲","cat":"study","sub":"Vật lí · ôn thi tốt nghiệp THPT","t":"Dao động điều hòa","z":"H4sIAAAAAAACA5VZ3W/b1hV/519xgD5MpBmKpGXPseENqou1WD7QAkbyTNMZSUi8yixKkAs9OAiQxAiCxGmLoQ26WvWCzGuMJE4AISKGAKLqx+pvuP5LlnPuJUVKVoE9JBHv5/m6v/M7J5/AZ04DRgc8/p55MDoIeHynBX5y6ijKJ5+AZcAVP+kFwAIe3w8V5RJoWn6He9Zb1TRw/dYuj++ybPzvLQfqfNAL8BfzIeTx9xG0efwQop3kBNzkZwZbfPCGecbMoVGLD14w8BvJIcPTm04LmM/jV8yDmt/ggyNc5PP4xwC8wEkP+rjGaenQ5oOTCKIdHv8kRchd++sxRP6tBvhnr3n8DBX49XhWgLwdUIDtvHA7DVqRvIV6IEbB5fELR15cTw6ltn5yGIKbvGsGDEoodt+FZsBUuTyngKEof4Iv/bPXZz26IXnJ/FXowDpUh3230SyN9yNYgPE9lbxiG7CR9Fy8HNWroy5HJBTdEe2cvWaeonRh9KS4oAtXkhPw0ZctwOmzHhPW6ULyIzDPHx070FW6ly5dKvxRunA1VbYLHehCqIMb4hk0VufxfdeHms/jx8HFbsZj4dMg+Q/Lzqnmzsnb8k2qmg71VvKOwba0DB6xSbHR5PEBeMlbF7ow3ocu7Djb5SZ0IeLxgSuP2gr44IO47rsAbvukGnzpO7Dl0PDgBZphfE/sx907fEAuoKCvJwMXIlgHM9uYjwS8Wbhlzv6IrC/9TDF1N4SIztrwW1BLXkIXNmEd7PFembQgDXKBjb/fuMJjTIZVIRjxiXzUjGwyZZ0u/A3WwSrjBeP9sj3egy588TXegtOzMW2BFyQ/70KXgmzRgBt8cMKkRdvJIYokvhAHcpOr0IZ16PwB1uH8wdPxfnXYbwZsErQ63vgsJA+M98o2NBsYI8+CzOsGbOb8lg8B0LR26HRIh6qmAb7qC+NrjYQwaYHvBLCFoYZP+/NU6lVwYB3amZjD02G/k4ZYBghtHt+5+AYdmEcvySVNpjUYPZEv4Rmb1sBJNRiepjpkIq6RVOZ8xVCHL3h8n4LhWNrIRWg7uS2FyIXMKmhadXiK/hiewgK0h6dlvFfTDHJrxYCNBsPdr1yoJ6fQaZBv3WxwdHDWY4ge3dmV+SFaByV6hIjOj3X47Y0J5/v/AsscvlancQSjng+et+hZ4FECL0Pw+OAVQyEa6TVZGBwj4ueWRju3GmJlk8dHAWxjvG4nhwHUKfyvkt1ryXFD+LELfxHerg37nclXOOx7w36zXJ+PKLjuh1KtHKr5b69cVy9+v8M+zoflmjo9Vi97qsQPHj+HyG+R/7oQkuFrOtT85B3z8Bnn5hFf6uLZzVkRype6ZMD10V3mZTivKBtnPWA0JnKNO+3I0YGM5C0+OGpIHClt8fgxpe7QgWbSi9RVTEw3YR1ujg5gAW4iGA7/O+zXhn0RZPgRDvviMVWHp4pCzwCTMV2P8kc+H3yQ3xKSI58SQT7Rp6E85Qx7vA8lV1p7s2yryEgCyo3DN9Xy+YMfbETblyThOtyMRJgvG/AphkVEryTkg19ainKN8HPGFm7yFmoIlaYJ18thyiAYH/SZByH6cslEL+QhU0i7lctnVViHCrihoSiWMR1Uq1MxJX5aplk2dXsJvzXNNkUWw6eKKV4ovZrPEOuInxY+sgegaaa+aFWA1i/OR9BVmAAonmQO+xW6b8UENxTXVYwJTE5tzmMXamjK/dayKfZTHGiatQz0gcctGZBF4CrFD8aJhVtLpm5WVLnH1M0V+CtB03U++NAC1+fxIyZzLqVf4QsER2HrlAqQz8f3aCEG2e0ieyIahnJXkD7ZZqRCyQ1VERx/NOAaH7xvQEeyqPgh8wnTJ7wAAXBzLhugnK/koY3H/5ySsET8DeFA0IfJiuTnUMyeP3hKCzA1K134quXM4U7EWV1fsNKMDVEaw3z6f2zGu7uwkG0jIcs22XB04Ajy+/v3LSLuaNrnfkC4/wwZchvJtzRiMcV3YNgH56LUSTOSnLkhNB16bTU/gCg5Yb5EjBTUhOtWJPWdaCpJ7xZSpCjFm4xAMZFcmM8HzyNF+Sx5zzykFMmpCJVTNmHHXpD0XE1bna1m8vx+e06dAJE0k8haQkWfYhENSdFNxwgWl9LBmbuEUPh1p0XQtJX0GNTIIlW9wG8JIMf7hqD6CHbxLyBY/weGaWieIS5IzTcuDB2KUlOFSZx0YbNsTULHzKYIiXF2ZXby/MEPi3Lv8uwslOhZUOIsVwpRma4o7sRnU5iyRUR+1UpEGYQe/ZF5GJiC2gqbp2lEOBLjPEuDleqaXMp4fOJkSwuL7CqUhF9DHj+aYfZbfPAqkvChpsehRohq+8WjqphePrQKe4T/Ln7DsnykFZLZ4nO4LGjnNyTKw4yMihQm2ble5O359Z1SpOrQpr+dUqSmYVcnMJBWlEHcDIhNt+dy+Q4y2XmTbYrcY/dCHDCmxHIE/nRIDk0bHTQQh4lHvGWeppEpkaZ49BgiHj9yUsV9ZMoT+iCJ/vQN7ekbUl1v1YPbmrZGp02J08ZeAQJSwTi4QfjCMo1CMyUi124jDyhSBxf3IlJsoUV0hAUcpgrkJ1G4X21Q5VCsNq97rV1MH8zHwCinyJeGH2aYfzMPtnn8XNTKU098cyLQRyzPUxcv4IOjUE5tN7CIeYM8YHDEoCS5oF4YlYS05icn6hp2gVK6mcJZ5CeHiOG+wOVuekcHvZK8gyh5p0PnFoRJb5ce9metXcrdKFryfgr8sd8yEAQYRQwJxDAKsDUU8vgfQfpiMdp5/AqYNFb6kHdQXbRivtDh8TdoeHQ1kfqCY3At+r8FzBPuEAbIk9a1PF9N0+1kpLBxrWDyIpXPz1AKm3MGVg1osJ0WlqP1huhobBQDaMq580NPcLyoWK1S/p13/ayKmV3rxH2wHhsdkGXQV0cB+rTHfHEs5cEIalgPuAh5OgbzIbhOQ5zpyZLGIgYdfye8c3SbyuWCIpTIU9Kny++JXIqy4TegY2GKsPIdNEvVoWPjsJ0fxrqi+Hhzl1OiKbThBHJRdSTqoKpF1XbVpn/sqlW1Zefuno0gRDcj/G5IwR0o/fYt8Ve7Nt5TV6l8qFp0BpzvfSsbCSJfI3xdzwNnurdk12ABLDU7oVu16Lqq3aVTqDDPnXKjJQvJyRkE1AswkQIrk5w+SJo17UZyQsiCOZXMuojaWUisXVHIklUrchTNtFe2xeTkzvP7T7MrLqPky6L0WQI3TDsUll2o3eoIKPeZ+KLS6prsJf8uGxOpZboqQE8uo4iV8V4k/LJXXkQpDdhMXob5h6NPICUX76hp1quUDT4kM6Jkm2qOIH3LWDSqZEFYbLzRAeysF9BaD9bhsr4iCimU6ITYo0Cw3D4DRLkUSczN3UDPsIJSvGCiSEr3R76zm9JtWZInh40/Y+m4Ma8krsiKOJTlsWfAFdFcQeP/brsXXQo7PP5G3HZEQfjegBsCA6Y9k9NOv6AMFEfQtfpMYVKoVrD5QwXtvDCZrdwtLGR1giix3M0395dREbJknnsjC6iY4z0qgWXwTPUu6N2MniS925D08D8yKHox/PHINdERqIz3ZO8a3waW+qa+BE2dmrc2fPH1GnRKpprGrazA8HuReg22kfYHqKFQvqyvqNQesHXTguaajJH6BYGxKedsMUhNhKxLUcHOhKVSw0AIuEaiLwnRReGNIuOTWsqKbBSpYmDXUfYMSoiP+NA6w1OVNpTQbOpkAcYVLlhcFvPCLOZ4r7yCR6f2MZT/AU3Mm02sGgAA","w":1413,"th":["Khái niệm","Dao động cơ: chuyển động qua lại quanh một vị trí cân bằng.","Dao động tuần hoàn: sau những khoảng thời gian bằng nhau, vật trở lại ","Dao động điều hòa: dao động trong đó li độ của vật là một hàm côsin (h"]},{"id":"u1","ic":"📕","cat":"uni","sub":"Triết học Mác – Lênin · Đại học","t":"Chủ nghĩa duy vật biện chứng và phép biện chứng duy vật","z":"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","w":2156,"th":["Vấn đề cơ bản của triết học","Theo Ph. Ăngghen, vấn đề cơ bản lớn của mọi triết học là quan hệ giữa ","Mặt thứ nhất (bản thể luận): giữa vật chất và ý thức, cái nào có trước","Mặt thứ hai (nhận thức luận): con người có khả năng nhận thức được thế"]},{"id":"u2","ic":"📕","cat":"uni","sub":"Triết học Mác – Lênin · Đại học","t":"Chủ nghĩa duy vật lịch sử","z":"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","w":1749,"th":["Sản xuất vật chất — cơ sở của sự tồn tại và phát triển xã hội","Sản xuất vật chất là quá trình con người sử dụng công cụ lao động tác ","Phương thức sản xuất — lực lượng sản xuất và quan hệ sản xuất","Phương thức sản xuất là cách thức con người tiến hành sản xuất vật chấ"]},{"id":"u3","ic":"📈","cat":"uni","sub":"Kinh tế chính trị Mác – Lênin · Đại học","t":"Hàng hóa, tiền tệ và học thuyết giá trị thặng dư","z":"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","w":1674,"th":["Hàng hóa","Hàng hóa là sản phẩm của lao động, có thể thỏa mãn một nhu cầu nào đó ","Hai thuộc tính của hàng hóa:","Thuộc tính | Nội dung |"]},{"id":"u4","ic":"🧮","cat":"uni","sub":"Toán cao cấp · Đại học","t":"Đại số tuyến tính: ma trận, định thức, hệ phương trình","z":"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","w":1146,"th":["Ma trận","Ma trận cỡ m × n là bảng gồm m hàng, n cột các số thực a(ij). Ma trận ","Phép toán | Điều kiện | Ghi chú |","Cộng A + B | cùng cỡ | cộng các phần tử tương ứng |"]},{"id":"o1","ic":"📊","cat":"office","sub":"Báo cáo · Phòng Kinh doanh","t":"Báo cáo kết quả kinh doanh quý III/2026","z":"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","w":1065,"th":["Đơn vị lập: Phòng Kinh doanh · Kỳ báo cáo: 01/07/2026 – 30/09/2026 · M","Tóm tắt","Quý III/2026, doanh thu thuần toàn công ty đạt 48,6 tỷ đồng, tăng 12,5","Ba điểm cần lưu ý:"]},{"id":"o2","ic":"📝","cat":"office","sub":"Biên bản · Ban Dự án","t":"Biên bản họp triển khai dự án hệ thống CRM","z":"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","w":1201,"th":["Thời gian: 09 giờ 00 – 11 giờ 15, thứ Hai ngày 05/10/2026","Địa điểm: Phòng họp tầng 5 và trực tuyến","Chủ trì: Phó Giám đốc phụ trách vận hành","Thư kí: Chuyên viên Văn phòng Ban Dự án"]}];
 /* ===================== v3.119 · CELESTIAL+ : THANH HẢO CẢM · NỀN KHUNG CHAT · TÌM TRONG CHAT · NGỤY TRANG · THƯ MỤC LỊCH SỬ =====================
    Mọi phần tử tự dựng đều mang data-lmp (các vòng quét của theme bỏ qua), mọi vòng quét đều chạy sau khung hình (lmpAP), nghỉ khi tab ẩn,
    khi trang đứng yên (DG.idle) và khi AI đang viết (chỉ xử lý sau khi stream xong). Không đổi bố cục của AI Studio: thanh, ô tìm, lớp ngụy trang
@@ -26726,12 +25297,15 @@ function affScan(b,cid){
  const ts=F(C.turn),N=ts.length;let ch=false;
  const td=TD.on(),from=td?0:Math.max(0,N-8),ids=new Set();
  const dirty=new Set();
- for(let i=0;i<N;i++){
+ /* v3.123.0 · lần đầu mở chat dài: đọc tối đa 40 lượt mới mỗi nhịp (lượt gần nhất trước), phần còn lại các nhịp sau */
+ let budget=40;
+ for(let i=N-1;i>=0;i--){
   const t=ts[i],tid=lcTid(t,i);ids.add(tid);
   if(i<from)continue;
   const key=(td?TD.gen(t):(t.textContent||"").length)+"|"+i+"|"+cid;
   if(AF.seen.get(t)===key&&AF.txt.has(tid))continue;
   if(t.classList.contains("lmp-thought-only")){AF.seen.set(t,key);continue}
+  if(budget<=0){AF.more=true;continue}budget--;
   let r=null;try{r=lcRead(t)}catch(e){}
   if(!r||!r.raw){continue} /* chưa nạp chữ: chờ AI Studio nạp (sẽ có thay đổi → quét lại) */
   AF.seen.set(t,key);
@@ -26880,7 +25454,9 @@ function affPlace(){
   else bar.style.cssText="top:"+r.top+"px;left:"+Math.round(r.left+(r.width-w)/2)+"px;width:"+w+"px";
  }
  bar.style.visibility="";
- if(affCovered(bar)){bar.style.visibility="hidden";if(AF.pop)affPopClose();return}
+ /* v3.123.0 · kiểm tra "bị che" (đo điểm ảnh, tốn) chỉ khi thanh đổi chỗ, hoặc 2,5 giây một lần */
+ {const n=E(),k=AF.pos+"|"+Math.round(bar.getBoundingClientRect().top);if(k!==AF.covK||n-(AF.covT||0)>2500){AF.covK=k;AF.covT=n;AF.cov=affCovered(bar)}}
+ if(AF.cov){bar.style.visibility="hidden";if(AF.pop)affPopClose();return}
  if(AF.pop)affPopPlace();
 }
 function affBarPaint(b,force){
@@ -27315,6 +25891,51 @@ function mkMenu(btn){
  MKS.el.append(m);MKS.menu=m;
  const r=btn.getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+"px";m.style.right=Math.max(8,Math.round(innerWidth-r.right))+"px";
 }
+/* v3.123 · giải nén gzip dự phòng (trình duyệt chưa có DecompressionStream: Safari < 16.4, Firefox < 113) — inflate thu gọn theo chuẩn RFC 1951 */
+function mkInflate(gz){
+ let p=10;const fl=gz[3];
+ if(fl&4){p+=2+(gz[p]|gz[p+1]<<8)}
+ if(fl&8)while(gz[p++]);
+ if(fl&16)while(gz[p++]);
+ if(fl&2)p+=2;
+ const s=gz,out=[];let bb=0,bc=0;
+ const bit=()=>{if(!bc){bb=s[p++];bc=8}const b=bb&1;bb>>=1;bc--;return b};
+ const bits=n=>{let v=0;for(let i=0;i<n;i++)v|=bit()<<i;return v};
+ const tbl=L=>{const c=new Uint16Array(16),o=new Uint16Array(16),y=new Uint16Array(L.length);for(const l of L)c[l]++;c[0]=0;for(let i=1;i<16;i++)o[i]=o[i-1]+c[i-1];for(let i=0;i<L.length;i++)if(L[i])y[o[L[i]]++]=i;return{c,y}};
+ const dec=t=>{let code=0,first=0,idx=0;for(let n=1;n<16;n++){code|=bit();const k=t.c[n];if(code-k<first)return t.y[idx+code-first];idx+=k;first+=k;first<<=1;code<<=1}throw new Error("inflate")};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+ const DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ let last=0;
+ do{
+  last=bit();const ty=bits(2);
+  if(ty===0){bc=0;const len=s[p]|s[p+1]<<8;p+=4;for(let i=0;i<len;i++)out.push(s[p++]);continue}
+  let lt,dt;
+  if(ty===1){const L=new Array(288);for(let i=0;i<288;i++)L[i]=i<144?8:i<256?9:i<280?7:8;lt=tbl(L);dt=tbl(new Array(30).fill(5))}
+  else if(ty===2){
+   const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],cl=new Array(19).fill(0);
+   for(let i=0;i<hc;i++)cl[ord[i]]=bits(3);
+   const ct=tbl(cl),L=[];
+   while(L.length<hl+hd){const y=dec(ct);if(y<16)L.push(y);else if(y===16){const v=L[L.length-1];for(let r=bits(2)+3;r--;)L.push(v)}else if(y===17){for(let r=bits(3)+3;r--;)L.push(0)}else{for(let r=bits(7)+11;r--;)L.push(0)}}
+   lt=tbl(L.slice(0,hl));dt=tbl(L.slice(hl,hl+hd));
+  }else throw new Error("inflate");
+  for(;;){const y=dec(lt);if(y<256)out.push(y);else if(y===256)break;else{const k=y-257,len=LB[k]+bits(LE[k]),ds=dec(dt),d=DB[ds]+bits(DE[ds]);for(let i=0,f=out.length-d;i<len;i++)out.push(out[f+i])}}
+ }while(!last);
+ return Uint8Array.from(out);
+}
+/* v3.123 · tài liệu mẫu lưu dạng nén (z) → giải nén khi cần (DecompressionStream có sẵn của trình duyệt; máy cũ dùng mkInflate). Kết quả giữ lại (d.b) */
+function mkUnz(d){
+ if(!d||d.b!=null)return Promise.resolve(d?d.b:"");
+ if(!d.z)return Promise.resolve(d.b="");
+ if(d._p)return d._p;
+ d._p=(async()=>{
+  const bin=Uint8Array.from(atob(d.z),c=>c.charCodeAt(0));let txt=null;
+  if(typeof DecompressionStream==="function"){try{txt=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}catch(e){txt=null}}
+  if(txt==null)txt=new TextDecoder().decode(mkInflate(bin));
+  d.b=txt;return txt;
+ })();
+ d._p.catch(e=>{d._p=null;try{Rt(e)}catch(x){}});
+ return d._p;
+}
 function mkPaint(){
  const el=MKS.el;if(!el)return;
  const d=mkGet(MK.cur);
@@ -27333,7 +25954,8 @@ function mkPaint(){
  }
  const page=h("div",{class:"lmp-mkd-page"});
  if(MK.st==="office"&&d.sub)page.append(xc("p","lmp-mkd-meta",d.sub.toUpperCase()));
- page.append(mkRender(d.b));
+ if(d.b==null){page.append(xc("p","lmp-mkd-meta","…"));mkUnz(d).then(()=>{if(MKS.el&&MKS.el.isConnected&&mkGet(MK.cur)===d)mkPaint()})}
+ else page.append(mkRender(d.b));
  el.replaceChildren(top,h("div",{class:"lmp-mkd-scroll"},page));
 }
 function mkOn(id){
@@ -27357,11 +25979,11 @@ function mkOff(){
 }
 const mkToggle=()=>MKS.on?mkOff():mkOn();
 /* --- bảng Ngụy trang (mở từ nút nổi → “ngụy trang”) --- */
-const mkWords=d=>String(d.b||"").split(/\s+/).filter(Boolean).length;
+const mkWords=d=>d.w!=null&&d.b==null?d.w:String(d.b||"").split(/\s+/).filter(Boolean).length;
 const MK_CAT=[["study","THPT"],["uni","Đại học"],["office","Văn phòng"],["own","Của tôi"]];
 function mkCatOf(d){return MK.own.includes(d)?"own":d.cat||"study"}
 function mkThumb(d){
- const L=String(d.b||"").split("\n").map(x=>x.replace(/^[#>\-*\d.)\s|]+/,"").replace(/\*\*|==|\*/g,"").trim()).filter(x=>x&&!/^[-:|\s]+$/.test(x)).slice(1,5);
+ const L=d.th&&d.b==null?d.th:String(d.b||"").split("\n").map(x=>x.replace(/^[#>\-*\d.)\s|]+/,"").replace(/\*\*|==|\*/g,"").trim()).filter(x=>x&&!/^[-:|\s]+$/.test(x)).slice(1,5);
  return h("div",{class:"lmp-mk-thumb is-"+MK.st},xc("b","",d.t),...L.map(x=>xc("span","",x.slice(0,70))));
 }
 function mkPanel(fromDoc){
@@ -27388,7 +26010,7 @@ function mkPanel(fromDoc){
    const b=h("button",{type:"button",class:"lmp-mk-card"+(d.id===MK.cur?" is-on":"")},
     h("span",{class:"lmp-mk-ci"},d.ic||"📄"),h("span",{class:"lmp-mk-ct"},xc("b","",d.t),xc("small","",(d.sub||"Tài liệu của tôi")+" · "+Math.max(1,Math.round(mkWords(d)/230))+" phút")),
     d.id===MK.cur?xc("i","lmp-mk-ck","✓"):null);
-   b.addEventListener("click",()=>{MK.cur=d.id;mkSave();paint()});grid.append(b);
+   b.addEventListener("click",()=>{MK.cur=d.id;mkSave();paint();mkUnz(d)});grid.append(b);
   }
   if(MKS.cat==="own")grid.append((()=>{const b=h("button",{type:"button",class:"lmp-mk-card is-add"},h("span",{class:"lmp-mk-ci"},"＋"),h("span",{class:"lmp-mk-ct"},xc("b","","Thêm tài liệu"),xc("small","","dán bài của bạn, có bảng")));b.addEventListener("click",()=>mkEdit({}));return b})());
   const own=MK.own.includes(cur);
@@ -27406,7 +26028,7 @@ function mkEdit(ed){
  const b=h("textarea",{class:"lmp-in lmp-mk-ta",rows:"14",placeholder:"# Tiêu đề\n\nĐoạn văn…\n\n- gạch đầu dòng\n1. đánh số\n\n| Cột 1 | Cột 2 |\n|---|---|\n| ô | ô |"});b.value=ed.b||"";
  for(const k of["keydown","keyup","keypress"])for(const x of[t,sb,b])x.addEventListener(k,ev=>ev.stopPropagation());
  De(ed.id?"Sửa tài liệu":"Thêm tài liệu",[Yo("Tên tài liệu",t),Yo("Môn / lớp",sb),Yo("Nội dung",b),h("p",{class:"lmp-hint2"},"# tiêu đề, - gạch đầu dòng, 1. đánh số, > trích, **đậm**, *nghiêng*, ==tô sáng==; bảng dùng dấu | (dòng thứ hai |---| để có hàng tiêu đề).")],
-  [j("chép tài liệu mẫu đang chọn","",()=>{const d=mkGet(MK.cur);b.value=b.value.trim()?b.value.replace(/\s+$/,"")+"\n\n"+d.b:d.b;if(!t.value)t.value=d.t;if(!sb.value)sb.value=d.sub||""}),h("span",{class:"lmp-sp"}),j("hủy","",()=>mkPanel()),
+  [j("chép tài liệu mẫu đang chọn","",async()=>{const d=mkGet(MK.cur);await mkUnz(d);b.value=b.value.trim()?b.value.replace(/\s+$/,"")+"\n\n"+d.b:d.b;if(!t.value)t.value=d.t;if(!sb.value)sb.value=d.sub||""}),h("span",{class:"lmp-sp"}),j("hủy","",()=>mkPanel()),
    j("lưu","primary",()=>{const v={id:ed.id||"o"+uid(),t:xpS(t.value,80)||"Tài liệu của tôi",sub:xpS(sb.value,40),b:String(b.value||"").slice(0,80000)};const i=MK.own.findIndex(x=>x.id===v.id);if(i>=0)MK.own[i]=v;else MK.own.unshift(v);MK.own=MK.own.slice(0,40);MK.cur=v.id;mkSave();toast("Đã lưu “"+v.t+"”.");mkPanel()})],true);
 }
 /* chạm 2 / 3 lần liên tiếp vào chỗ trống bất kỳ (tin nhắn, nền, thanh tiêu đề…) → che; chạm đúng số lần đó lên tài liệu → bỏ che */
@@ -27798,6 +26420,7 @@ function nxUnshift(){
   else{const er=NXB.el.getBoundingClientRect(),want=Math.round(innerHeight-er.top);if(Math.abs(er.height-want)>2)NXB.el.style.setProperty("height",want+"px","important");return}
  }
  let gap=innerHeight-r.bottom;if(gap<=40)return;
+ if(NXB.key===innerWidth+"x"+innerHeight&&NXB.tries>=2&&!NXB.el)return; /* v3.123.0 · đã thử đủ ở cỡ màn hình này → thôi đo lại mỗi nhịp */
  /* (1) một tầng chứa khung nhập đang bị cuộn lệch → trả về */
  const chain=[];for(let p=D.parentElement;p&&p!==document.documentElement;p=p.parentElement)chain.push(p);
  chain.push(document.documentElement);
@@ -28039,6 +26662,7 @@ function nxInit(){
  try{cbgCss();cbgMark()}catch(e){Rt(e)}
  try{bbgCss()}catch(e){Rt(e)}
  try{mkHoldBind();mkTapBind();fdBind();dvBind()}catch(e){Rt(e)}
+ setTimeout(()=>{try{mkUnz(mkGet(MK.cur))}catch(e){}},2500); /* v3.123 · giải nén sẵn tài liệu đang chọn để che nhanh tức thì */
  try{mkFabSync()}catch(e){}
  affTagWatch(AFC.on&&AFC.ai);
  try{nxZoomBind()}catch(e){Rt(e)}
