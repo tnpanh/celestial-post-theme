@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.40
+// @version      3.123.41
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.40";
+const __VER="3.123.41";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -2315,7 +2315,7 @@ j("đóng","",ct)])}function Fp(){const t=(a,r)=>p("span",{class:"lmp-bt-ic"+(r?
 bt-tx"},p("b",{class:"lmp-bt-tt"},s),i&&p("small",{class:"lmp-bt-cap"},i))),n=(a,r,s,i)=>{const l=p("input",{type:"checkbox",checked:Zt[a]?!0:null,role:"switch","aria-label":s,onchange:m=>{Zt[a]=m.target.checked,Pi()}});return p("label",{class:"\
 lmp-bt lmp-bt-tg"},l,t(r),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},s),p("small",{class:"lmp-bt-cap"},i)),p("span",{class:"lmp-bt-sw","aria-hidden":"true"}))},o=[["start","Đầu ô chat"],["end","Cuối ô chat"]].map(([a,r])=>j(
 r,Zt.pos===a?"is-sel":"",()=>{Zt.pos=a,Pi(),o.forEach((s,i)=>{const l=["start","end"][i]===a;s.classList.toggle("is-sel",l),s.setAttribute("aria-pressed",String(l))})}));const sg=(key,ttl,cap,opts)=>{const bs=opts.map(([v,lb])=>j(lb,Zt[key]===v?"is-sel":"",()=>{Zt[key]=v,Pi(),bs.forEach((b,i)=>{const on=opts[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));bs.forEach((b,i)=>b.setAttribute("aria-pressed",String(opts[i][0]===Zt[key])));return p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},ttl),cap&&p("small",{class:"lmp-bt-cap"},cap),p("div",{class:"lmp-seg",role:"group","aria-label":ttl},bs)))};o.forEach((a,r)=>a.setAttribute("aria-pressed",String(["start","end"][r]===
-Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter","Tùy chỉnh giao diện","bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token ngữ cảnh",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),...(()=>{try{return __ST.setCards()}catch(x){return[]}})(),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
+Zt.pos))),oo(),De("Cài đặt",[p("div",{class:"lmp-bento"},e("palette","butter","Tùy chỉnh giao diện","bảng màu · kiểu chữ · cỡ chữ · tên tab",()=>{ct(),Ur()},!0),...(()=>{const EX="Kaito bước vào phòng. [OOC: viết dài hơn] <ghi chú: cảnh đêm>\nPhản hồi dài hơn, không mềm hóa nhân vật.",sw=n("autoOoc","bolt","Tự xóa OOC","Tự xóa lời dặn ngoài truyện (OOC) khỏi tin bạn đã gửi, sau khi AI trả lời xong. Chat gọn hơn, đỡ tốn token.");sw.classList.add("is-wide");const exBox=p("div",{class:"lmp-oo-ex","aria-live":"polite"}),draw=()=>{exBox.textContent="";let r=null;try{r=oocPlan(EX,Zt.oocMode==="tag"?"tag":"smart")}catch(x){}const v=p("div",{class:"lmp-oo-b"});let pos=0;if(r&&r.changed)for(const s of r.segs){s.a>pos&&v.append(EX.slice(pos,s.a)),v.append(p("del",{class:"lmp-ooc-del",title:s.why},EX.slice(s.a,s.b))),pos=s.b}pos<EX.length&&v.append(EX.slice(pos)),exBox.append(p("small",{class:"lmp-hint"},"Ví dụ — phần gạch đỏ sẽ bị xóa:"),v,p("small",{class:"lmp-hint"},"Tin còn lại:"),p("div",{class:"lmp-oo-a"},r&&r.changed?r.out||"…":EX))},OP=[["smart","Thẻ OOC + câu lệnh thường","Xóa phần trong thẻ như [OOC: …], và cả câu lệnh không có thẻ như “viết dài hơn”, “đừng mềm hóa nhân vật”.","khuyên dùng"],["tag","Chỉ thẻ OOC","Chỉ xóa phần có thẻ [OOC …], (OOC …) hay OOC: … Câu lệnh thường được giữ nguyên.",""]],sync=()=>ob.forEach((b,i)=>{const on=OP[i][0]===Zt.oocMode;b.classList.toggle("is-sel",on),b.setAttribute("aria-checked",String(on))}),ob=OP.map(([v,tt,cp,bd])=>p("button",{type:"button",class:"lmp-oo-opt",role:"radio",onclick:()=>{Zt.oocMode=v,Pi(),sync(),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},tt,bd?p("em",{},bd):null),p("small",{},cp)))),EO=[["dots","Thay bằng “…”"],["keep","Giữ nguyên"]],eb=EO.map(([v,lb])=>j(lb,Zt.oocEmpty===v?"is-sel":"",()=>{Zt.oocEmpty=v,Pi(),eb.forEach((b,i)=>{const on=EO[i][0]===v;b.classList.toggle("is-sel",on),b.setAttribute("aria-pressed",String(on))})}));eb.forEach((b,i)=>b.setAttribute("aria-pressed",String(EO[i][0]===Zt.oocEmpty)));const brb=p("button",{type:"button",class:"lmp-oo-opt lmp-oo-ck"+(Zt.oocBr?" is-sel":""),role:"checkbox","aria-checked":String(!!Zt.oocBr),onclick:()=>{Zt.oocBr=!Zt.oocBr,Pi(),brb.classList.toggle("is-sel",Zt.oocBr),brb.setAttribute("aria-checked",String(Zt.oocBr)),draw()}},p("span",{class:"lmp-oo-dot","aria-hidden":"true"}),p("span",{class:"lmp-oo-tx"},p("b",{},"Xóa cả nội dung trong ngoặc"),p("small",{},"Mọi thứ trong [ ] ( ) < > (( )) 《 》 【 】 đều bị xóa, dù không có chữ OOC (chỉ với tin ≤ 1500 ký tự). Giữ lại: :( · <3 · (1) · liên kết · {{char}}.")));const box=p("div",{class:"lmp-bt lmp-bt-seg is-wide lmp-oo"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Xóa những gì?"),p("div",{class:"lmp-oo-opts",role:"radiogroup","aria-label":"Xóa những gì"},ob),p("div",{class:"lmp-oo-opts"},brb),exBox,p("details",{class:"lmp-more lmp-oo-more"},p("summary",{},"tùy chọn khác"),p("div",{class:"lmp-oo-row"},p("b",{},"Nếu cả tin chỉ toàn lệnh"),p("small",{class:"lmp-hint"},"Xóa xong mà không còn lời nào thì thay bằng “…” để lượt chat không bị trống, hay giữ nguyên tin gốc."),p("div",{class:"lmp-seg",role:"group","aria-label":"Tin chỉ có lệnh"},eb)),p("div",{class:"lmp-oo-row"},p("b",{},"Thử với tin của bạn"),p("small",{class:"lmp-hint"},"Dán một tin để xem mình sẽ xóa phần nào."),j("dán tin để thử","sm",()=>{ct(),oocTest()})))));return box.hidden=!Zt.autoOoc,sw.querySelector("input").addEventListener("change",ev=>{box.hidden=!ev.target.checked}),sync(),draw(),[sw,box]})(),p("div",{class:"lmp-bt lmp-bt-seg is-wide"},t("bolt"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Quick OOC — chèn lệnh vào"),p("small",{class:"lmp-bt-cap"},"Bấm một lệnh trong Quick OOC thì lệnh được chèn vào đầu hay cuối ô chat."),p("div",{class:"lmp-seg",role:"group","aria-label":"Vị trí chèn lệnh Quick OOC"},o))),n("touch","sliders","Vuốt ngang","Vuốt trái/phải để đổi bản trả lời"),e("trash",null,"Dọn thinking","bớt token · xóa lượt chat theo khoảng",()=>{ct(),$i()}),e("mailbox","pop","Phong bì",Z.items.length?Z.items.length+" lá thư đã cất":"chưa có thư nào",()=>{ct(),rn()}),e("mail","pop","Góp ý","hòm thư gửi Tn Panh",()=>{ct(),ns()}),e("sparkle","butter","Tin từ tác giả",lmpAnn.sub(),()=>{ct(),lmpAnn.open(!0)}),n("annOn","sparkle","Báo tin mới","Tự hiện khi tác giả có cập nhật"),...(()=>{try{return __ST.setCards()}catch(x){return[]}})(),p("div",{class:"lmp-bt lmp-bt-data is-wide"},t("sliders"),p("span",{class:"lmp-bt-tx"},p("b",{class:"lmp-bt-tt"},"Dữ liệu"),p("div",
 {class:"lmp-bt-btns"},j("xóa swipe của chat này","danger sm",Mp),j("chẩn đoán","sm",Ep)))))],[p("span",{class:"lmp-credit"},"@Tn Panh"),p("span",{class:"lmp-sp"}),j("đóng","primary",ct)]).firstChild.classList.add("lmp-set-modal")}
 function po(t,e){const n=()=>{const o=p("textarea",{readonly:!0,style:"position:fixed;left:-9999px;top:0;opacity:0"});o.value=t,document.body.append(o),o.select();let a=!1;try{a=document.execCommand("copy")}catch(r){}o.remove(),H(a?e:"Không\
  chép được — hãy chọn và chép thủ công.")};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>H(e),n):n()}const Ap=[[10,"siêu nhỏ"],[13,"nhỏ"],[15,"vừa"],[17,"lớn"],[20,"rất \
@@ -2507,7 +2507,7 @@ backup;if(!A||!A.items||!A.items.length){H("Chưa có bản sao lưu nào.");ret
 n",{class:"lmp-sp"}),j("chép","primary",()=>po(at,"Đã chép bản sao lưu.")),j("quay lại","",()=>{ct(),$i()})])},_=()=>{h.hidden=!h.hidden,h.textContent=X.log.length?X.log.join("\n"):"Nhật ký trống."},G=j("quét chat","primary",
 W),ot=j("dừng","sm",()=>{X.stop=!0});ot.hidden=!0;const Tt=j("ẩn tạm","",g),V=j("hoàn tác","",q),yt=j("xóa…","danger",Y),Ct=j("xóa tất cả thinking…","danger-solid",D),pe=j("kiểm tra menu thinking","sm",L);for(const A of[
 m,c])A.addEventListener("input",x);const Mt=p("div",{class:"lmp-prune-form"},p("label",{},p("span",{},"Từ lượt"),m),p("i",{"aria-hidden":"true"},"→"),p("label",{},p("span",{},"Đến lượt"),c));for(const A of Array.from(_t))typeof A!=
-"string"&&!A.isConnected&&_t.delete(A);De("Dọn thinking",[p("p",{class:"lmp-hint"},"Xóa khối Thoughts cũ để bớt token. Câu trả lời giữ nguyên. Số lượt là số No. trên vé mỗi tin."),i,p("div",{class:"lmp-ctrlrow"},
+"string"&&!A.isConnected&&_t.delete(A);De("Dọn thinking",[...(globalThis.__lmpDelBtn?[globalThis.__lmpDelBtn()]:[]),p("p",{class:"lmp-hint"},"Xóa khối Thoughts cũ để bớt token. Câu trả lời giữ nguyên. Số lượt là số No. trên vé mỗi tin."),i,p("div",{class:"lmp-ctrlrow"},
 G,ot),u.el,l,p("div",{class:"lmp-sec"},"khoảng cần dọn"),Mt,d,p("div",{class:"lmp-modal-foot"},Tt,V,yt),p("div",{class:"lmp-danger-zone"},p("div",{},p("b",{},"Xóa tất cả thinking"),p("small",{},"Bỏ qua khoảng lượt — xóa mọi khối \
 Thoughts của chat này.")),Ct),p("details",{class:"lmp-more"},p("summary",{},"nâng cao"),p("div",{class:"lmp-ctrlrow"},pe,j("nhật ký","sm",_),j("xem bản sao lưu","sm",N)),h)],[p("span",{class:"lmp-sp"}),j("đóng","primary",ct)],!0),
 v(),t.unknown>0&&!X.busy&&f("Còn "+t.unknown+" lượt chưa biết là khối thinking hay không — bấm “quét chat” (hoặc cứ bấm xóa, mình sẽ tự quét trước).")}/* v3.118.64 · form mới: 4 ô chọn (used/type/rate/area) + 2 ô văn bản bắt buộc (like/less).
@@ -25136,6 +25136,31 @@ html:not([data-lmp-imm]) .lmp-imm-x{display:none!important}
 .cp-scrapbook-star{color:var(--text-normal)}html:not([data-lmp-mode=dark]) .cp-scrapbook-star.is-on{color:#8a6212}html[data-lmp-mode=dark] .cp-scrapbook-star.is-on{color:#f2c14e}html[data-lmp-mode=dark] .cp-scrapbook-act.is-del{color:#ff9db0}.cp-scrapbook-pickbar .cp-scrapbook-tag{color:var(--text-normal)}.cp-scrapbook-ck{color:var(--bg-card)}
 html:not([data-lmp-mode=dark]) :is(.lmp-affp-sh,.lmp-affp-base summary>span){color:#3d5f93}html:not([data-lmp-mode=dark]) .lmp-affp :is(small,b).is-up,html:not([data-lmp-mode=dark]) .lmp-affp-tl b.is-up{color:#17714a}html[data-lmp-mode=dark] .lmp-affp :is(small,b).is-up,html[data-lmp-mode=dark] .lmp-affp-tl b.is-up{color:#6fdcaa}html[data-lmp-mode=dark] .lmp-affp :is(small,b).is-dn,html[data-lmp-mode=dark] .lmp-affp-tl b.is-dn{color:#ff9db0}
 @media (pointer:coarse){html body .lmp-rail,html body .lmp-rsb{touch-action:pan-y!important}}
+
+/* v3.123.41 · xóa lượt chat theo khoảng */
+html body .lmp-dl-entry{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:2px 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg-card) 70%,transparent)}
+html body .lmp-dl-entry b{display:block;font:700 13px/1.3 var(--font-ui);color:var(--text-normal)}
+html body .lmp-dl-rg{display:flex;align-items:flex-end;gap:10px;margin:10px 0 8px}
+html body .lmp-dl-f{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font:600 11.5px/1.2 var(--font-ui);color:var(--text-muted)}
+html body .lmp-dl-n{width:100%;text-align:center;font:700 16px/1.2 var(--font-mono)}
+html body .lmp-dl-to{padding-bottom:10px;color:var(--pop-deep);font-weight:700}
+html body .lmp-dl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+html body .lmp-dl-sum{margin:4px 0 10px;padding:8px 12px;border-radius:12px;background:var(--sky-soft);color:var(--text-normal);font:600 12.5px/1.45 var(--font-ui)}
+html body .lmp-dl-prog{margin:8px 0 6px}
+html body .lmp-dl-list{display:flex;flex-direction:column;gap:8px;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain;padding:2px 2px 6px}
+html body .lmp-dl-it{border:1px solid var(--line-soft);border-left:3px solid var(--sky-deep);border-radius:12px;padding:8px 10px;background:var(--bg-card)}
+html body .lmp-dl-it.is-u{border-left-color:var(--butter)}
+html body .lmp-dl-it.is-th{border-left-color:var(--line);opacity:.78}
+html body .lmp-dl-hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+html body .lmp-dl-tag{font:700 10.5px/1 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--pop-deep)}
+html body .lmp-dl-no{font:600 10.5px/1 var(--font-mono);color:var(--text-muted)}
+html body .lmp-dl-tx{display:block;white-space:pre-wrap;word-break:break-word;font:400 12.5px/1.5 var(--font-ui);color:var(--text-normal)}
+html body .lmp-dl-tx.is-mute{color:var(--text-muted);font-style:italic}
+html body .lmp-dl-more summary{cursor:pointer;list-style:none}
+html body .lmp-dl-more summary::-webkit-details-marker{display:none}
+html body .lmp-dl-more summary b{display:inline-block;margin-top:4px;font:700 11.5px/1 var(--font-ui);color:var(--pop-deep)}
+html body .lmp-dl-more[open] summary .lmp-dl-tx{display:none}
+html body .lmp-dl-more[open] summary b{display:none}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 /* (đã nén gzip+base64 lúc dựng bản — xem tools: tpl_pack.js) */
@@ -28192,6 +28217,153 @@ function rsbTouch(ev){
 }
 try{globalThis.__lmpRlTouch=rlTouch;globalThis.__lmpRsbTouch=rsbTouch;globalThis.__lmpJgDiag=()=>jgDiag()}catch(e){}
 function jgDiag(){return["\n== CUỘN / TỰ NHẢY (v3.123.40) ==","phiên bản "+(typeof ST_VER!=="undefined"?ST_VER:"?")+" · "+navigator.userAgent.replace(/^Mozilla\/5\.0 /,"").slice(0,110),"khung chat: "+(JG.sc?JG.sc.tagName.toLowerCase()+" · scrollTop "+Math.round(JG.sc.scrollTop)+" · scroll-behavior "+getComputedStyle(JG.sc).scrollBehavior:"chưa thấy"),"giữ chỗ đọc: đã bù "+JG.fix+" lần, lệch lớn nhất "+Math.round(JG.fmax)+"px · neo cuộn sẵn của trình duyệt: "+(typeof CSS!=="undefined"&&CSS.supports&&CSS.supports("overflow-anchor","auto")?"có":"không (Safari)"),"content-visibility trên lượt: "+(document.querySelector("ms-chat-turn")?getComputedStyle(document.querySelector("ms-chat-turn")).contentVisibility||"(không hỗ trợ)":"-"),"các lần cuộn xa gần đây:"].concat(JG.log.length?JG.log.map(x=>"  "+x):["  (chưa có)"]).join("\n")}
+
+/* ============================================================================
+   v3.123.41 · XÓA LƯỢT CHAT THEO KHOẢNG (nằm trong Cài đặt → Dọn thinking)
+   Chọn từ No. … đến No. … (số trên vé mỗi tin) → xem trước nguyên văn → xác nhận → xóa từng lượt bằng mục Delete trong menu ⋮ gốc của AI Studio.
+   Xóa từ dưới lên, mỗi lượt kiểm tra lại; lượt ngoài khoảng mà biến mất → dừng ngay. Chữ đã xóa được giữ lại để chép ra.
+   ========================================================================== */
+const DL={job:false,stop:false,pv:null,bak:null};
+const DL_MI=/delete|xóa|xoá|trash|remove/i,DL_OK=/delete|xóa|xoá|confirm|đồng ý|\bok\b|\byes\b/i,DL_NO=/cancel|hủy|huỷ|\bno\b|không|close|đóng/i;
+const dlNo=t=>t.__lmpN||0;
+const dlTh=t=>t.classList.contains("lmp-thought-only");
+function dlNos(){const a=[];for(const t of F(C.turn)){const n=dlNo(t);if(n)a.push(n)}return a}
+/* các lượt thuộc khoảng No. a…b (kèm khối Thoughts nằm giữa, và khối Thoughts ngay trước câu trả lời No. a) */
+function dlRange(a,b){
+ const ts=F(C.turn);if(a>b){const x=a;a=b;b=x}
+ let s=-1,e=-1;
+ for(let i=0;i<ts.length;i++){const n=dlNo(ts[i]);if(!n)continue;if(s<0&&n>=a)s=i;if(n<=b)e=i}
+ if(s<0||e<0||e<s)return{list:[],prev:null,next:null};
+ if(!nxIsUser(ts[s]))while(s>0&&!dlNo(ts[s-1])&&dlTh(ts[s-1]))s--;
+ return{list:ts.slice(s,e+1),prev:ts[s-1]||null,next:ts[e+1]||null};
+}
+const dlRole=t=>dlTh(t)?"th":nxIsUser(t)?"u":"m";
+/* đọc chữ các lượt trong khoảng (lượt chưa vẽ thì cuộn tới cho AI Studio vẽ), xong trả vị trí cuộn như cũ */
+async function dlRead(list,prog,stop){
+ const sc=nt(C.scroller),cid=barsId(),out=new Map();
+ const rel=rcHold();await Ft(30);const back=sc?Yr(sc):()=>{};
+ globalThis.__lmpScrollTask=(globalThis.__lmpScrollTask||0)+1;
+ try{
+  for(let i=0;i<list.length;i++){
+   if(stop&&stop())break;const t=list[i];if(!t.isConnected)continue;
+   const key=t.id?cid+"|"+t.id:"";let r=null;
+   if(!dlTh(t)){
+    try{r=lcRead(t)}catch(e){}
+    if(!r&&key&&lcCache.has(key))r=lcCache.get(key);
+    if(!r&&sc){Gi(sc,t);await Ft(20);Gi(sc,t);const t0=E();await Xt(()=>{try{r=lcRead(t)}catch(e){}return r||(t.querySelector(".turn-content > *, ms-prompt-chunk")&&E()-t0>350)},1500,40);try{r=r||lcRead(t)}catch(e){}}
+    if(r&&key)lcCache.set(key,r);
+   }
+   out.set(t,r);prog&&prog(i+1,list.length);if(i%4===3)await Ft(0);
+  }
+ }finally{globalThis.__lmpScrollTask=Math.max(0,(globalThis.__lmpScrollTask||1)-1);try{rel()}catch(e){}try{back()}catch(e){}}
+ return out;
+}
+/* xóa MỘT lượt qua menu ⋮ → Delete của AI Studio */
+async function dlOne(t){
+ const sc=nt(C.scroller);
+ for(let k=0;k<3&&t.isConnected;k++){
+  if(sc){Gi(sc,t);await Ft(30)}
+  const btn=await Xt(()=>t.querySelector("ms-chat-turn-options button"),2500,40);
+  if(!btn){await Ft(200);continue}
+  Lt(btn);
+  const mi=await Xt(()=>F('.cdk-overlay-container [role="menuitem"], .cdk-overlay-container .mat-mdc-menu-item').find(x=>DL_MI.test(At(x))),1800,20);
+  if(!mi){const bd=nt(".cdk-overlay-backdrop");bd&&Lt(bd);await Ft(160+k*200);continue}
+  Lt(mi);
+  const r=await Xt(()=>!t.isConnected?"gone":nt(".mat-mdc-dialog-container")?"dlg":null,2500,12);
+  if(r==="dlg"&&t.isConnected){const b=F(".mat-mdc-dialog-container button").find(x=>DL_OK.test(At(x))&&!DL_NO.test(At(x)));b&&Lt(b)}
+  if(await Xt(()=>!t.isConnected,6000,20))return true;
+ }
+ return!t.isConnected;
+}
+function dlOpen(){
+ nxCss();
+ if(DL.job){toast("Đang xóa — đợi xong nhé.");return}
+ const nos=dlNos();if(!nos.length){toast("Chưa thấy lượt chat nào có số No.");return}
+ const lo=nos[0],hi=nos[nos.length-1];
+ const mkN=v=>h("input",{type:"number",class:"lmp-in lmp-dl-n",min:String(lo),max:String(hi),value:String(v),inputmode:"numeric"});
+ const fa=mkN(hi),fb=mkN(hi);
+ const sum=xc("div","lmp-dl-sum",""),list=h("div",{class:"lmp-dl-list"}),prog=xc("p","lmp-hint2 lmp-dl-prog","");
+ const rng=()=>{let a=parseInt(fa.value,10),b=parseInt(fb.value,10);if(!isNum(a))a=hi;if(!isNum(b))b=a;a=clamp(a,lo,hi);b=clamp(b,lo,hi);if(a>b){const x=a;a=b;b=x}return[a,b]};
+ const quick=()=>{const[a,b]=rng(),R=dlRange(a,b),n=R.list.length,u=R.list.filter(t=>dlRole(t)==="u").length,th=R.list.filter(dlTh).length;
+  sum.textContent=n?"No. "+a+(b>a?" → "+b:"")+" · "+n+" lượt ("+u+" của bạn, "+(n-u-th)+" của AI"+(th?", "+th+" khối Thoughts":"")+")":"Không có lượt nào trong khoảng này."};
+ const stale=()=>{DL.pv=null;list.textContent="";list.hidden=true;delB.disabled=true;delB.lastChild.textContent="xóa";prog.textContent="";quick()};
+ const set=(a,b)=>{fa.value=String(a);fb.value=String(b);stale()};
+ for(const x of[fa,fb]){x.addEventListener("input",stale);x.addEventListener("keydown",ev=>ev.stopPropagation())}
+ const chips=h("div",{class:"lmp-seg lmp-dl-chips",role:"group","aria-label":"Chọn nhanh"},
+  j("tin cuối","",()=>set(hi,hi)),j("2 tin cuối","",()=>set(Math.max(lo,hi-1),hi)),j("4 tin cuối","",()=>set(Math.max(lo,hi-3),hi)),j("từ đầu","",()=>set(lo,parseInt(fb.value,10)||hi)));
+ const row=(R,txt)=>{
+  const ro=dlRole(R),no=dlNo(R),it=h("div",{class:"lmp-dl-it is-"+ro});
+  const tag=xc("span","lmp-dl-tag",ro==="u"?"Bạn":ro==="m"?"AI":"Thoughts");
+  const hd=h("div",{class:"lmp-dl-hd"},tag,no?xc("span","lmp-dl-no","No. "+String(no).padStart(2,"0")):null);
+  it.append(hd);
+  if(ro==="th"){it.append(xc("div","lmp-dl-tx is-mute","(khối suy nghĩ của AI — xóa cùng câu trả lời)"));return it}
+  const s=String(txt||"").trim();
+  if(!s){it.append(xc("div","lmp-dl-tx is-mute","(chưa đọc được chữ — AI Studio chưa tải lượt này)"));return it}
+  if(s.length<=260){it.append(xc("div","lmp-dl-tx",s));return it}
+  const d=h("details",{class:"lmp-dl-more"},h("summary",{},xc("span","lmp-dl-tx",s.slice(0,240).trim()+"…"),xc("b","","xem đủ ("+s.length.toLocaleString("vi-VN")+" ký tự)")),xc("div","lmp-dl-tx is-full",s));
+  it.append(d);return it};
+ const pvB=j("xem trước","primary",async()=>{
+  if(DL.job)return;if(nxBusy()){toast("AI đang trả lời — đợi xong rồi xem nhé.");return}
+  const[a,b]=rng(),R=dlRange(a,b);if(!R.list.length){stale();return}
+  DL.job=true;DL.stop=false;stopB.hidden=false;pvB.disabled=true;list.hidden=false;list.textContent="";prog.textContent="Đang đọc nội dung…";
+  try{
+   const tx=await dlRead(R.list,(n,of)=>{prog.textContent="Đang đọc nội dung… "+n+"/"+of},()=>DL.stop);
+   const items=R.list.map(t=>{const r=tx.get(t);return{t,id:t.id||"",no:dlNo(t),ro:dlRole(t),text:r&&r.text?String(r.text).replace(/<!--[\s\S]*?-->/g,"").trim():""}});
+   list.textContent="";for(const x of items)list.append(row(x.t,x.text));
+   const miss=items.filter(x=>x.ro!=="th"&&!x.text).length,chars=items.reduce((s,x)=>s+x.text.length,0);
+   DL.pv={a,b,cid:barsId(),items,prev:R.prev&&R.prev.id||"",next:R.next&&R.next.id||""};
+   prog.textContent="Tổng "+chars.toLocaleString("vi-VN")+" ký tự"+(miss?" · "+miss+" lượt chưa đọc được chữ (vẫn xóa được)":"")+". Kiểm tra kỹ rồi mới xóa nhé.";
+   delB.disabled=false;delB.lastChild.textContent="xóa "+items.length+" lượt";
+  }catch(e){Rt(e);prog.textContent="Đọc gặp lỗi: "+((e&&e.message)||e)}
+  finally{DL.job=false;stopB.hidden=true;pvB.disabled=false}
+ });
+ const delB=j("xóa","danger",async()=>{
+  const P=DL.pv;if(!P||DL.job)return;
+  if(P.cid!==barsId()){toast("Bạn đã chuyển cuộc trò chuyện — xem trước lại nhé.");stale();return}
+  if(nxBusy()){toast("AI đang trả lời — đợi xong rồi xóa nhé.");return}
+  const n=P.items.length;
+  if(!(await Ti({title:"Xóa "+n+" lượt (No. "+P.a+(P.b>P.a?" → "+P.b:"")+")?",text:"Mỗi lượt được xóa bằng mục Delete trong menu ⋮ của AI Studio. AI Studio không có Undo nên KHÔNG hoàn tác được.",note:"Chữ của các lượt này được giữ lại ở đây để bạn chép ra nếu cần.",ok:"xóa",danger:true,ack:"Mình đã xem trước và muốn xóa"})))return;
+  const live=P.items.map(x=>x.id?document.getElementById(x.id)||x.t:x.t);
+  if(live.some(t=>!t||!t.isConnected)){toast("Chat đã thay đổi — xem trước lại nhé.");stale();return}
+  DL.job=true;DL.stop=false;stopB.hidden=false;pvB.disabled=true;delB.disabled=true;
+  const H=document.documentElement,had=H.hasAttribute("data-lmp-prune");if(!had)H.setAttribute("data-lmp-prune","");
+  const rel=rcHold();let ok=0,why="";
+  DL.bak={at:Date.now(),cid:P.cid,a:P.a,b:P.b,items:P.items.map(x=>({no:x.no,ro:x.ro,text:x.text}))};
+  try{sset("delBak",{at:DL.bak.at,cid:P.cid,a:P.a,b:P.b,items:DL.bak.items.map(x=>({no:x.no,ro:x.ro,text:x.text.slice(0,60000)}))})}catch(e){}
+  try{
+   await Ft(40);
+   for(let i=live.length-1;i>=0;i--){
+    if(DL.stop){why="bạn đã dừng";break}
+    if(barsId()!==P.cid){why="đã chuyển sang cuộc trò chuyện khác";break}
+    prog.textContent="Đang xóa "+(live.length-i)+"/"+live.length+"… (đừng bấm vào chat)";
+    const t=live[i];
+    if(t.isConnected&&!(await dlOne(t))){why="không xóa được lượt "+(P.items[i].no?"No. "+P.items[i].no:"Thoughts")+" (menu ⋮ không có mục Delete hoặc AI Studio không phản hồi)";break}
+    ok++;
+    if((P.prev&&!document.getElementById(P.prev))||(P.next&&!document.getElementById(P.next))){why="AI Studio xóa lan sang lượt nằm ngoài khoảng — đã dừng ngay";break}
+    await Ft(60);
+   }
+  }catch(e){Rt(e);why="lỗi: "+((e&&e.message)||e)}
+  finally{try{rel()}catch(e){}if(!had)H.removeAttribute("data-lmp-prune");DL.job=false;stopB.hidden=true;pvB.disabled=false;try{const o=nt(".cdk-overlay-backdrop");o&&Lt(o)}catch(e){}}
+  DL.pv=null;list.textContent="";list.hidden=true;delB.lastChild.textContent="xóa";
+  prog.textContent=(why?"Đã xóa "+ok+"/"+live.length+" lượt · dừng vì "+why+".":"Đã xóa xong "+ok+" lượt.")+" Bấm “chép chữ đã xóa” nếu cần giữ lại.";
+  toast(why?"Đã xóa "+ok+"/"+live.length+" lượt — "+why:"Đã xóa "+ok+" lượt.");
+  cpB.hidden=false;quick();
+ });
+ delB.disabled=true;
+ const stopB=j("dừng","",()=>{DL.stop=true});stopB.hidden=true;
+ const cpB=j("chép chữ đã xóa","",()=>{const B=DL.bak||sget("delBak",null);if(!B||!B.items||!B.items.length){toast("Chưa có gì để chép.");return}
+  const s=B.items.filter(x=>x.ro!=="th").map(x=>(x.ro==="u"?"[Bạn":"[AI")+(x.no?" · No. "+x.no:"")+"]\n"+(x.text||"(không đọc được chữ)")).join("\n\n");
+  try{navigator.clipboard.writeText(s).then(()=>toast("Đã chép "+s.length.toLocaleString("vi-VN")+" ký tự."),()=>toast("Không chép được — trình duyệt chặn."))}catch(e){toast("Không chép được — trình duyệt chặn.")}});
+ cpB.hidden=!(DL.bak||sget("delBak",null));
+ list.hidden=true;
+ De("Xóa lượt chat",[
+  h("p",{class:"lmp-hint"},"Chọn khoảng theo số No. trên vé mỗi tin (có từ No. "+lo+" đến No. "+hi+"). Khối Thoughts nằm trong khoảng được xóa cùng. Xem trước để đọc lại nguyên văn trước khi xóa."),
+  h("div",{class:"lmp-dl-rg"},h("label",{class:"lmp-dl-f"},xc("span","","Từ No."),fa),xc("span","lmp-dl-to","→"),h("label",{class:"lmp-dl-f"},xc("span","","Đến No."),fb)),
+  chips,sum,h("div",{class:"lmp-acts"},pvB,stopB,cpB),prog,list
+ ],[h("span",{class:"lmp-sp"}),j("đóng","",()=>{DL.stop=true;ct()}),delB]);
+ quick();
+}
+try{globalThis.__lmpDelOpen=dlOpen;globalThis.__lmpDelBtn=()=>h("div",{class:"lmp-dl-entry"},h("div",{},xc("b","","Xóa lượt chat theo khoảng"),xc("small","lmp-hint2","chọn từ No. … đến No. …, xem trước rồi mới xóa")),j("mở","",()=>{ct();dlOpen()}))}catch(e){}
 
 function nxLoop(){
  if(!inited||document.hidden)return;
