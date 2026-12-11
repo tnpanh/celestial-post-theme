@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.33
+// @version      3.123.34
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.33";
+const __VER="3.123.34";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -28171,8 +28171,37 @@ function gnSet(v){GN.on=!!v;sset("gn:on",GN.on);if(!GN.on)gnFlush()}
    Lần đầu: cả hai ô = bộ hiện tại. Tắt = dùng chung một bộ như cũ. */
 /* v3.123.32 · LUÔN HAI BỘ RIÊNG, TỰ NHỚ: chỉnh ở chế độ nào chỉ đổi chế độ đó (lấy lại đúng bộ tối / sáng đã cất);
    không còn công tắc hay nút chép trong Studio. Độ dễ đọc ở cả hai chế độ do “tự đủ tương phản” lo thêm. */
-const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:true,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
-const msSave=()=>sset("msplit",{on:MS.on,last:MS.last,L:MS.L,D:MS.D});
+const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:true,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D),A:o(v.A)||null,chk:false}})();
+const msSave=()=>sset("msplit",{on:MS.on,last:MS.last,L:MS.L,D:MS.D,A:MS.A});
+/* v3.123.34 · CHẾ ĐỘ CHƯA CHỈNH RIÊNG → TỰ PHỐI: khi sáng / tối còn dùng chung một bộ (hoặc bộ của chế độ kia mới được tạo),
+   đổi sang chế độ đó thì phối lại màu từ bộ đang dùng cho hợp: nền sáng ↔ tối, chữ / icon về phía tương phản, màu nhấn giữ nguyên.
+   MS.A[k] = dấu của bộ tự phối; bạn chỉnh gì ở chế độ đó thì nó thành bộ riêng (không phối lại nữa). Bảng màu (palette) tự có bản sáng / tối nên giữ nguyên. */
+const msSig=x=>{try{return ar(JSON.stringify(x))}catch(e){return""}};
+function msHsl(c){const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
+function msRgb(h,s,l){const f=(p,q,t)=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};if(!s)return[l,l,l].map(x=>Math.round(x*255));const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[f(p,q,h+1/3),f(p,q,h),f(p,q,h-1/3)].map(x=>Math.round(x*255))}
+/* fg = màu chữ / icon (đổi về phía tương phản với nền của chế độ); còn lại là nền: nền sáng → tối khi sang tối, nền tối → sáng khi sang sáng */
+function msFlip(c,dark,fg){
+ let[h,s,l]=msHsl(c);
+ if(fg){if(dark&&l<.55)l=.93-l*.3;else if(!dark&&l>.45)l=.08+(1-l)*.3;else return c}
+ else if(dark&&l>=.62){l=.08+(1-l)*.5;s*=.4}
+ else if(!dark&&l<=.38){l=.97-l*.5}
+ else return c;
+ return msRgb(h,s,l);
+}
+const MS_FG=/^(?:text|tx|txA|ic|icon|nic|icoT1|icoT2|selText|tscolor|t1|t2|ink|fg|phc)$/;
+function msAdapt(set,dark){
+ const o=msClone(set||{}),hx=c=>"#"+c.map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,"0")).join("");
+ const one=(v,fg)=>{let m=/^#([0-9a-f]{3}|[0-9a-f]{6})([0-9a-f]{2})?$/i.exec(v);
+  if(m){let x=m[1];if(x.length===3)x=x.replace(/./g,"$&$&");const c=[0,2,4].map(i=>parseInt(x.slice(i,i+2),16));return hx(msFlip(c,dark,fg))+(m[2]||"")}
+  m=/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+%?))?\s*\)$/i.exec(v);
+  if(m){const c=msFlip([+m[1],+m[2],+m[3]],dark,fg);return m[4]!=null?"rgb("+c.join(" ")+" / "+m[4]+")":"rgb("+c.join(" ")+")"}
+  return null};
+ const walk=(x,d)=>{if(!x||typeof x!=="object"||d>8)return;for(const k of Object.keys(x)){const v=x[k];
+  if(typeof v==="string"){const fg=MS_FG.test(k);const r=one(v.trim(),fg);if(r)x[k]=r;else if(/gradient\(/.test(v)&&v.length<600)x[k]=v.replace(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\([^)]*\)/gi,t=>one(t,fg)||t)}
+  else if(v&&typeof v==="object")walk(v,d+1)}};
+ walk(o.look,0);walk(o.nx,0);
+ return o;
+}
 let msBusy=false,msT=0,msN=0;
 const msKey=()=>{try{return lmpWant()?"D":"L"}catch(e){return""}};
 const msClone=v=>JSON.parse(JSON.stringify(v));
@@ -28195,7 +28224,9 @@ let msTm=0;
 function msHook(dark){
  if(!MS.on||msBusy)return;
  const k=dark?"D":"L";
- if(!MS.last||!MS.L||!MS.D){const sn=msSnap();MS.L=MS.L||sn;MS.D=MS.D||msClone(sn);MS.last=k;msSave();return}
+ if(!MS.last||!MS.L||!MS.D){const sn=msSnap(),o=k==="D"?"L":"D";MS[k]=MS[k]||sn;if(!MS[o]){MS[o]=msAdapt(MS[k],o==="D");MS.A=Object.assign({},MS.A,{[o]:"auto"})}MS.last=k;msSave();return}
+ /* bộ cũ: sáng và tối giống hệt nhau = đang dùng chung → chế độ còn lại được tự phối khi chuyển sang */
+ if(!MS.chk){MS.chk=true;const o=MS.last==="D"?"L":"D";if(!(MS.A&&MS.A[o])&&MS[o]&&msSig(MS[o])===msSig(MS[MS.last])){MS.A=Object.assign({},MS.A,{[o]:"shared"});msSave()}}
  if(k===MS.last||msTm)return;
  /* v3.123.15 · chỉ đổi bộ khi chế độ đã đứng yên 0,6 giây (lúc tải trang AI Studio có thể nháy sáng ↔ tối) */
  msTm=setTimeout(()=>{msTm=0;try{msSwap()}catch(e){Rt(e)}},600);
@@ -28206,10 +28237,16 @@ function msSwap(){
  /* chống đổi qua đổi lại liên tục (giao diện ép chế độ) */
  if(E()-msT<1200){if(!msTm)msTm=setTimeout(()=>{msTm=0;try{msSwap()}catch(e){Rt(e)}},1300);return}
  msT=E();msN++;
- try{MS[MS.last]=msSnap()}catch(e){Rt(e);return}
+ const lv=MS.last;
+ try{MS[lv]=msSnap()}catch(e){Rt(e);return}
+ /* chế độ vừa rời: bạn đã chỉnh gì khác bộ tự phối → thành bộ riêng */
+ if(MS.A&&MS.A[lv]&&MS.A[lv]!=="auto"&&MS.A[lv]!=="shared"&&msSig(MS[lv])!==MS.A[lv]){delete MS.A[lv]}
  MS.last=k;
- try{msSave()}catch(e){}
+ const auto=!!(MS.A&&MS.A[k])||!MS[k];
+ if(auto)MS[k]=msAdapt(MS[lv],k==="D");
  msLoad(MS[k]);
+ if(auto){try{MS[k]=msSnap();MS.A=Object.assign({},MS.A,{[k]:msSig(MS[k])})}catch(e){}}
+ try{msSave()}catch(e){}
  try{if(document.querySelector(".lmp-sd"))setTimeout(()=>{try{renderPane()}catch(e){}},0)}catch(e){}
 }
 /* chạy fn mà không đổi bộ (vd “Về giao diện gốc” tự đặt chế độ Tự động): bộ hiện tại thuộc về chế độ sau khi chạy */
