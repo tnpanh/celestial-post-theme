@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.30
+// @version      3.123.31
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.30";
+const __VER="3.123.31";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -25129,6 +25129,8 @@ html[data-lmp-imm] body [data-lmp-hdrp]:not(:has(ms-run-settings,mat-sidenav,mat
 .lmp-imm-x:hover,.lmp-imm-x:focus-visible,.lmp-imm-x:active{opacity:1}
 html:not([data-lmp-imm]) .lmp-imm-x{display:none!important}
 .lmp-affp-cw{display:inline-flex;align-items:center;gap:0}.lmp-affp-xb{border:0;background:none;padding:4px 5px;color:var(--text-muted);font:600 13px/1 var(--font-ui);cursor:pointer;border-radius:8px}.lmp-affp-xb:hover{color:var(--pop-deep)}
+.cp-scrapbook-star{color:var(--text-normal)}html:not([data-lmp-mode=dark]) .cp-scrapbook-star.is-on{color:#8a6212}html[data-lmp-mode=dark] .cp-scrapbook-star.is-on{color:#f2c14e}html[data-lmp-mode=dark] .cp-scrapbook-act.is-del{color:#ff9db0}.cp-scrapbook-pickbar .cp-scrapbook-tag{color:var(--text-normal)}.cp-scrapbook-ck{color:var(--bg-card)}
+html:not([data-lmp-mode=dark]) :is(.lmp-affp-sh,.lmp-affp-base summary>span){color:#3d5f93}html:not([data-lmp-mode=dark]) .lmp-affp :is(small,b).is-up,html:not([data-lmp-mode=dark]) .lmp-affp-tl b.is-up{color:#17714a}html[data-lmp-mode=dark] .lmp-affp :is(small,b).is-up,html[data-lmp-mode=dark] .lmp-affp-tl b.is-up{color:#6fdcaa}html[data-lmp-mode=dark] .lmp-affp :is(small,b).is-dn,html[data-lmp-mode=dark] .lmp-affp-tl b.is-dn{color:#ff9db0}
 `;
 /* ---------- 6 bài mẫu cho Ngụy trang (nội dung thật, có bảng) ---------- */
 /* (đã nén gzip+base64 lúc dựng bản — xem tools: tpl_pack.js) */
@@ -26080,7 +26082,7 @@ function affPopFill(){
  /* --- đầu: điểm + giai đoạn --- */
  const x=h("button",{type:"button",class:"lmp-affp-x",title:"Đóng","aria-label":"Đóng"},ico("x",12));x.addEventListener("click",affPopClose);
  kids.push(h("div",{class:"lmp-affp-hd"},
-  xc("span","lmp-affp-big",affFmt(score)),
+  (()=>{const e=xc("span","lmp-affp-big",affFmt(score));try{const A=bbgRgb(bd.c),B=bbgRgb(bd.c2),m=[0,1,2].map(i=>(A[i]+B[i])/2),D=[36,19,28];e.style.color=bbgCR([255,255,255],m)>=bbgCR(D,m)?"#fff":"rgb(36 19 28)"}catch(x){}return e})(),
   h("div",{class:"lmp-affp-tt"},h("b",{},bd.e+" "+((last&&last.stage)||bd.n)),xc("small","",bd.l)),x));
  /* --- v3.123.23 · chọn nhân vật để đo (nhân vật chính + nhân vật phụ đã chọn) --- */
  {const tr=affTrks(bm),row=h("div",{class:"lmp-affp-who",role:"group","aria-label":"Nhân vật đang đo"});
@@ -28002,7 +28004,75 @@ function nxLoop(){
  if(FS.el&&FS.el.isConnected){lmpAP("fs-place",fsPlace);if(!barsId()&&!ee())fsClose()}
  if(BBG.dock.m==="solid"||BBG.dock.m==="grad"||bbgInkEl)try{bbgInkTick()}catch(e){}
  if((BBG.hdr.m==="solid"||BBG.hdr.m==="grad"||BBG.dock.m==="solid"||BBG.dock.m==="grad")&&Date.now()-bbgVT>2500&&!window.__lmpBusy&&!window.__lmpTy)try{bbgFix(false)}catch(e){Rt(e)}
+ try{ikTick()}catch(e){Rt(e)}
 }
+/* ============================================================================
+   v3.123.31 · TỰ ĐỦ TƯƠNG PHẢN — sáng và tối giờ dùng chung một bộ màu, nên màu bạn chọn (thanh, khung, nút…) có thể hợp chế độ này
+   mà chìm ở chế độ kia. Đo màu THẬT đang hiện của chữ / icon trên thanh tiêu đề, khung nhập và chữ trong bong bóng chat;
+   chỗ nào dưới mức dễ đọc (4,5:1 cho cả chữ và icon) thì đổi riêng chỗ đó sang sáng hoặc tối. Màu bạn chọn giữ nguyên.
+   Chỉ đo khi màu / chế độ đổi (đợi hiệu ứng chuyển màu xong) và 12 giây một lần lúc rảnh; AI đang viết / đang gõ thì bỏ qua.
+   ========================================================================== */
+let ikEl=null,ikK="",ikT=0,ikP=0;
+const IK_L=[255,250,243],IK_D=[29,37,54];
+const ikC=c=>{c=String(c||"");let m=/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?/i.exec(c);
+ if(m)return[+m[1],+m[2],+m[3],m[4]==null?1:+m[4]/(m[5]?100:1)];
+ m=/color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.]+)(%?))?/i.exec(c);
+ if(m)return[m[1],m[2],m[3]].map(x=>Math.max(0,Math.min(255,+x*255))).concat(m[4]==null?1:+m[4]/(m[5]?100:1));return null};
+function ikBg(e,memo){
+ const st=[];let x=e;
+ for(;x;x=x.parentElement){
+  if(memo.has(x)){const v=memo.get(x);let r=v;while(st.length){const c=st.pop();r=r.map((y,i)=>c[i]*c[3]+y*(1-c[3]))}return r}
+  const cs=getComputedStyle(x);let c=ikC(cs.backgroundColor);
+  /* có gradient thì gradient phủ lên màu nền: lấy trung bình các điểm màu của gradient */
+  if(cs.backgroundImage&&/gradient/.test(cs.backgroundImage)&&!/^repeating-/.test(cs.backgroundImage)){const G=(cs.backgroundImage.match(/rgba?\([^)]*\)|color\(srgb[^)]*\)/g)||[]).map(ikC).filter(Boolean);if(G.length){const a=G.reduce((s,v)=>s.map((y,i)=>y+v[i]),[0,0,0,0]).map(y=>y/G.length);c=a[3]>=.97||!c?a:a.map((y,i)=>i<3?y*a[3]+c[i]*(1-a[3]):Math.min(1,a[3]+c[3]))}}
+  if(c&&c[3]>.02){st.push(c);if(c[3]>=.97)break}
+ }
+ let r=x?st.pop().slice(0,3):(document.documentElement.getAttribute("data-lmp-mode")==="dark"?[18,22,32]:[255,255,255]);
+ while(st.length){const c=st.pop();r=r.map((y,i)=>c[i]*c[3]+y*(1-c[3]))}
+ memo.set(e,r);return r;
+}
+const ikPick=bg=>bbgCR(IK_L,bg)>=bbgCR(IK_D,bg)?"L":"D";
+function ikRun(k){
+ ikK=k;ikT=Date.now();
+ if(!ikEl||!ikEl.isConnected){ikEl=document.createElement("style");ikEl.setAttribute("data-lmp","ink-guard");(document.head||document.documentElement).appendChild(ikEl);
+  const X=":not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w)",d=(n,c)=>"html body [data-lmp-ink=\""+n+"\"]"+X+",html body [data-lmp-ink=\""+n+"\"]"+X+" :is(mat-icon,.mat-icon,.material-symbols-outlined,.material-icons,svg){color:rgb("+c.join(" ")+")!important;-webkit-text-fill-color:rgb("+c.join(" ")+")!important}"
+   +"html[data-lmp-tink=\""+n+"\"] body ms-chat-turn :is(p,li,h1,h2,h3,h4,h5,blockquote,td,th,ms-cmark-node)"+X+":not([data-lmp] *){color:rgb("+c.join(" ")+")!important}";
+  ikEl.textContent=d("L",IK_L)+"\n"+d("D",IK_D)}
+ const sh=ikEl.sheet,memo=new Map(),set=[];
+ try{if(sh)sh.disabled=true;
+  for(const sel of["[data-lmp-hdr]","[data-lmp-dock]"])for(const root of document.querySelectorAll(sel)){
+   let n=0;
+   for(const e of root.querySelectorAll("*")){
+    if(++n>400)break;
+    const ic=/^(MAT-ICON|svg)$/i.test(e.tagName)||e.classList.contains("material-symbols-outlined")||e.classList.contains("material-icons");
+    if(!ic&&![...e.childNodes].some(t=>t.nodeType===3&&t.data.trim()))continue;
+    if(e.closest("textarea,input,[contenteditable=\"true\"],[data-lmp-run],run-button,ms-run-button,.run-button,[data-lmp-rtx],[data-lmp-rtxl]")||(e.parentElement&&e.parentElement.closest("svg")))continue;
+    const r=e.getBoundingClientRect();if(r.width<3||r.height<3)continue;
+    const cs=getComputedStyle(e);if(cs.visibility==="hidden"||+cs.opacity<.25)continue;
+    const fill=cs.webkitTextFillColor,fg=ikC(fill&&!/^(?:transparent|rgba\(0, 0, 0, 0\))$/.test(fill)&&fill!==cs.color?fill:cs.color);if(!fg||fg[3]<.05)continue;
+    const bg=ikBg(e,memo),f=fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3]));
+    set.push([e,bbgCR(f,bg)<4.5?ikPick(bg):""]);
+   }
+  }
+  /* chữ trong bong bóng: đo vài lượt đang hiện */
+  let tk="",mn=99,bgS=null;
+  for(const t of[...document.querySelectorAll("ms-chat-turn")].slice(-6)){const p=t.querySelector("ms-cmark-node p, ms-cmark-node li");if(!p)continue;const r=p.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;
+   const fg=ikC(getComputedStyle(p).color);if(!fg)continue;const bg=ikBg(p,memo),f=fg.slice(0,3).map((v,i)=>v*fg[3]+bg[i]*(1-fg[3])),c=bbgCR(f,bg);if(c<mn){mn=c;bgS=bg}}
+  if(mn<4.5&&bgS)tk=ikPick(bgS);
+  const H=document.documentElement;if(tk)H.setAttribute("data-lmp-tink",tk);else if(mn<99)H.removeAttribute("data-lmp-tink");
+ }catch(e){Rt(e)}finally{if(sh)sh.disabled=false}
+ for(const[e,v]of set){if(v){if(e.getAttribute("data-lmp-ink")!==v)e.setAttribute("data-lmp-ink",v)}else if(e.hasAttribute("data-lmp-ink"))e.removeAttribute("data-lmp-ink")}
+}
+function ikTick(){
+ if(window.__lmpBusy||window.__lmpTy||document.hidden)return;
+ const n=Date.now(),H=document.documentElement;
+ let k=H.getAttribute("data-lmp-mode")+"|"+(document.body&&document.body.className)+"|"+JSON.stringify([BBG.hdr,BBG.dock,BTN,CBG]);
+ try{k+="|"+getComputedStyle(H).getPropertyValue("--bg-card")+getComputedStyle(H).getPropertyValue("--ink")}catch(e){}
+ if(k!==ikK){if(!ikP){ikP=n;return}if(n-ikP<900)return;ikP=0;ikRun(k);return}   /* đợi hiệu ứng chuyển màu xong mới đo */
+ ikP=0;if(n-ikT>12000)ikRun(k);
+}
+function ikOff(){if(ikEl){ikEl.remove();ikEl=null}for(const e of document.querySelectorAll("[data-lmp-ink]"))e.removeAttribute("data-lmp-ink");document.documentElement.removeAttribute("data-lmp-tink")}
+
 
 /* ============================================================================
    v3.123.7 · GÕ NHANH — chat dài thì AI Studio làm rất nhiều việc ở MỖI phím gõ (tính lại cả trang, đếm token, lưu nháp…)
@@ -28044,7 +28114,9 @@ function gnSet(v){GN.on=!!v;sset("gn:on",GN.on);if(!GN.on)gnFlush()}
    Mỗi chế độ giữ một bộ: bảng màu & font (ui), toàn bộ giao diện (look), màu nền khung chat / thanh / nút.
    Đổi chế độ → cất bộ đang dùng vào ô của chế độ cũ, nạp ô của chế độ mới (như áp preset). Không timer, chỉ chạy khi chế độ thật sự đổi.
    Lần đầu: cả hai ô = bộ hiện tại. Tắt = dùng chung một bộ như cũ. */
-const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:v.on!==false,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
+/* v3.123.31 · GỘP LẠI: sáng và tối dùng chung MỘT bộ tùy chỉnh (bộ đang dùng lúc cập nhật). Không còn tự đổi bộ khi đổi chế độ;
+   bộ cũ của chế độ kia vẫn được cất (để ảnh nền đã tải lên không bị dọn). Độ dễ đọc ở cả hai chế độ do “tự đủ tương phản” lo. */
+const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:false,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
 const msSave=()=>sset("msplit",{on:MS.on,last:MS.last,L:MS.L,D:MS.D});
 let msBusy=false,msT=0,msN=0;
 const msKey=()=>{try{return lmpWant()?"D":"L"}catch(e){return""}};
@@ -28066,7 +28138,7 @@ function msLoad(s){
 /* gọi từ Qe() (mỗi lần tô lại bảng màu) với chế độ sắp áp */
 let msTm=0;
 function msHook(dark){
- if(!MS.on||msBusy)return;
+ return;
  const k=dark?"D":"L";
  if(!MS.last||!MS.L||!MS.D){const sn=msSnap();MS.L=MS.L||sn;MS.D=MS.D||msClone(sn);MS.last=k;msSave();return}
  if(k===MS.last||msTm)return;
@@ -28088,6 +28160,7 @@ function msSwap(){
 /* chạy fn mà không đổi bộ (vd “Về giao diện gốc” tự đặt chế độ Tự động): bộ hiện tại thuộc về chế độ sau khi chạy */
 function msHold(fn){msBusy=true;try{fn()}finally{msBusy=false;if(MS.on){MS.last=msKey()||MS.last;try{msSave()}catch(e){}}}}
 function msUi(){
+ return null;
  const box=h("div",{class:"lmp-col lmp-ms","data-lmp":""});
  const NM={L:"☀ sáng",D:"☾ tối"};
  const paint=()=>{
@@ -28137,7 +28210,7 @@ function nxInit(){
  gt(window,"resize",()=>{AF.pos="";nxMenuClose();if(AF.pop)affPopPlace();lmpAP("fs-place",fsPlace)},{passive:true});
  gt(window,"keydown",ev=>{if(ev.key==="Escape"){if(nxMenuEl){nxMenuClose();ev.stopPropagation()}else if(AF.pop){affPopClose()}}},{capture:true});
  nxIv=setInterval(()=>{if(document.hidden||DG.idle("nx",8000))return;lmpAP("nx",guard(nxLoop,"nx"))},1100);
- St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(SB.fab)SB.fab.remove();sbRel();if(bbgInkEl)bbgInkEl.remove();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-rtx],[data-lmp-rtxb]")){e.removeAttribute("data-lmp-rtx");e.removeAttribute("data-lmp-rtxb");e.removeAttribute("data-lmp-rtxl")}for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
+ St(()=>{clearInterval(nxIv);nxIv=0;try{nxFillOff();if(NXO.el)NXO.el.style.removeProperty("margin-top");affBarHide();fsClose();mkOff();if(MKS.fab)MKS.fab.remove();if(FDS.el)FDS.el.remove();if(cbgEl)cbgEl.remove();if(bbgEl)bbgEl.remove();if(btnEl)btnEl.remove();if(SB.fab)SB.fab.remove();sbRel();if(bbgInkEl)bbgInkEl.remove();ikOff();if(cbgHost)cbgHost.removeAttribute("data-lmp-cbg");for(const e of document.querySelectorAll("[data-lmp-rtx],[data-lmp-rtxb]")){e.removeAttribute("data-lmp-rtx");e.removeAttribute("data-lmp-rtxb");e.removeAttribute("data-lmp-rtxl")}for(const e of document.querySelectorAll("[data-lmp-fdh],[data-lmp-affh]"))e.removeAttribute(e.hasAttribute("data-lmp-fdh")?"data-lmp-fdh":"data-lmp-affh")}catch(e){}});
  setTimeout(()=>{try{nxLoop()}catch(e){}},600);
 }
 
