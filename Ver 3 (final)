@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.28
+// @version      3.123.29
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.28";
+const __VER="3.123.29";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -25393,28 +25393,85 @@ const AFF_UPRO=/(?:^|[^\p{L}])(?:em|cậu|bạn|you|your|\{\{\s*user\s*\}\})(?=[
 const AFF_NPRO=/(?:^|[^\p{L}])(?:cô ta|anh ta|hắn ta|gã ta|ả ta|bà ta|lão ta|ông ta|y ta|cô nàng kia|người kia|kẻ kia|tên kia|gã kia|ả kia|mụ ta|bọn họ|bọn chúng)(?=[^\p{L}]|$)/iu;
 const AFF_NMRX=/\p{Lu}[\p{Ll}\p{M}]*(?:[ ]+\p{Lu}[\p{Ll}\p{M}]*){1,3}/gu;
 const AFF_NMSKIP=/^(?:thứ|tháng|chủ nhật|ngày|năm|mười|nhà hát|thượng hải|bắc kinh|hà nội|sài gòn|quận|phố|đường|tầng|phòng|công ty|tập đoàn|bệnh viện|trường|khách sạn|đại học|sol|luna)(?:\s|$)/i;
+/* v3.123.29 · NHẬN DIỆN TÊN CHUẨN HƠN
+   · bỏ tiền tố chào hỏi / chức danh / xưng hô trước tên ("Chào Phó Tổng Cố" → "Cố" → gộp về người họ Cố; "Anh Yến Thần" → "Yến Thần" → gộp vào "Cố Yến Thần")
+   · địa danh / tổ chức: từ khóa (quận, đường, bến, khách sạn, tập đoàn…), tên nơi chốn hay gặp, và tên thường đứng sau "ở / tại / khu / đường…" → bỏ
+   · tên user + biệt danh (System instructions "{{user}}: …", tin đầu "tôi là …", hoặc tự nhập) → không bao giờ vào danh sách đo;
+     biệt danh lặp âm tiết cuối ("Nghiên Nghiên", "Tiểu Nghiên", "A Nghiên") = cùng một người */
+const AFF_PFX=/^(?:xin chào|chào|gặp|thưa|cảm ơn|phó tổng giám đốc|tổng giám đốc|phó giám đốc|giám đốc|phó tổng|tổng tài|tổng|chủ tịch|trưởng phòng|thư ký|trợ lý|bác sĩ|luật sư|giáo sư|thầy|cô|anh|chị|em|ngài|đại tiểu thư|tiểu thư|thiếu gia|nhị thiếu|đại thiếu|công tử|phu nhân|cô nương|ông|bà|chú|bác|cậu|dì|mợ|lão|sếp|đại ca|tiểu|a|bé|nhóc)\s+/i;
+const AFF_PLACE=/(?:^|\s)(?:thượng hải|bắc kinh|hà nội|sài gòn|hoàng phố|hoài hải|ngoại than|hồng kông|đài bắc|nam kinh|hàng châu|tô châu|thâm quyến|quảng châu|trùng khánh|thành đô|giang nam|tây hồ|kinh thành|đông kinh|tokyo|seoul|paris|london|new york|penthouse)(?:\s|$)/i;
+const AFF_LOCW=/^(?:quận|phường|huyện|xã|tỉnh|thành phố|đường|phố|ngõ|hẻm|bến|cầu|sông|hồ|núi|đảo|vịnh|nhà hàng|tòa|toà|chung cư|biệt thự|sảnh|khu|quán|tiệm|chợ|siêu thị|trung tâm|học viện|sân bay|ga|cảng|viện|sở|cục|resort|bar|club|hotel|tower|plaza|mall|cửa hàng|văn phòng)(?:\s|$)/i;
+const AFF_LOCP=/(?:^|[^\p{L}])(?:ở|tại|khu|quận|huyện|đường|phố|bến|vùng|tỉnh|thành phố|tới|sang|bay (?:đến|tới|về|sang)|lái xe (?:đến|tới|về)|trở về|quay về|rời khỏi)\s+$/iu;
+const AFF_UNICK=new Set(["tiểu","a","bé","nhóc","em","cô","chị","nhỏ","bảo bối"]);
+/* tên user trong System instructions */
+function affUserSI(si){
+ const out=[];if(!si)return out;
+ const add=s=>{s=String(s||"").replace(/[*_"“”'`\[\]()]/g,"").replace(/\s+/g," ").trim();if(/^\p{Lu}/u.test(s)&&s.split(" ").length>=2&&s.length<=30&&!out.includes(s))out.push(s)};
+ const N="(\\p{Lu}[\\p{Ll}\\p{M}]*(?:[ ]+\\p{Lu}[\\p{Ll}\\p{M}]*){1,3})";
+ const R=[new RegExp("(?:\\{\\{\\s*user\\s*\\}\\}|(?:^|[^\\p{L}])[Uu]ser|[Nn]gười dùng|người chơi|persona)\\s*(?:\\(\\s*|[:：=]\\s*|(?:[—–-]|là|tên là|tên)\\s+)"+N,"gu"),
+  new RegExp("(?:vai(?: trò)?(?: của)?|tên(?: của)?|nhân vật của)\\s+(?:\\{\\{\\s*user\\s*\\}\\}|user|người dùng|người chơi)\\s*(?:[:：=]\\s*|(?:[—–-]|là)\\s+)"+N,"giu")];
+ for(const re of R){re.lastIndex=0;let m;while((m=re.exec(si))&&out.length<4)add(m[1])}
+ return out;
+}
+const affUserFirst=t=>{const m=/(?:^|[^\p{L}])(?:tôi|tớ|em|mình|ta)\s+(?:là|tên là|tên)\s+(\p{Lu}[\p{Ll}\p{M}]*(?:[ ]+\p{Lu}[\p{Ll}\p{M}]*){1,3})/u.exec(String(t||"").slice(0,1500));return m?[m[1]]:[]};
+/* k có phải user không: chứa đủ tên user, hoặc chỉ gồm âm tiết cuối của tên user + tiếng gọi thân mật */
+function affIsU(un,k){
+ if(!k)return false;const w=k.split(/\s+/);
+ for(const u of un){if(affHas(u,k))return true;const ls=u.split(/\s+/).pop();if(u.includes(" ")&&w.includes(ls)&&w.every(x=>x===ls||AFF_UNICK.has(x)))return true}
+ return false;
+}
+/* tên user đã chốt / tự nhận ra cho một phiên */
+function affUsers(cid){
+ const b=affStore[cid],man=b&&Array.isArray(b.uN)?b.uN.filter(x=>typeof x==="string"&&x.trim()):[];
+ let si="";try{si=affSiNow(cid)||""}catch(e){}
+ let fu="";for(const v of AF.txt.values())if(v.u&&v.tx){fu=v.tx;break}
+ const auto=affUserSI(si).concat(affUserFirst(fu)),seen=new Set(),out=[];
+ for(const x of man.concat(auto)){const k=x.toLowerCase().trim();if(k&&!seen.has(k)){seen.add(k);out.push(x.trim())}}
+ return{man,auto,all:out,lo:out.map(x=>x.toLowerCase())};
+}
 /* tên trong chat: 2 tên xuất hiện nhiều nhất = nhân vật chính + user; tên nhân vật lấy từ System instructions / Bảng đo / tiêu đề trang; tên khác = người thứ ba */
 function affNames(cid){
  const c0=AF.nm;if(c0&&c0.cid===cid&&E()-c0.at<60000&&c0.n>=AF.txt.size)return c0;
  const ai=[];for(const v of AF.txt.values())if(!v.u&&v.tx)ai.push(v.tx);
  if(c0&&c0.cid===cid&&ai.length<3)return c0;
- const cnt=new Map();
+ const U=affUsers(cid),isU=k=>affIsU(U.lo,k);
  /* đếm theo số lượt có nhắc tên (không theo số lần): user / nhân vật có mặt gần như mọi lượt, người thứ ba chỉ ở vài cảnh */
- const disp=new Map();
- for(const t of ai){AFF_NMRX.lastIndex=0;let x;const seen=new Set();while((x=AFF_NMRX.exec(t))){const k=x[0].toLowerCase();if(!AFF_NMSKIP.test(k)){seen.add(k);if(!disp.has(k))disp.set(k,x[0])}}for(const k of seen)cnt.set(k,(cnt.get(k)||0)+1)}
- const ks=[...cnt.keys()].sort((a,b)=>b.length-a.length);
- for(const k of ks.slice().reverse()){const sup=ks.find(s=>s!==k&&s.length>k.length&&cnt.has(s)&&(" "+s+" ").includes(" "+k+" "));if(sup&&cnt.has(k)){cnt.set(sup,cnt.get(sup)+cnt.get(k));cnt.delete(k)}}
- const top=[...cnt].filter(([,n])=>n>=Math.max(2,ai.length*.2)).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+ const cnt=new Map(),disp=new Map(),occ=new Map(),loc=new Map(),one=new Map();
+ for(const t0 of ai){
+  const t=affClean(t0);AFF_NMRX.lastIndex=0;let x;const seen=new Set(),s1=new Set();
+  while((x=AFF_NMRX.exec(t))){
+   let w=x[0].split(/\s+/),k=w.join(" ").toLowerCase();
+   if(AFF_NMSKIP.test(k)||AFF_LOCW.test(k)||AFF_PLACE.test(k))continue;
+   let m;while(w.length>1&&(m=AFF_PFX.exec(k))){w=w.slice(m[0].trim().split(/\s+/).length);k=w.join(" ").toLowerCase()}
+   if(!w.length||AFF_NMSKIP.test(k)||AFF_LOCW.test(k))continue;
+   if(w.length===1){s1.add(k);continue}
+   seen.add(k);if(!disp.has(k))disp.set(k,w.join(" "));occ.set(k,(occ.get(k)||0)+1);
+   if(AFF_LOCP.test(t.slice(Math.max(0,x.index-22),x.index)))loc.set(k,(loc.get(k)||0)+1);
+  }
+  for(const k of seen)cnt.set(k,(cnt.get(k)||0)+1);for(const k of s1)one.set(k,(one.get(k)||0)+1);
+ }
  let si="";try{si=affSiNow(cid)||""}catch(e){}
  const ch=new Set();try{for(const n of affCharNames(si))ch.add(n)}catch(e){}
  try{const sb=stStore[cid];if(sb&&sb.chars)for(const c of Object.values(sb.chars))if(c&&c.name)ch.add(String(c.name).toLowerCase())}catch(e){}
+ const isCh=k=>[...ch].some(c=>c&&affHas(c,k));
+ /* địa danh: phần lớn số lần xuất hiện đứng sau "ở / tại / khu / đường…" */
+ const locs=new Set();for(const[k,n]of loc)if(n>=Math.max(1,(occ.get(k)||1)*.5)&&!isCh(k)&&!isU(k)){locs.add(k);cnt.delete(k)}
+ const ks=[...cnt.keys()].sort((a,b)=>b.length-a.length);
+ for(const k of ks.slice().reverse()){const sup=ks.find(s=>s!==k&&s.length>k.length&&cnt.has(s)&&(" "+s+" ").includes(" "+k+" "));if(sup&&cnt.has(k)){cnt.set(sup,cnt.get(sup)+cnt.get(k));cnt.delete(k)}}
+ /* còn một âm tiết sau khi bỏ chức danh: họ ("Phó Tổng Cố") hoặc tên gọi ("Tiểu Nghiên") của người đã biết → gộp vào người đó */
+ for(const[s,n]of one){let best=null;for(const[k,c]of cnt){const w=k.split(" ");if((w[0]===s||w[w.length-1]===s)&&(!best||c>cnt.get(best)))best=k}if(best)cnt.set(best,cnt.get(best)+n)}
+ const top=[...cnt].filter(([,n])=>n>=Math.max(2,ai.length*.2)).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
  const tl=String(document.title||"").toLowerCase();
- let chs=top.filter(n=>[...ch].some(c=>c&&(c.includes(n)||n.includes(c)))||tl.includes(n));
+ let chs=top.filter(n=>!isU(n)&&(isCh(n)||[...ch].some(c=>c&&(c.includes(n)||n.includes(c)))||tl.includes(n)));
+ if(!chs.length&&U.lo.length)chs=top.filter(n=>!isU(n)).slice(0,1);
  if(!chs.length&&si&&top.length===2){const sl=si.toLowerCase(),f=n=>sl.split(n).length-1,a=f(top[0]),b2=f(top[1]);if(a!==b2)chs=[a>b2?top[0]:top[1]]}
- const us=chs.length?top.filter(n=>!chs.includes(n)):[];
- /* v3.123.23 · mọi tên xuất hiện ≥ 2 lượt (trừ user) = nhân vật có thể chọn để đo */
- const all=[...cnt].filter(([k,n])=>n>=2&&!us.includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,n])=>({k,n:disp.get(k)||k,c:n}));
- return AF.nm={cid,at:E(),n:AF.txt.size,main:top,ch:chs,us,all,disp};
+ const us=[];const addU=k=>{if(k&&!us.includes(k)&&!chs.some(c=>affHas(c,k)))us.push(k)};
+ if(chs.length)for(const n of top)if(!chs.includes(n))addU(n);
+ for(const k of U.lo)addU(k);for(const k of cnt.keys())if(isU(k))addU(k);
+ for(const k of one.keys())if(isU(k)&&U.lo.length)addU(k);
+ /* mọi tên xuất hiện ≥ 2 lượt (trừ user, biệt danh user, địa danh) = nhân vật có thể chọn để đo */
+ const all=[...cnt].filter(([k,n])=>n>=2&&!us.includes(k)&&!isU(k)).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,n])=>({k,n:disp.get(k)||k,c:n}));
+ return AF.nm={cid,at:E(),n:AF.txt.size,main:top,ch:chs,us,all,disp,loc:locs,isU,uN:U};
 }
 /* người được nhắc trong một đoạn: u = user, n = người thứ ba */
 function affWho(s,nm){
@@ -25433,6 +25490,9 @@ const affHas=(a,k)=>(" "+a+" ").includes(" "+k+" ")||(" "+k+" ").includes(" "+a+
 const AFF_MET2=/(?:^|[^\p{L}])(?:như|tựa|chẳng khác|khác gì|giống|cảm giác|lời nói|câu nói|lời|ánh mắt|sự thật|hiện thực|thực tế|số phận|những lời|từng chữ|từng câu|tiếng|giọng|nỗi|ý nghĩ|suy nghĩ)(?=[^\p{L}]|$)/iu;
 const AFF_THINK=/(?:^|[^\p{L}])(?:nghĩ|thầm|muốn|định|suýt|giá như|ước gì|trong đầu|trong lòng|tưởng|lẽ ra|có lẽ nên|hận không thể|chỉ muốn)(?=[^\p{L}]|$)/iu;
 const AFF_NPRO2=/(?:^|[^\p{L}])(?:kẻ|ả|mụ|lão|người đàn ông|người phụ nữ|cô gái kia|vệ sĩ|nhân viên|thư ký|phục vụ|tài xế|đám người|bọn|tên đó|gã đó|kẻ đó)(?=[^\p{L}]|$)/iu;
+/* v3.123.29 · nhân vật phụ: ghen tỵ / thù địch / mỉa mai nhắm vào user → trừ điểm (chỉ khi đo nhân vật phụ) */
+const AFF_RIVC=[[-3,"ghen tỵ|ghen tị|ghen ghét|ghen tức|cơn ghen|nổi ghen|đố kỵ|đố kị|ganh ghét|ganh tỵ|không cam tâm|lườm|liếc xéo|mỉa mai|châm chọc|cười lạnh|cười khẩy|khiêu khích|giễu cợt|khinh thường|coi thường|ác ý|thù địch|jealous\\p{L}*|envious|sneers?|sneered"],
+ [-5,"hãm hại|nhát dao|gài bẫy|bày mưu|hại chết|đẩy (?:ngã|xuống)|vu oan|vu khống|bôi nhọ"]].map(([w,s])=>({w,k:"riv",re:AFX(s)}));
 function affHitsIn(text,nm,wt,P,N,focus){
  const self=nm.self||(nm.ch&&nm.ch.length?nm.ch:(nm.main||[]).filter(a=>!(nm.us||[]).includes(a)));
  const all=[];
@@ -25450,7 +25510,7 @@ function affHitsIn(text,nm,wt,P,N,focus){
   const cl=[];{const re=/[^,;:–—]+/g;let m;while((m=re.exec(s)))cl.push({a:m.index,b:m.index+m[0].length,w:null})}
   const clOf=i=>cl.find(z=>i>=z.a&&i<z.b)||cl[cl.length-1];
   const clAt=i=>{const c=clOf(i);if(c&&!c.w)c.w=affWho(s.slice(c.a,c.b),nm);return c?c.w:sw};
-  for(const c of AFF_CUE){
+  for(const c of nm.foc?AFF_CUE.concat(AFF_RIVC):AFF_CUE){
    c.re.lastIndex=0;let m;
    while((m=c.re.exec(s))){
     const a=m.index,b=a+m[0].length;if(!m[0].length){c.re.lastIndex++;continue}
@@ -25464,17 +25524,22 @@ function affHitsIn(text,nm,wt,P,N,focus){
     const word=m[0].toLowerCase();
     if(c.w>0){
      if(sw.n&&!sw.u)continue;                               /* cử chỉ dành cho người thứ ba */
+     /* v3.123.29 · nhân vật phụ: chỉ tính cử chỉ nhắm vào user (vế câu nhắc user, không nhắc nhân vật chính / người khác) */
+     if(nm.foc){const cw=clAt(a);if(!(cw.u&&!cw.n)&&!(sw.u&&!sw.n&&!cw.n))continue}
      P.push({w:c.w*wt*sk,t:word,b:c.w,u:wt===1});
     }else{
      /* ĐIỂM TRỪ: câu không nhắc người thứ ba + vế câu (hoặc câu / câu liền trước với tát, cút…) nhắm thẳng vào user */
-     if(sw.n)continue;
+     const pv0=who(si-1);
+     if(nm.foc){if(!(sw.u||(pv0&&pv0.u)))continue}else if(sw.n)continue;
      const pc=s.slice(clOf(a).a,a),p30=s.slice(Math.max(0,a-30),a);
      if((c.k==="act"||c.k==="hard")&&(AFF_MET2.test(pc)||AFF_MET2.test(p30)))continue;   /* "như tát thẳng vào mặt", "câu nói ấy tát thẳng…" */
      if(c.k==="hard"&&AFF_THINK.test(p30))continue;                                       /* chỉ là ý nghĩ */
      const pv=who(si-1),nx=who(si+1);
      let ok;
      /* lời đuổi / mắng: user ở ngay câu đó, hoặc câu trước là câu dẫn lời ("…nhìn em:") */
-     if(c.k==="hard")ok=(sw.u||(pv&&pv.u&&!pv.n&&/:\s*["“]?\s*$/.test(all[si-1])))&&!(nx&&nx.n&&!nx.u);
+     if(c.k==="riv")ok=true;
+     else if(nm.foc&&(sw.u||(pv&&pv.u)))ok=true;
+     else if(c.k==="hard")ok=(sw.u||(pv&&pv.u&&!pv.n&&/:\s*["“]?\s*$/.test(all[si-1])))&&!(nx&&nx.n&&!nx.u);
      else if(c.k==="act")ok=(sw.u||(pv&&pv.u))&&!(pv&&pv.n&&!pv.u);
      else{const cw=clAt(a);ok=cw.u&&!cw.n}
      if(!ok)continue;
@@ -25559,7 +25624,7 @@ function affBeforeSend(){
  const cid=barsId(),b=cid?affBoard(cid,false):null,sc=b?affCalc(b).score:null;
  const oth=b?affTrks(b).map(x=>{const bx=affStore[affTk(cid,x.n)];return x.n+(bx?" (hiện "+affFmt(affCalc(bx).score)+")":"")}):[];
  const now=sc==null?"chưa có — hãy tự chấm theo System instructions và diễn biến đã có":affFmt(sc)+" ("+affBand(sc).n+")";
- const d="(OOC — [LMP] Hảo cảm: cuối câu trả lời, sau phần nhập vai, thêm đúng một dòng riêng theo mẫu <!--AFF:{\"score\":0,\"delta\":\"+0\",\"stage\":\"…\",\"reason\":\"…\"}--> và không nhắc tới dòng này. score = hảo cảm THẬT trong lòng nhân vật dành cho user, thang -100 (thù hận) → 0 (người lạ) → +100 (yêu sâu đậm); nhân vật giấu cảm xúc (tsundere…) vẫn chấm đúng điểm thật bên trong. delta = mức đổi ở lượt này, từ -15 đến +15, hợp tính cách và System instructions: quan tâm, bảo vệ, chạm đúng điểm mềm yếu +2…+5 (bước ngoặt lớn có thể hơn); phản bội, xúc phạm, làm tổn thương, chạm điều cấm kỵ -3…-10; xã giao bình thường 0…+1; người lạnh lùng, đa nghi tăng chậm. stage = giai đoạn quan hệ ngắn gọn; reason ≤ 12 chữ. Điểm hiện tại: "+now+"."+(oth.length?" Thêm khóa \"others\" chấm riêng hảo cảm thật của từng nhân vật sau dành cho user, cùng thang và cách chấm: {\"Tên\":{\"score\":0,\"delta\":\"+0\",\"reason\":\"…\"}} — "+oth.join(", ")+"; ai không xuất hiện ở lượt này thì bỏ khỏi others.":"")+")";
+ const d="(OOC — [LMP] Hảo cảm: cuối câu trả lời, sau phần nhập vai, thêm đúng một dòng riêng theo mẫu <!--AFF:{\"score\":0,\"delta\":\"+0\",\"stage\":\"…\",\"reason\":\"…\"}--> và không nhắc tới dòng này. score = hảo cảm THẬT trong lòng nhân vật dành cho user, thang -100 (thù hận) → 0 (người lạ) → +100 (yêu sâu đậm); nhân vật giấu cảm xúc (tsundere…) vẫn chấm đúng điểm thật bên trong. delta = mức đổi ở lượt này, từ -15 đến +15, hợp tính cách và System instructions: quan tâm, bảo vệ, chạm đúng điểm mềm yếu +2…+5 (bước ngoặt lớn có thể hơn); phản bội, xúc phạm, làm tổn thương, chạm điều cấm kỵ -3…-10; xã giao bình thường 0…+1; người lạnh lùng, đa nghi tăng chậm. stage = giai đoạn quan hệ ngắn gọn; reason ≤ 12 chữ. Điểm hiện tại: "+now+"."+(oth.length?" Thêm khóa \"others\" chấm riêng hảo cảm thật của từng nhân vật sau ĐỐI VỚI USER (chỉ xét thái độ, hành động của họ hướng về user; tình cảm họ dành cho {{char}} hay người khác không tính; tình địch, ghen tỵ, thù địch với user → điểm âm), cùng thang: {\"Tên\":{\"score\":0,\"delta\":\"+0\",\"reason\":\"…\"}} — "+oth.join(", ")+"; ai không xuất hiện ở lượt này thì bỏ khỏi others.":"")+")";
  Bp(inp,cur.replace(/\s+$/,"")+"\n\n"+d);
 }
 /* --- quét lượt chat --- */
@@ -25579,24 +25644,45 @@ try{const mark=()=>{AF.visT=E()};document.addEventListener("visibilitychange",ma
 const affTk=(cid,n)=>cid+"#"+String(n).toLowerCase();
 const affTrks=b=>Array.isArray(b&&b.trk)?b.trk.filter(x=>x&&x.n):[];
 function affSel(cid){const b=affBoard(cid,true);const t=b.sel?affTrks(b).find(x=>x.n.toLowerCase()===b.sel):null;if(!t){if(b.sel)b.sel="";return b}const bx=affBoard(affTk(cid,t.n),true);bx.who=t.n;bx.trkOf=cid;return bx}
+/* v3.123.29 · nhân vật phụ là tình địch / ghen tỵ / thầm yêu nhân vật chính → khởi điểm ÂM (−35, nặng thì −50), không bao giờ dương;
+   câu nói về tình cảm của họ dành cho nhân vật chính không được tính là tình cảm dành cho user */
+const AFF_RIVAL=/tình địch|ghen tỵ|ghen tị|ghen ghét|đố kỵ|đố kị|ganh ghét|ganh tỵ|hãm hại|thù địch|rival|jealous|envious/i;
+const AFF_RIVAL2=/căm ghét|căm hận|thù hận|hãm hại|phá hoại|muốn (?:loại bỏ|hại|trừ khử)|độc ác|thâm độc|hại chết/i;
+const AFF_LOVEV="(?:thầm |đơn phương |)(?:yêu|thương|thích|si mê|say mê|theo đuổi|mến mộ|ái mộ|để ý|ôm mộng|muốn gả cho|muốn cưới)";
 function affTrkBase(bx,name,si){
  if(bx.bSrc==="man")return false;
- const lo=String(name).toLowerCase();let txt="";
- if(si&&si.trim()){const ss=nxNorm(si).replace(/([.!?…;。])\s+/g,"$1\n").split(/\n+/);for(let i=0;i<ss.length&&txt.length<6000;i++)if(ss[i].toLowerCase().includes(lo))txt+=ss[i]+"\n"+(ss[i+1]||"")+"\n"}
+ bx.bv=2;const lo=String(name).toLowerCase();let txt="",all="";
+ let chN="";try{chN=(affBoard(bx.trkOf,true).who||"").toLowerCase()}catch(e){}
+ const loveCh=new RegExp(AFF_LOVEV+"[^.\\n]{0,24}(?:\\{\\{\\s*char\\s*\\}\\}"+(chN?"|"+chN.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"|"+chN.split(" ").slice(-2).join(" ").replace(/[.*+?^${}()|[\]\\]/g,"\\$&"):"")+")","i");
+ if(si&&si.trim()){const ss=nxNorm(si).replace(/([.!?…;。])\s+/g,"$1\n").split(/\n+/);for(let i=0;i<ss.length&&all.length<6000;i++)if(ss[i].toLowerCase().includes(lo)){const two=ss[i]+"\n"+(ss[i+1]||"")+"\n";all+=two;for(const x of two.split("\n"))if(x&&!loveCh.test(x))txt+=x+"\n"}}
+ let un=[];try{un=affUsers(bx.trkOf).lo}catch(e){}
+ const hateU=new RegExp("(?:ghét|không ưa|coi thường|khinh thường|cạnh tranh với|tranh giành|chia rẽ|nhắm vào|gây khó dễ)[^.\\n]{0,24}(?:\\{\\{\\s*user\\s*\\}\\}|user|người dùng"+un.map(u=>"|"+u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("")+")","i");
+ if(all&&(AFF_RIVAL.test(all)||loveCh.test(all)||hateU.test(all))){
+  const sc=AFF_RIVAL2.test(all)?-50:-35,ch=bx.base!==sc||bx.bSrc!=="si";
+  Object.assign(bx,{base:sc,bK:"rival",bWhy:"System instructions: "+name+(loveCh.test(all)&&!AFF_RIVAL.test(all)?" thầm yêu nhân vật chính":" là tình địch / ghen tỵ")+" → khởi điểm ác cảm với bạn.",mask:"",bSrc:"si",siSig:ar(si)});return ch;
+ }
  let r=null;try{r=txt?affBaseFrom(txt,[lo]):null}catch(e){Rt(e)}
  const src=r?"si":"none";if(!r)r={score:0,k:"none",why:"Không thấy "+name+" trong System instructions → bắt đầu như người lạ.",mask:""};
  const ch=bx.base!==r.score||bx.bSrc!==src;bx.base=r.score;bx.bK=r.k;bx.bWhy=r.why;bx.mask=r.mask||"";bx.bSrc=src;if(si)bx.siSig=ar(si);return ch;
 }
+function affCandOk(n,nm){
+ let k=String(n||"").toLowerCase().replace(/\s+/g," ").trim();if(k.split(" ").length<2||AFF_NMSKIP.test(k)||AFF_LOCW.test(k)||AFF_PLACE.test(k)||AFF_PFX.test(k))return false;
+ if(nm.loc&&nm.loc.has(k))return false;if(nm.isU&&nm.isU(k))return false;if((nm.us||[]).some(u=>affHas(u,k)))return false;
+ return!(nm.ch||[]).some(c=>affHas(c,k));
+}
 function affCandUpd(b,nm){
  if(!nm||!nm.all)return false;
- const L=Array.isArray(b.cand)?b.cand.slice():[];let ch=false;
+ const L0=Array.isArray(b.cand)?b.cand:[],L=L0.filter(x=>x&&affCandOk(x.n,nm));let ch=L.length!==L0.length;
+ /* nhân vật phụ đang đo mà thực ra là user / rác (một từ viết thường) → bỏ */
+ if(Array.isArray(b.trk)){const t=b.trk.filter(x=>x&&x.n&&/\p{Lu}/u.test(x.n)&&!(nm.isU&&nm.isU(x.n.toLowerCase()))&&!(nm.us||[]).some(u=>affHas(u,x.n.toLowerCase())));if(t.length!==b.trk.length){b.trk=t;if(b.sel&&!t.some(x=>x.n.toLowerCase()===b.sel))b.sel="";ch=true}}
  if(nm.ch&&nm.ch[0]){const w=(nm.disp&&nm.disp.get(nm.ch[0]))||"";if(w&&b.who!==w){b.who=w;ch=true}}
- for(const x of nm.all){if(nm.ch&&nm.ch.some(c=>affHas(c,x.k)))continue;const o=L.find(y=>affHas(y.n.toLowerCase(),x.k));if(o){if(x.c>o.c){o.c=x.c;ch=true}}else{L.push({n:x.n,c:x.c});ch=true}}
+ for(const x of nm.all){if(!affCandOk(x.n,nm))continue;const o=L.find(y=>affHas(y.n.toLowerCase(),x.k));if(o){if(x.c>o.c){o.c=x.c;ch=true}}else{L.push({n:x.n,c:x.c});ch=true}}
  if(ch){L.sort((a,c)=>c.c-a.c);b.cand=L.slice(0,14)}
  return ch;
 }
 function affTrkAdd(cid,name){
- name=String(name||"").replace(/\s+/g," ").trim().slice(0,40);if(!name)return;
+ name=String(name||"").replace(/\s+/g," ").trim().slice(0,40).replace(/(^|\s)(\p{Ll})/gu,(m,a,c)=>a+c.toUpperCase());if(!name)return;
+ try{if(affIsU(affUsers(cid).lo,name.toLowerCase())){toast(name+" là tên của bạn (user) — không đo hảo cảm của chính mình.");return}}catch(e){}
  const b=affBoard(cid,true);b.trk=affTrks(b);
  if(!b.trk.some(x=>x.n.toLowerCase()===name.toLowerCase())){if(b.trk.length>=6){toast("Đo tối đa 6 nhân vật phụ cùng lúc.");return}b.trk.push({n:name})}
  const bx=affBoard(affTk(cid,name),true);bx.who=name;bx.trkOf=cid;
@@ -25634,7 +25720,7 @@ function affBaseCheck(b,cid,force){
  return false;
 }
 function affEntry(b,tid,tn,raw,aiTx,usTx,no,full,trk){
- const sig=ar("v4|"+(raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800)),len=(raw||"").length;
+ const sig=ar((trk?"v5|":"v4|")+(raw||"").slice(-1600)+"|"+(usTx||"").slice(0,800)),len=(raw||"").length;
  const old=b.t[tid];
  const keep=()=>{let c=false;if(old.tn!==tn){old.tn=tn;c=true}if(no&&old.no!==no){old.no=no;c=true}return c};
  if(old&&old.sig===sig&&old.src!=="man"){const c=keep();if(!old.len){old.len=len;return true}return c}
@@ -25646,9 +25732,9 @@ function affEntry(b,tid,tn,raw,aiTx,usTx,no,full,trk){
  if(tg){b.t[tid]={tn,no:no||0,len,sig,abs:true,s:tg.s,d:tg.d,why:tg.why,stage:tg.stage,src:"ai"};if(!trk&&!b.bSrc||b.bSrc==="none"){const c0=Object.keys(b.t).length;if(c0===1&&isNum(tg.d)){b.base=clamp(tg.s-tg.d,-100,100);b.bSrc="ai0";b.bWhy="AI chấm theo System instructions ở lượt đầu tiên có thẻ."}}return true}
  let nm=null;try{nm=affNames(barsId())}catch(e){}
  let fo=null;
- if(trk&&nm){const lo=trk.toLowerCase(),w=lo.split(/\s+/);fo=[lo];if(w.length>=3)fo.push(w.slice(-2).join(" "));nm={main:[lo].concat(nm.us),us:nm.us,ch:[lo],self:[lo]}}
+ if(trk&&nm){const lo=trk.toLowerCase(),w=lo.split(/\s+/);fo=[lo];if(w.length>=3)fo.push(w.slice(-2).join(" "));nm={main:[lo].concat(nm.us),us:nm.us,ch:[lo],self:[lo],foc:true}}
  const est=affEstimate(aiTx,usTx,nm,fo);
- b.t[tid]={tn,no:no||0,len,sig,d:est.d,why:est.why,src:"loc",ver:4};
+ b.t[tid]={tn,no:no||0,len,sig,d:est.d,why:est.why,src:"loc",ver:trk?5:4};
  return true;
 }
 function affScan(b,cid){
@@ -25678,7 +25764,7 @@ function affScan(b,cid){
   if(!r.user)try{affHideIn(t)}catch(e){}
  }
  if(AF.txt.size>400){const ks=[...AF.txt.keys()];for(const k of ks)if(!ids.has(k))AF.txt.delete(k)}
- const bs=[[b,null]].concat(affTrks(b).map(x=>{const bx=affBoard(affTk(cid,x.n),true);bx.who=x.n;bx.trkOf=cid;return[bx,x.n]}));
+ const bs=[[b,null]].concat(affTrks(b).map(x=>{const bx=affBoard(affTk(cid,x.n),true);bx.who=x.n;bx.trkOf=cid;if(bx.bv!==2&&bx.bSrc!=="man"){try{if(affTrkBase(bx,x.n,affSiNow(cid)))ch=true}catch(e){Rt(e)}bx.bv=2}return[bx,x.n]}));
  if(dirty.size||AF.trkDirty){
   AF.trkDirty=false;
   try{if(affCandUpd(b,affNames(cid)))ch=true}catch(e){Rt(e)}
@@ -25938,7 +26024,7 @@ function affPopFill(){
    row.append(chip(bm.who||"Nhân vật chính",!b.trkOf,()=>pick("")));
    for(const x of tr)row.append(chip(x.n,!!b.trkOf&&b.who.toLowerCase()===x.n.toLowerCase(),()=>pick(x.n.toLowerCase())));
   }
-  row.append(chip(AF.popWho?"xong":"＋ đo thêm nhân vật",false,()=>{AF.popWho=!AF.popWho;affPopFill()},"is-add"));
+  row.append(chip(AF.popWho?"▴ đóng danh sách":"＋ đo thêm nhân vật",false,()=>{AF.popWho=!AF.popWho;affPopFill()},"is-add"));
   kids.push(row);
   if(AF.popWho){
    const pn=h("div",{class:"lmp-affp-whop"}),g=h("div",{class:"lmp-affp-who"});
@@ -25951,7 +26037,13 @@ function affPopFill(){
    const add=()=>{const v=inp.value.trim();if(!v)return;AF.whoTx="";affTrkAdd(cid,v);affPopFill()};
    inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();add()}});
    pn.append(h("div",{class:"lmp-affp-mr"},inp,j("thêm","is-sm",add)));
-   pn.append(xc("p","lmp-affp-note","Nhân vật phụ được chấm theo câu có nhắc tên họ. Bật “AI chấm bằng thẻ ẩn” thì AI chấm luôn cả nhân vật phụ."));
+   pn.append(xc("p","lmp-affp-note","Nhân vật phụ chỉ được chấm theo thái độ của họ ĐỐI VỚI BẠN (dịu dàng với nhân vật chính không tính; ghen tỵ, mỉa mai bạn thì trừ). Bật “AI chấm bằng thẻ ẩn” thì AI chấm luôn cả nhân vật phụ."));
+   /* v3.123.29 · tên của user + biệt danh: tự đọc từ System instructions, sửa / chốt được ở đây */
+   {const U=affUsers(cid),ui=h("input",{type:"text",class:"lmp-affp-in",placeholder:"vd: Trạm Nghiên, Nghiên Nghiên","aria-label":"Tên của bạn và biệt danh",maxlength:"160",autocomplete:"off"});
+    ui.value=AF.uTx!=null?AF.uTx:U.all.join(", ");ui.addEventListener("input",()=>{AF.uTx=ui.value});
+    const sv=()=>{bm.uN=ui.value.split(/[,;\n]/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).slice(0,8);AF.uTx=null;AF.nm=null;bm.up=E();try{affCandUpd(bm,affNames(cid))}catch(e){Rt(e)}affSave();AF.lastPaint="";affPopFill();toast(bm.uN.length?"Đã chốt tên của bạn: "+bm.uN.join(", ")+".":"Đã bỏ tên tự nhập — dùng tên tự nhận ra.")};
+    ui.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();sv()}});
+    pn.append(xc("p","lmp-affp-note","Bạn (user) là — kèm biệt danh, cách nhau bằng dấu phẩy; những tên này không bao giờ được đo"+(U.man.length?" (đã chốt):":U.auto.length?" (tự nhận ra từ System instructions):":" (chưa nhận ra, hãy nhập):")),h("div",{class:"lmp-affp-mr"},ui,j("lưu","is-sm",sv)))}
    kids.push(pn);
    if(AF.whoFoc)setTimeout(()=>{try{inp.focus()}catch(e){}},0);
    inp.addEventListener("focus",()=>{AF.whoFoc=true});inp.addEventListener("blur",()=>{AF.whoFoc=false});
@@ -25965,7 +26057,7 @@ function affPopFill(){
  if(!AF.job&&(!b.scan||!b.scan.at)&&nT>12&&steps.length<nT/2-3){
   const bn=h("div",{class:"lmp-affp-tip"},xc("span","","Mới chấm "+steps.length+" lượt đang hiện trên màn hình. Quét lại để đọc cả các tin đang ẩn — điểm sẽ chính xác hơn."));
   const go=h("button",{type:"button",class:"lmp-affp-lk"},"quét ngay");go.addEventListener("click",()=>affRescan(()=>affPopFill()));bn.append(go);kids.push(bn);
- }else if(!AF.job&&Object.values(b.t).some(x=>x&&x.src==="loc"&&x.ver!==4)){
+ }else if(!AF.job&&Object.values(b.t).some(x=>x&&x.src==="loc"&&x.ver!==(b.trkOf?5:4))){
   /* v3.123.22 · lượt chấm bằng cách cũ còn trong bảng → mời quét lại một lần */
   const bn=h("div",{class:"lmp-affp-tip"},xc("span","","Cách chấm điểm vừa được sửa. Quét lại từ đầu phiên một lần để chấm lại các lượt cũ theo cách mới."));
   const go=h("button",{type:"button",class:"lmp-affp-lk"},"quét ngay");go.addEventListener("click",()=>affRescan(()=>affPopFill()));bn.append(go);kids.push(bn);
