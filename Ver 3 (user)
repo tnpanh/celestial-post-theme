@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.31
+// @version      3.123.32
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-user.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.31";
+const __VER="3.123.32";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -28114,9 +28114,9 @@ function gnSet(v){GN.on=!!v;sset("gn:on",GN.on);if(!GN.on)gnFlush()}
    Mỗi chế độ giữ một bộ: bảng màu & font (ui), toàn bộ giao diện (look), màu nền khung chat / thanh / nút.
    Đổi chế độ → cất bộ đang dùng vào ô của chế độ cũ, nạp ô của chế độ mới (như áp preset). Không timer, chỉ chạy khi chế độ thật sự đổi.
    Lần đầu: cả hai ô = bộ hiện tại. Tắt = dùng chung một bộ như cũ. */
-/* v3.123.31 · GỘP LẠI: sáng và tối dùng chung MỘT bộ tùy chỉnh (bộ đang dùng lúc cập nhật). Không còn tự đổi bộ khi đổi chế độ;
-   bộ cũ của chế độ kia vẫn được cất (để ảnh nền đã tải lên không bị dọn). Độ dễ đọc ở cả hai chế độ do “tự đủ tương phản” lo. */
-const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:false,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
+/* v3.123.32 · LUÔN HAI BỘ RIÊNG, TỰ NHỚ: chỉnh ở chế độ nào chỉ đổi chế độ đó (lấy lại đúng bộ tối / sáng đã cất);
+   không còn công tắc hay nút chép trong Studio. Độ dễ đọc ở cả hai chế độ do “tự đủ tương phản” lo thêm. */
+const MS=(()=>{const v=sget("msplit",null)||{};const o=x=>x&&typeof x==="object"?x:null;return{on:true,last:v.last==="D"||v.last==="L"?v.last:"",L:o(v.L),D:o(v.D)}})();
 const msSave=()=>sset("msplit",{on:MS.on,last:MS.last,L:MS.L,D:MS.D});
 let msBusy=false,msT=0,msN=0;
 const msKey=()=>{try{return lmpWant()?"D":"L"}catch(e){return""}};
@@ -28138,7 +28138,7 @@ function msLoad(s){
 /* gọi từ Qe() (mỗi lần tô lại bảng màu) với chế độ sắp áp */
 let msTm=0;
 function msHook(dark){
- return;
+ if(!MS.on||msBusy)return;
  const k=dark?"D":"L";
  if(!MS.last||!MS.L||!MS.D){const sn=msSnap();MS.L=MS.L||sn;MS.D=MS.D||msClone(sn);MS.last=k;msSave();return}
  if(k===MS.last||msTm)return;
