@@ -2,7 +2,7 @@
 // @name         Celestial Post
 // @author       Tn Panh
 // @namespace    https://aistudio.google.com/
-// @version      3.123.35
+// @version      3.123.36
 // @updateURL    https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @downloadURL  https://raw.githubusercontent.com/tnpanh/celestial-post-theme/feature/affection-search-disguise-folders/celestial-post-v3.user.js
 // @description  [v3.114 · Celestial Studio] Baby-blue/buttercream airmail theme cho Google AI Studio: swipe < 1/3 >, tạo lại, sửa, quick OOC tự xóa, nút nổi kiểu AssistiveTouch, sticker kéo thả khắp màn hình (ghim/khóa, nằm trên/dưới chữ, mặc định cho mọi câu trả lời), yêu thích ♡ + phong bì lưu trữ + xuất ảnh PNG, màn hình chờ, tùy chỉnh giao diện, dọn thinking, avatar cho từng phiên, hòm thư góp ý. + Studio (tùy biến giao diện sâu, preset), Prompt Vault, Command Hub, đọc giọng nói, trình phát nhạc. + v3.4: Thư viện hồ sơ nhân vật (tên + avatar lưu sẵn, đổi 1 chạm), Run Settings kính mờ dạng bento. + v3.5: Thông báo từ tác giả (gửi cập nhật tới mọi người dùng, có nút tắt). + v3.6: Thiết kế lại menu cánh trái (tên riêng thay "Google AI Studio", thẻ ảnh bìa + note/quote, nút Tạo mới kính phát sáng, thẻ lịch sử bo mềm) và hình nền độc lập cho cả 2 cánh (blur + lớp phủ), đóng gói vào Mã Chia Sẻ CELESTIAL_v1.
@@ -62,7 +62,7 @@ const DG=(()=>{const D={g:1,hot:0,runs:Object.create(null),mo:null,on:true},P=()
  return D})();
 /* v3.118.116 · số phiên bản ghi thẳng trong code (phải trùng dòng @version — tools/build-user.js kiểm tra).
    Trước đây lấy từ GM_info: cài bằng đoạn code ngắn (@require) thì GM_info là của đoạn code ngắn → Studio hiện sai (vd 3.0.1). */
-const __VER="3.123.35";
+const __VER="3.123.36";
 const __bn=(m)=>{try{if(window.__lmpBanner)return;const d=document.createElement("div");window.__lmpBanner=d;d.setAttribute("style","position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:#7a1020;color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-word;max-height:60vh;overflow:auto;box-shadow:0 6px 20px rgba(0,0,0,.4)");d.textContent="Celestial Post v"+__VER+" — chẩn đoán\n"+m+"\n(chạm để đóng · chụp màn hình gửi Tn Panh)";d.addEventListener("click",()=>d.remove());(document.body||document.documentElement).appendChild(d)}catch(e){}};
 const __er=(e)=>{try{const s=e&&e.stack?String(e.stack).split("\n").slice(0,4).join("\n"):"";return String(e&&e.message||e)+(s?"\n"+s:"")}catch(x){return"?"}};
 window.__lmpErr=window.__lmpErr||[];
@@ -10906,7 +10906,7 @@ function roleBlock(role,repaint){
   ...decoBlock(role,repaint));
 }
 function fbSecBuild(){
- SEC_SUB["Nút nổi (◎ và ⚡)"]="Đổi icon, cỡ icon, độ trong suốt";
+ SEC_SUB["Nút nổi (◎ và ⚡)"]="Kiểu nút, icon, cỡ icon, độ trong suốt, độ đặc";
  const mk=(k,name,dflt)=>{
   const B=()=>look.fb[k],sym=k==="fab"?"◎":"⚡";
   const pv=h("div",{class:"lmp-fb-pv"}),grid=h("div",{class:"lmp-fb-grid"});
@@ -10956,6 +10956,7 @@ function fbSecBuild(){
  return sec("Nút nổi (◎ và ⚡)","sliders",
   mk("fab","Nút ◎ — mở menu lối tắt","menu"),
   mk("qa","Nút ⚡ — Quick OOC","bolt"),
+  ...(()=>{try{const f=globalThis.__lmpFbsUi;return f?[f()]:[]}catch(e){return[]}})(),
   h("div",{class:"lmp-col lmp-gdgrp"},
    h("p",{class:"lmp-hint2"},"Tô nền cho nút: chọn màu thứ nhất (một màu), thêm màu thứ hai để chuyển sắc."),
    gdKey("btn.fab",{label:"Nền nút ◎",own:true}),
@@ -28020,12 +28021,77 @@ async function qcAlbum(list,cid){
   });b.style.setProperty("--r",((i*37%9)-4)*.6+"deg");return b})));
 }
 
+/* ============================================================================
+   v3.123.36 · KIỂU NÚT NỔI ◎ (menu) và ⚡ (Quick OOC): tròn như bản gốc · mẩu chữ nhật lòi ra từ cạnh màn hình · tem thư (răng cưa, hơi nghiêng).
+   Thêm "độ đặc" (độ đậm của nền nút, icon vẫn rõ) bên cạnh "độ trong suốt" có sẵn. Chỉ một thẻ <style>; một nhịp nhẹ tránh 2 nút đè nhau.
+   ========================================================================== */
+const FBS=(()=>{const v=sget("fbs",null)||{},n=x=>{x=x&&typeof x==="object"?x:{};return{st:["tab","stamp"].includes(x.st)?x.st:"",sd:isNum(x.sd)?clamp(Math.round(x.sd),10,100):100}};return{fab:n(v.fab),qa:n(v.qa)}})();
+let fbsEl=null,fbsT=0;
+function fbsCss(){
+ const H=document.documentElement;
+ for(const k of["fab","qa"]){const a="data-lmp-fbs-"+k;if(FBS[k].st)H.setAttribute(a,FBS[k].st);else H.removeAttribute(a)}
+ const out=[],X=":not(#lmp-x):not(#lmp-y):not(#lmp-z):not(#lmp-w):not(#lmp-v)";
+ /* 2 · mẩu cạnh màn hình */
+ out.push("html[data-lmp-fbs-fab=tab] body .lmp-fab{width:30px!important;height:58px!important;border-radius:16px 0 0 16px!important}"
+  +"html[data-lmp-fbs-fab=tab] body .lmp-fab:not(.is-drag)[data-side=r]{left:auto!important;right:0!important}"
+  +"html[data-lmp-fbs-fab=tab] body .lmp-fab:not(.is-drag)[data-side=l]{left:0!important;right:auto!important;border-radius:0 16px 16px 0!important}"
+  +"html[data-lmp-fbs-fab=tab] body .lmp-fab::after{display:none!important}html[data-lmp-fbs-fab=tab] body .lmp-fab .lmp-fab-ic{scale:.82}"
+  +"html[data-lmp-fbs-fab=tab] body .lmp-fab:hover{transform:none}"
+  +"html[data-lmp-fbs-qa=tab] body .lmp-qa"+X+"{left:0!important}html[data-lmp-fbs-qa=tab] body .lmp-qa-dock{left:0!important}"
+  +"html[data-lmp-fbs-qa=tab] body .lmp-qa-fab{width:30px!important;height:54px!important;border-radius:0 16px 16px 0!important}"
+  +"html[data-lmp-fbs-qa=tab] body .lmp-qa-fab::after{display:none!important}html[data-lmp-fbs-qa=tab] body .lmp-qa-fab svg{scale:.86}"
+  +"html[data-lmp-fbs-qa=tab] body .lmp-qa-panel{margin-left:10px!important}html[data-lmp-fbs-qa=tab] body .lmp-qa-badge{right:-4px!important}");
+ /* 3 · tem thư: mép răng cưa, khung trong nét đứt, nghiêng nhẹ (giấy nền như thiệp) */
+ const stamp=(sel,sz)=>"{width:"+sz+"px!important;height:"+sz+"px!important;border-radius:2px!important;rotate:-4deg;background-color:var(--bg-card,#fffdf7)!important;box-shadow:inset 0 0 0 4px var(--bg-card,#fffdf7),inset 0 0 0 30px rgb(var(--sh,40 60 90) / .06)!important;"
+  +"-webkit-mask:radial-gradient(circle,transparent 2.4px,#000 2.9px) -4px -4px/8px 8px repeat,linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat;"
+  +"mask:radial-gradient(circle,transparent 2.4px,#000 2.9px) -4px -4px/8px 8px repeat,linear-gradient(#000 0 0) center/calc(100% - 7px) calc(100% - 7px) no-repeat}";
+ out.push("html[data-lmp-fbs-fab=stamp] body .lmp-fab"+X+stamp(".lmp-fab",48)
+  +"html[data-lmp-fbs-fab=stamp] body .lmp-fab"+X+"::after{content:'';display:block!important;position:absolute;inset:7px!important;opacity:1!important;border-radius:1px!important;border:1.2px dashed rgb(var(--sh,40 60 90) / .4)!important;transform:none!important}"
+  +"html[data-lmp-fbs-fab=stamp] body .lmp-fab.is-open{rotate:0deg}"
+  +"html[data-lmp-fbs-qa=stamp] body .lmp-qa-fab"+X+stamp(".lmp-qa-fab",40)
+  +"html[data-lmp-fbs-qa=stamp] body .lmp-qa-fab"+X+"::after{content:'';display:block!important;position:absolute;inset:6px!important;opacity:1!important;border-radius:1px!important;border:1.2px dashed rgb(var(--sh,40 60 90) / .4)!important;transform:none!important}"
+  +"html[data-lmp-fbs-qa=stamp] body .lmp-qa.is-open .lmp-qa-fab{rotate:0deg}html[data-lmp-mode=dark][data-lmp-fbs-fab=stamp] body .lmp-fab::after,html[data-lmp-mode=dark][data-lmp-fbs-qa=stamp] body .lmp-qa-fab::after{border-color:rgb(255 255 255 / .35)!important}");
+ /* độ đặc: nền nút trong dần, icon giữ nguyên (không dùng color-mix → chạy cả iOS 15) */
+ const G=(look&&look.gd)||{};
+ for(const[k,sel,d1]of[["fab",".lmp-fab","var(--sky-soft,#e4ecff)"],["qa",".lmp-qa:not(.is-open) .lmp-qa-fab","var(--bg-card,#ffffff)"]]){
+  const sd=FBS[k].sd;if(sd>=100)continue;
+  const g=G["btn."+k]||{},a=sd/100,rg=c=>{const v=bbgRgb(c);return v?"rgb("+v.map(Math.round).join(" ")+" / "+a.toFixed(2)+")":"transparent"};
+  const c1=rg(g.c1||(FBS[k].st==="stamp"?"var(--bg-card,#fffdf7)":d1)),bg=g.c2?"linear-gradient("+(isNum(g.a)?g.a:135)+"deg,"+c1+","+rg(g.c2)+")":c1;
+  out.push("html body "+sel+X+",html body "+sel+X+":hover{background:linear-gradient(152deg,rgb(255 255 255 / "+(a*.35).toFixed(2)+"),transparent 60%),"+bg+"!important;"+(sd<40?"box-shadow:none!important;":"")+"}");
+ }
+ const t=out.join("\n");
+ if(!fbsEl||!fbsEl.isConnected){fbsEl=document.createElement("style");fbsEl.setAttribute("data-lmp","fbs");(document.head||document.documentElement).appendChild(fbsEl)}
+ if(fbsEl.textContent!==t)fbsEl.textContent=t;
+}
+const fbsSave=()=>{sset("fbs",FBS);try{fbsCss()}catch(e){Rt(e)}fbsT=0};
+/* bố cục: nút ◎ cùng cạnh trái và đè lên nút ⚡ → đẩy ◎ lên trên ⚡ (chỉ dời khi đang thật sự đè) */
+function fbsTick(){
+ const n=Date.now();if(n-fbsT<1500)return;fbsT=n;
+ const f=document.querySelector(".lmp-fab"),q=document.querySelector(".lmp-qa-fab");if(!f||!q||f.hidden||f.classList.contains("is-drag"))return;
+ const a=f.getBoundingClientRect(),b=q.getBoundingClientRect();if(!a.width||!b.width)return;
+ if(a.right>b.left-6&&a.left<b.right+6&&a.bottom>b.top-8&&a.top<b.bottom+8){const t=Math.max(8,Math.round(b.top-a.height-14));f.style.setProperty("top",t+"px")}
+}
+/* phần chỉnh trong Studio → Nút nổi (◎ và ⚡) */
+function fbsUi(){
+ const box=h("div",{class:"lmp-col lmp-gdgrp"});
+ const NM={fab:"◎",qa:"⚡"},ST=[["","◯ Tròn tự do"],["tab","▌ Mẩu cạnh màn hình"],["stamp","✉ Tem thư"]];
+ const paint=()=>{box.replaceChildren(
+  h("p",{class:"lmp-hint2"},"Kiểu nút: tròn như bản gốc (◎ kéo đi đâu cũng được, tự bám cạnh) · mẩu chữ nhật lòi ra từ mép màn hình (kéo lên / xuống, đổi cạnh) · tem thư răng cưa nghiêng nhẹ. “Độ đặc” làm nền nút trong dần mà icon vẫn rõ; “Độ trong suốt” ở trên làm mờ cả nút."),
+  ...["fab","qa"].flatMap(k=>[
+   rowSeg("Kiểu nút "+NM[k],ST,()=>FBS[k].st,v=>{FBS[k].st=v;fbsSave();paint()}),
+   rowRange({label:"Độ đặc nút "+NM[k],min:10,max:100,def:100,nullable:false,get:()=>FBS[k].sd,set:v=>{FBS[k].sd=v==null?100:v;fbsSave()},fmt:v=>v+"%"})]));
+  try{rngSync(box)}catch(e){}};
+ paint();return box;
+}
+try{globalThis.__lmpFbsUi=fbsUi}catch(e){}
+
 function nxLoop(){
  if(!inited||document.hidden)return;
  if(document.documentElement.hasAttribute("data-lmp-prune"))return;
  if(LT.on){const n=E();if(n-LT.last<2100)return;LT.last=n}
  try{affTick()}catch(e){Rt(e)}
  try{const c=barsId();if(c!==SB.cid){SB.cid=c;sbRel()}}catch(e){}
+ try{if(FBS.fab.st||FBS.qa.st)fbsTick()}catch(e){}
  try{if(CBG.m)cbgMark()}catch(e){}
  try{fdScan(false)}catch(e){Rt(e)}
  try{dvScan()}catch(e){Rt(e)}
@@ -28299,6 +28365,7 @@ function msUi(){
 try{globalThis.__lmpMs=msHook;globalThis.__lmpMsUi=msUi}catch(e){}
 function nxInit(){
  nxCss();
+ try{fbsCss()}catch(e){Rt(e)}
  try{cbgCss();cbgMark()}catch(e){Rt(e)}
  try{bbgCss()}catch(e){Rt(e)}
  try{btnCss()}catch(e){Rt(e)}
