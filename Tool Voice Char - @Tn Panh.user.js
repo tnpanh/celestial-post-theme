@@ -2,7 +2,7 @@
 // @name         Tool Voice Char - @Tn Panh
 // @author       Tn Panh
 // @namespace    ggpt
-// @version      2.12.0
+// @version      2.19.0
 // @description  Đọc thành tiếng lời thoại Trung, Nhật, Hàn, Anh, Nga, Pháp, Việt trong khung chat Google AI Studio. Chạm vào câu để nghe. Dùng giọng có sẵn trong máy, giọng Fish Audio, hoặc giọng Việt VieNeu
 // @match        https://aistudio.google.com/*
 // @match        https://fish.audio/*
@@ -58,7 +58,7 @@
   }
 
   const FREE = 's3-pro-free', MODELS = { [FREE]: 'Miễn phí', 's3-pro': 'S3 Pro', 'drama-3': 'Drama 3' };
-  const cfg = Object.assign({ auto: false, tale: false, taleTr: false, tts: true, call: true, tel: true, follow: true, hide: true, feel: true, flow: true, pers: true, act: 3, model: FREE, y: 0.27, side: 'right' }, load('cfg', {}));
+  const cfg = Object.assign({ auto: false, tale: false, taleTr: false, tts: true, call: true, tel: true, follow: true, pre: true, hide: true, feel: true, flow: true, pers: true, act: 3, model: FREE, y: 0.27, side: 'right' }, load('cfg', {}));
   if (cfg.paid) cfg.model = 's3-pro'; delete cfg.paid; if (!MODELS[cfg.model]) cfg.model = FREE;
   let key = load('key', '');
   let chats = load('chats', {});            // { idChat: { voices:[{names,lang,id,src}], t } }
@@ -426,6 +426,38 @@ căm ghét pha chút tiếc nuối|bitter hatred, with a trace of regret
 đau lòng nhưng cố bình thản|heartbroken, forcing a calm voice
 giọng nghẹt, vùi mặt|muffled voice
 sụt sịt|sniffling
+hạ tông cuối câu|pitch dropping at the end, final
+nhướn nhẹ cuối câu|slight rising tone at the end
+lướt nhanh cho qua|brushing past it quickly, evasive
+luyến nhẹ, mềm giọng|soft, gliding tone
+đổi ý giữa chừng|changing mind mid-sentence
+nói vọng từ xa|calling from a distance
+hơi say, lơi nhịp|slightly drunk, loose rhythm
+run vì lạnh|shivering from the cold, voice trembling
+xuống nước, cầu hòa|softening, trying to make peace
+im lặng chờ đợi|long-break+waiting for an answer
+cười bật thành tiếng|laughing
+giọng hơi gãy|voice cracking slightly
+lạc tông nhẹ|voice slipping off pitch slightly
+nói nhỏ, kìm nén|speaking very softly, holding back
+giọng khàn nhẹ, mới ngủ dậy|slightly hoarse, soft, just woke up
+mệt rã rời, thiếu hơi|exhausted, short of breath
+bâng khuâng, ngập ngừng|wistful, hesitant
+xót xa, thương cảm|aching with sympathy
+nhấn chậm từng chữ|speaking slowly, stressing each word
+cảnh cáo trầm thấp|low, warning tone
+gồng bình tĩnh|forcing calm, voice tight
+cưng chiều, xuống giọng|doting, voice lowered and soft
+dỗ dành mềm mỏng|coaxing gently, soothing
+trầm thấp, áp sát|low, deep voice, very close
+ghen ngầm, sắc lạnh|quietly jealous, cold edge
+kìm nén rung động|holding back tender feelings, voice slightly unsteady
+ấm lòng bất ngờ|touched, pleasantly surprised
+tỏ ra vô tư để giấu ghen tuông|casual on the surface, jealous underneath
+trêu chọc nhưng ẩn nghiêm túc|teasing, but serious underneath
+cười xòa nhưng đang tự ái|laughing it off, pride stung
+cằn nhằn nhưng đang cưng chiều|grumbling fondly
+cười khẩy, khinh nhẹ|scoffing, slightly contemptuous
 nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normalize('NFC'), v = en.split('+'); LEX.set(k, v); for (const p of k.split(/\s*[,\/]\s*/)) if (p.length > 4 && !LEXP.has(p)) LEXP.set(p, v); }
   const secOf = t => { const m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:s|giây)/i); return m ? Math.min(5, +m[1].replace(',', '.')) : 0; };
   function tagCues(t) {
@@ -463,50 +495,60 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   /* ---------- Tính cách: đọc System instructions ngay trong máy, không gửi đi đâu ----------
      Cùng một cảm xúc nhưng mỗi kiểu người nói ra một khác: người lạnh càng giận càng nói nhỏ, người lém lỉnh buồn vẫn cố đùa. */
   const TYPE = {
-    cold: ['Lạnh, kiệm lời', 'lạnh lùng|lạnh nhạt|lạnh như băng|lãnh đạm|xa cách|ít nói|kiệm lời|trầm lặng|trầm mặc|cao lãnh|kuudere|cold|aloof|distant|stoic|reserved|taciturn|quiet',
+    cold: ['Lạnh, kiệm lời', 'lãnh khốc|cấm dục|mặt (?:than|lạnh|liệt)|(?:ít|hiếm khi|không) (?:biểu cảm|biểu lộ|cười)|băng sơn|núi băng|khó gần|trầm tính|kín đáo|hờ hững|dửng dưng|lạnh lùng|lạnh nhạt|lạnh như băng|lãnh đạm|xa cách|ít nói|kiệm lời|trầm lặng|trầm mặc|cao lãnh|kuudere|cold|aloof|distant|stoic|reserved|taciturn|quiet',
       { base: 'cool and restrained, saying little', anger: 'quiet icy anger, voice dropping instead of rising', sad: 'holding it in, only a slight crack in the voice', love: 'low and quiet, softer than usual but still restrained', shy: 'stiff and curt, hiding embarrassment', joy: 'barely amused, a hint of a smile', fear: 'controlled, tense under the surface', jeal: 'cool on the surface, clearly bothered' }],
-    tsun: ['Ngoài cứng trong mềm', 'tsundere|khẩu thị tâm phi|ngạo kiều|cứng miệng|miệng cứng|ngoài lạnh trong nóng|ngoài cứng trong mềm|(?:bên |bề |vẻ )?ngoài[^.\\n]{0,40}(?:lạnh|cứng|cộc|gai góc|bất cần)[^.\\n]{0,60}(?:trong|thực ra|thật ra)[^.\\n]{0,50}(?:ấm|mềm|dịu|nóng|quan tâm|yếu|tổn thương|tự ti|dịu dàng)|cold outside|soft inside',
+    tsun: ['Ngoài cứng trong mềm', 'khẩu xà tâm phật|khẩu thị|miệng (?:độc|chê|cãi|nói không|nói ghét|mắng|dữ)|độc mồm|mồm độc|dao găm[^.\n]{0,12}đậu (?:phụ|hũ)|sĩ diện|ngoài mặt[^.\n]{0,40}(?:nhưng|mà) (?:trong|thật|lòng)|tsundere|khẩu thị tâm phi|ngạo kiều|cứng miệng|miệng cứng|ngoài lạnh trong nóng|ngoài cứng trong mềm|(?:bên |bề |vẻ )?ngoài[^.\\n]{0,40}(?:lạnh|cứng|cộc|gai góc|bất cần)[^.\\n]{0,60}(?:trong|thực ra|thật ra)[^.\\n]{0,50}(?:ấm|mềm|dịu|nóng|quan tâm|yếu|tổn thương|tự ti|dịu dàng)|cold outside|soft inside',
       { base: 'gruff and dismissive, caring underneath', anger: 'irritated, but hurt underneath', sad: 'acting tough, voice almost cracking', love: 'grumbling to hide how much they care', shy: 'flustered, snapping back', joy: 'pleased but pretending not to be', fear: 'scolding out of worry', jeal: 'annoyed, pretending not to be jealous' }],
-    gentle: ['Dịu dàng', 'dịu dàng|ôn nhu|ôn hòa|hiền(?: lành| dịu| hậu)?|ấm áp|nhẹ nhàng|chu đáo|ân cần|gentle|kind|warm|caring|soft-?hearted|tender',
+    gentle: ['Dịu dàng', 'sủng (?:thê|vợ|user|nịch)?|cưng chiều|chiều chuộng|thê nô|(?:nghe lời|sợ|cưng|yêu|thương) vợ|tinh tế|biết lắng nghe|ga lăng|tâm lý|bao dung|nhân hậu|tốt bụng|quan tâm chăm sóc|dịu dàng|ôn nhu|ôn hòa|hiền(?: lành| dịu| hậu)?|ấm áp|nhẹ nhàng|chu đáo|ân cần|gentle|kind|warm|caring|soft-?hearted|tender',
       { base: 'soft and warm, unhurried', anger: 'hurt more than angry, voice still low', sad: 'soft, smiling through the sadness', love: 'very tender, close and quiet', shy: 'softly embarrassed, a small laugh in the voice', joy: 'warm, smiling while speaking', fear: 'worried, gently reassuring', jeal: 'quietly hurt, trying to be understanding' }],
-    shy: ['Nhút nhát', 'nhút nhát|rụt rè|hay ngượng|dễ ngượng|dễ đỏ mặt|hay đỏ mặt|e thẹn|hướng nội|shy|timid|introvert(?:ed)?|bashful',
+    shy: ['Nhút nhát', 'sợ xã hội|sợ giao tiếp|ngại (?:giao tiếp|ngùng|đám đông)|(?:chưa|không) (?:từng|có kinh nghiệm)[^.\n]{0,8}yêu|thuần tình|thẹn thùng|hay ngại|ngại ngùng|nói lắp|nhút nhát|rụt rè|hay ngượng|dễ ngượng|dễ đỏ mặt|hay đỏ mặt|e thẹn|hướng nội|shy|timid|introvert(?:ed)?|bashful',
       { base: 'soft-spoken, a little unsure', anger: 'upset, voice shaking, not used to arguing', sad: 'small voice, trying not to cry', love: 'shyly tender, almost whispering', shy: 'flustered, stumbling slightly', joy: 'shyly happy', fear: 'scared, small voice', jeal: 'quietly insecure' }],
-    playful: ['Tinh nghịch', 'tinh nghịch|nghịch ngợm|lém lỉnh|láu cá|(?:thích|hay) (?:trêu|đùa|chọc)|hài hước|lầy lội|cợt nhả|dẻo miệng|playful|teasing|mischievous|flirt(?:y|atious)|witty',
+    playful: ['Tinh nghịch', 'lưu manh|vô sỉ|mặt dày|dẻo mồm|ghẹo|thả thính|trà xanh|phong lưu|đào hoa|đa tình|sát gái|badboy|bad boy|trap boy|lăng nhăng|lầy|tếu|gian manh|cà khịa|hóm hỉnh|dí dỏm|tinh nghịch|nghịch ngợm|lém lỉnh|láu cá|(?:thích|hay) (?:trêu|đùa|chọc)|hài hước|lầy lội|cợt nhả|dẻo miệng|playful|teasing|mischievous|flirt(?:y|atious)|witty',
       { base: 'light and teasing, lively rhythm', anger: 'the smile gone, suddenly serious', sad: 'laughing it off, hurt underneath', love: 'playful, but sincere underneath', shy: 'joking to cover embarrassment', joy: 'bright and teasing, about to laugh', fear: 'forced lightness, nervous', jeal: 'teasing, with a real edge' }],
-    arrogant: ['Kiêu ngạo', 'kiêu ngạo|cao ngạo|ngạo mạn|tự phụ|kiêu căng|kiêu kỳ|tự cao|arrogant|haughty|cocky|prideful',
+    arrogant: ['Kiêu ngạo', 'bá đạo|tổng tài|độc đoán|gia trưởng|ngông nghênh|ngông|coi trời bằng vung|(?:tự luyến|ái kỷ)|công tử|thiếu gia|đại tiểu thư|nữ vương|(?:thích|hay|quen) ra lệnh|áp đảo|thống trị|cao cao tại thượng|dominant|ceo|bossy|kiêu ngạo|cao ngạo|ngạo mạn|tự phụ|kiêu căng|kiêu kỳ|tự cao|arrogant|haughty|cocky|prideful',
       { base: 'confident, relaxed, slightly condescending', anger: 'cutting and superior, controlled', sad: 'pride cracking, voice lower', love: 'proud, reluctantly tender', shy: 'flustered, still trying to sound superior', joy: 'smug and amused', fear: 'refusing to show fear', jeal: 'possessive and mocking' }],
-    energetic: ['Năng động', 'năng động|hoạt bát|vui vẻ|sôi nổi|nhiệt huyết|hoạt ngôn|tăng động|cheerful|energetic|bubbly|outgoing|lively',
+    energetic: ['Năng động', 'mặt trời nhỏ|nhiệt tình|hòa đồng|hoà đồng|nói nhiều|lắm (?:lời|mồm)|lạc quan|tươi (?:sáng|vui)|hướng ngoại|tăng động|trẻ trung|sunshine|extrovert(?:ed)?|optimistic|năng động|hoạt bát|vui vẻ|sôi nổi|nhiệt huyết|hoạt ngôn|tăng động|cheerful|energetic|bubbly|outgoing|lively',
       { base: 'bright and lively, quick rhythm', anger: 'loud, openly upset', sad: 'energy gone, voice small', love: 'openly affectionate, excited', shy: 'talking too fast from embarrassment', joy: 'bursting with excitement', fear: 'panicked, talking fast', jeal: 'openly sulking' }],
-    calm: ['Trầm, chững chạc', 'điềm tĩnh|điềm đạm|trầm ổn|trầm tĩnh|chững chạc|trưởng thành|bình tĩnh|lý trí|calm|composed|mature|rational|level-headed',
+    calm: ['Trầm, chững chạc', 'ổn trọng|thành thục|đáng tin(?: cậy)?|(?:luôn |biết |hay )?tính toán trước|sắc sảo|đĩnh đạc|từng trải|chín chắn|kiên nhẫn|học bá|tri thức|intelligent|patient|wise|điềm tĩnh|điềm đạm|trầm ổn|trầm tĩnh|chững chạc|trưởng thành|bình tĩnh|lý trí|calm|composed|mature|rational|level-headed',
       { base: 'calm and composed, unhurried', anger: 'calm but dangerous, every word measured', sad: 'heavy and quiet, still composed', love: 'deep warmth, patient', shy: 'slightly caught off guard, a brief pause', joy: 'quiet, warm amusement', fear: 'steady, with concern in the voice', jeal: 'calm, but firmer than usual' }],
-    clingy: ['Hay làm nũng', 'bám người|dính người|dính lấy|làm nũng|nhõng nhẽo|nũng nịu|mè nheo|cún con|clingy|needy|puppy',
+    clingy: ['Hay làm nũng', 'bám dính|dính như sam|hay tủi thân|thích được (?:khen|dỗ|ôm|cưng)|niên hạ|cún (?:lớn|bự|nhỏ)|golden retriever|hay đòi|mít ướt|hay khóc|bám người|dính người|dính lấy|làm nũng|nhõng nhẽo|nũng nịu|mè nheo|cún con|clingy|needy|puppy',
       { base: 'soft and clingy, drawn-out endings', anger: 'whiny and upset', sad: 'pitiful and sniffly, wanting comfort', love: 'melting, clinging, affectionate', shy: 'shyly begging for attention', joy: 'giddy and affectionate', fear: 'scared, clinging', jeal: 'pouting, whining' }],
-    gruff: ['Cộc cằn', 'cộc cằn|cọc cằn|cục cằn|cục súc|thô lỗ|cộc lốc|nóng tính|nóng nảy|hung dữ|gruff|blunt|brash|hot-?tempered|short-?tempered',
+    gruff: ['Cộc cằn', 'giang hồ|đại ca|thô bạo|bạo lực|bộc trực|thẳng tính|thẳng như ruột ngựa|cộc tính|lỗ mãng|hổ báo|côn đồ|xã hội đen|mafia|dễ nổi (?:nóng|điên)|violent|aggressive|cộc cằn|cọc cằn|cục cằn|cục súc|thô lỗ|cộc lốc|nóng tính|nóng nảy|hung dữ|gruff|blunt|brash|hot-?tempered|short-?tempered',
       { base: 'blunt and rough, clipped sentences', anger: 'rough, barking anger', sad: 'rough voice, swallowing the lump in the throat', love: 'awkwardly gentle, rough voice softened', shy: 'gruff, embarrassed', joy: 'a rough chuckle in the voice', fear: 'harsh from worry', jeal: 'rough, clearly jealous' }],
-    obsess: ['Chiếm hữu', 'chiếm hữu|cố chấp|cuồng si|ám ảnh|bệnh kiều|yandere|possessive|obsess(?:ed|ive)',
+    obsess: ['Chiếm hữu', 'điên cuồng|điên phê|điên tình|(?<!mất |khó |không |tự |biết )kiểm soát(?! (?:bản thân|cảm xúc|được))|khống chế|ghen tuông|hay ghen|bệnh hoạn|lụy tình|luỵ tình|si tình|cố chấp|giam (?:cầm|giữ)|độc chiếm|controlling|jealous|chiếm hữu|cố chấp|cuồng si|ám ảnh|bệnh kiều|yandere|possessive|obsess(?:ed|ive)',
       { base: 'low, intense, very close', anger: 'dangerously soft and controlled', sad: 'desperate, pleading quietly', love: 'intense, overwhelming tenderness', shy: 'hushed, fixated', joy: 'soft and satisfied', fear: 'terrified of losing them', jeal: 'soft voice with a threatening undertone' }],
-    gloomy: ['Trầm buồn', 'u uất|u ám|u buồn|đa sầu|bi quan|tự ti|mặc cảm|melanchol(?:y|ic)|gloomy|pessimistic|insecure',
+    gloomy: ['Trầm buồn', 'âm trầm|cô độc|cô đơn|khép kín|nội tâm|(?:suy nghĩ )?tiêu cực|(?:từng|mang|chịu|đầy|nhiều) tổn thương|tổn thương (?:quá khứ|tâm lý)|trầm cảm|đa cảm|nhạy cảm|depress(?:ed|ive)|lonely|traumatized|u uất|u ám|u buồn|đa sầu|bi quan|tự ti|mặc cảm|melanchol(?:y|ic)|gloomy|pessimistic|insecure',
       { base: 'quiet and melancholic, low energy', anger: 'tired anger, more hurt than loud', sad: 'hollow and quiet', love: 'fragile tenderness, afraid to hope', shy: 'withdrawn, almost inaudible', joy: 'a small, surprised happiness', fear: 'anxious, voice thin', jeal: 'resigned, quietly hurt' }],
-    manip: ['Êm dịu mà nguy hiểm', 'thao túng|xảo quyệt|mưu mô|nham hiểm|thâm trầm|bụng dạ khó lường|manipulative|cunning|scheming|sly',
+    manip: ['Êm dịu mà nguy hiểm', 'phúc hắc|bụng đen|đen bụng|tâm cơ|tính kế|giả (?:nai|tạo|vờ (?:đáng thương|yếu|ngây|hiền))|hai mặt|(?:ngoài|mặt) hiền[^.\n]{0,20}(?:trong|lòng) (?:gian|ác|độc)|tiếu lý tàng đao|cáo già|gian xảo|gian manh|thâm hiểm|two-faced|calculating|thao túng|xảo quyệt|mưu mô|nham hiểm|thâm trầm|bụng dạ khó lường|manipulative|cunning|scheming|sly',
       { base: 'soft, polite, unsettlingly calm', anger: 'gentle voice, quiet menace', sad: 'soft and wounded, a little too perfect', love: 'velvety, slow, drawing them in', shy: 'a brief pause, then a smooth smile', joy: 'a soft chuckle, amused at them', fear: 'smooth calm, thinking fast', jeal: 'sweet voice with a blade underneath' }],
-    rebel: ['Bất cần', 'bất cần|nổi loạn|ngang tàng|ngông cuồng|liều lĩnh|phóng túng|bất trị|rebellious|reckless|careless attitude|delinquent',
+    rebel: ['Bất cần', 'ngỗ nghịch|cá biệt|đầu gấu|học sinh hư|bụi đời|bướng(?: bỉnh)?|cứng đầu|ương (?:bướng|ngạnh)|không sợ trời|phá phách|stubborn|bad girl|bất cần|nổi loạn|ngang tàng|ngông cuồng|liều lĩnh|phóng túng|bất trị|rebellious|reckless|careless attitude|delinquent',
       { base: 'careless, lazy endings, a rough edge', anger: 'daring them, voice rising with a scoff', sad: 'shrugging it off, voice rough', love: 'offhand, but suddenly honest', shy: 'scoffing to cover embarrassment', joy: 'a crooked grin in the voice', fear: 'laughing it off, tense', jeal: 'scoffing, clearly bothered' }],
-    dreamy: ['Mộng mơ', 'mộng mơ|mơ mộng|lãng đãng|nghệ sĩ|u hoài|hay mơ màng|dreamy|whimsical|artistic soul',
+    dreamy: ['Mộng mơ', 'lãng mạn|thơ (?:mộng|thẩn)|bay bổng|hay mơ|romantic|poetic|mộng mơ|mơ mộng|lãng đãng|nghệ sĩ|u hoài|hay mơ màng|dreamy|whimsical|artistic soul',
       { base: 'breathy, drifting, looking far away', anger: 'hurt and quiet, breath uneven', sad: 'airy and distant, fading out', love: 'soft wonder, almost murmuring', shy: 'drifting off mid-sentence', joy: 'light, full of wonder', fear: 'breathless, voice floating', jeal: 'quiet, looking away' }],
-    naive: ['Ngây thơ', 'ngây thơ|trong sáng|hồn nhiên|ngây ngô|khờ khạo|đơn thuần|innocent|naive|pure-?hearted',
+    naive: ['Ngây thơ', 'ngốc nghếch|ngốc|khờ|hậu đậu|đáng yêu|dễ thương|trẻ con|vô tư|thật thà|clumsy|childish|cute|ngây thơ|trong sáng|hồn nhiên|ngây ngô|khờ khạo|đơn thuần|innocent|naive|pure-?hearted',
       { base: 'bright, open, sincere', anger: 'upset and confused, voice high', sad: 'honest tears, not hiding it', love: 'open and earnest, a little breathless', shy: 'stumbling over words, sincere', joy: 'genuinely delighted', fear: 'startled, small voice', jeal: 'confused and hurt, asking honestly' }],
-    elder: ['Già dặn, minh triết', 'già nua|lão luyện|cao tuổi|minh triết|bô lão|lão nhân|elderly|wise old|aged',
+    elder: ['Già dặn, minh triết', 'trưởng lão|lão gia|đạo mạo|hiền triết|già nua|lão luyện|cao tuổi|minh triết|bô lão|lão nhân|elderly|wise old|aged',
       { base: 'aged, dry and warm, pausing for breath', anger: 'low, stern, disappointed', sad: 'weathered voice, quiet acceptance', love: 'fond and slow, a smile in the breath', shy: 'a dry little cough, amused', joy: 'a soft, wheezy chuckle', fear: 'grave and slow', jeal: 'dry, knowing' }],
-    numb: ['Kiệt sức, tê liệt', 'kiệt quệ|mất kết nối|tê liệt cảm xúc|chai sạn|vô hồn|burn-?out|numb|exhausted soul',
+    numb: ['Kiệt sức, tê liệt', 'vô cảm|mất cảm xúc|chán đời|chán chường|kiệt sức|tuyệt vọng|emotionless|apathetic|kiệt quệ|mất kết nối|tê liệt cảm xúc|chai sạn|vô hồn|burn-?out|numb|exhausted soul',
       { base: 'flat, drained, slow to answer', anger: 'too tired to be angry, flat', sad: 'empty, no strength left to cry', love: 'faint warmth through exhaustion', shy: 'a slow, blank pause', joy: 'a weak, surprised smile', fear: 'dull voice, breath shallow', jeal: 'flat, looking away' }],
-    anxious: ['Lo âu', 'hay lo|lo âu|căng thẳng thường trực|bồn chồn|hoang tưởng|đa nghi|anxious|nervous|paranoid|high-strung',
+    sultry: ['Quyến rũ', 'quyến rũ|gợi cảm|lả lơi|mê hoặc|gợi tình|yêu nghiệt|yêu mị|ma mị|phong tình|seductive|sultry|alluring|sensual',
+      { base: 'low and velvety, lingering on the last words', anger: 'smooth voice turning cold', sad: 'a faint smile over the hurt, voice low', love: 'breathy and close, savoring each word', shy: 'caught off guard, a soft surprised laugh', joy: 'a slow, pleased smile in the voice', fear: 'the smoothness slipping, breath tight', jeal: 'silky, with a possessive edge' }],
+    fiery: ['Đanh đá', 'đanh đá|chanh chua|chua ngoa|ghê gớm|sắc mồm|mồm mép|chị đại|cá tính|đáo để|feisty|sassy|sharp-tongued|fierce',
+      { base: 'sharp and quick, chin up', anger: 'biting, words coming fast and hard', sad: 'swallowing it down, voice tight and proud', love: 'scolding, but the voice melts at the end', shy: 'snapping to hide a blush', joy: 'a loud, unguarded laugh in the voice', fear: 'sharp from panic, refusing to back down', jeal: 'cutting and sarcastic, clearly stung' }],
+    strict: ['Nghiêm khắc', 'nghiêm khắc|nghiêm nghị|kỷ luật|kỉ luật|quy củ|nguyên tắc|khuôn phép|quân nhân|quân đội|tướng quân|cảnh sát|khắt khe|strict|disciplined|stern|military',
+      { base: 'firm and clipped, every word clear', anger: 'stern, cold authority, no need to raise the voice', sad: 'stiff, voice kept steady by force', love: 'firm voice softening at the edges', shy: 'clearing the throat, formal to hide it', joy: 'a restrained, approving warmth', fear: 'short commands, tension underneath', jeal: 'formal and cold, asking pointed questions' }],
+    noble: ['Quý phái, chính trực', 'quý phái|quý tộc|cao quý|lịch thiệp|lịch lãm|nho nhã|thanh lịch|tao nhã|quân tử|chính trực|ngay thẳng|trượng nghĩa|chính nghĩa|hiệp nghĩa|elegant|noble|refined|gentlemanly|righteous|honorable',
+      { base: 'polished and courteous, even pace', anger: 'polite words, steel underneath', sad: 'dignified, voice dimming', love: 'sincere and respectful, quietly tender', shy: 'composed, then a small pause', joy: 'warm, graceful amusement', fear: 'steady for the other person, concern showing', jeal: 'perfectly polite, a little too polite' }],
+    lazy: ['Lười biếng', 'lười(?: biếng| nhác)?|uể oải|sao cũng được|thích ngủ|mê ngủ|buồn ngủ suốt|chậm chạp|tùy tiện|lazy|laid-?back|easygoing|sleepyhead',
+      { base: 'lazy drawl, half awake', anger: 'low and flat, suddenly fully awake', sad: 'mumbling, turning away', love: 'drowsy warmth, voice rough and close', shy: 'mumbling into the pillow', joy: 'a slow, lazy chuckle', fear: 'the drawl gone, words quick', jeal: 'pretending not to care, a beat too late' }],
+    anxious: ['Lo âu', 'thiếu (?:cảm giác )?an toàn|bất an|hay (?:suy diễn|nghĩ nhiều|hoảng)|overthink(?:ing|er)?|nhát gan|dễ hoảng|insecure attachment|hay lo|lo âu|căng thẳng thường trực|bồn chồn|hoang tưởng|đa nghi|anxious|nervous|paranoid|high-strung',
       { base: 'tense, uneven rhythm, shallow breath', anger: 'snapping from nerves', sad: 'spiraling, breath catching', love: 'clinging to every word, afraid to lose it', shy: 'overexplaining, too fast', joy: 'relieved but still jittery', fear: 'rushed whisper, words tripping', jeal: 'anxious questions, voice tight' }]
   };
   for (const t of Object.values(TYPE)) t[1] = new RegExp(`(?<![\\p{L}])(?:${t[1]})(?![\\p{L}])`, 'giu');
   const KIND = [['jeal', /jealous|possessive|sulking/], ['anger', /angry|anger|threat|impatient|clenched/], ['love', /tender|loving|warm, reassuring|coaxing|longing|seductive/], ['shy', /shy|awkward|hesitant|tentative|pretending/], ['fear', /frightened|worried/], ['sad', /sad|crying|tears|fragile|resigned|bitter|guilty/], ['joy', /delighted|teasing|relieved|proud|smiling/]];
   const TEX = [['low, deep voice', /giọng[^.\n]{0,25}trầm|trầm khàn|deep voice|low voice|voice[^.\n]{0,20}(?:deep|low)/iu], ['hoarse, husky voice', /khàn|husky|raspy|hoarse/iu], ['clear, bright voice', /trong trẻo|trong veo|clear voice|bright voice/iu], ['soft, light voice', /giọng[^.\n]{0,25}(?:mềm|nhẹ|ngọt)|soft voice|gentle voice/iu], ['speaking slowly', /nói chậm|chậm rãi|speaks slowly|drawl/iu], ['speaking fast', /nói nhanh|liến thoắng|speaks fast|talks fast/iu]];
   const RX_NAME = /^[\s#*\-•>|]*(?:Tên(?: nhân vật| đầy đủ| thật| gọi)?|Họ (?:và )?tên|Nhân vật(?: chính)?|Character(?: name)?|Full name|Name|\{\{char\}\})[\s*]*[:：=][\s*]*(.{1,80})$/iu;
-  const OURS = [/# THOẠI TIẾNG MẸ ĐẺ[\s\S]*?(?:Không giải thích về cách ghi này\.|$)/, /^\s*[+*-]\s*Nhân vật [^\n]*->[^\n]*/gm, /# ĐẠO DIỄN GIỌNG NÓI[\s\S]*?(?:Không giải thích về các chỉ dẫn này\.|$)/, /# DIỄN GIỌNG[\s\S]*?(?:Ví dụ: "\[hít[^\n]*|$)/, /\[(?:kho )?giọng\s*[:|][^\]]*\]/gi, /Các dòng \[giọng[^\n]*/g];
+  const OURS = [/# THOẠI TIẾNG MẸ ĐẺ[\s\S]*?(?:Không giải thích về cách ghi này\.|$)/, /^\s*[+*-]\s*Nhân vật [^\n]*->[^\n]*/gm, /# ĐẠO DIỄN GIỌNG NÓI[\s\S]*?(?:Không giải thích (?:hay nhắc gì )?về (?:các|bộ) chỉ dẫn này[^\n]*|(?=\n# )|$)/, /# DIỄN GIỌNG[\s\S]*?(?:Ví dụ: "\[hít[^\n]*|$)/, /\[(?:kho )?giọng\s*[:|][^\]]*\]/gi, /Các dòng \[giọng[^\n]*/g];
   const cutUser = t => { const o = []; let off = false; for (const x of t.split('\n')) { if (/^\s*(?:#|\*\*|\[|<|【)/.test(x)) off = /(?:^|[^\p{L}])(?:\{\{user\}\}|user|người dùng|người chơi)(?![\p{L}])/iu.test(x) && !/\{\{char\}\}|char|quan hệ|với/iu.test(x); if (!off) o.push(x); } return o.join('\n'); };
   function readType(t) {
     const sc = {}, tex = []; let boost = 0;
@@ -525,7 +567,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   }
   // Prompt đã có luật ghi thoại song ngữ, hoặc đã có sẵn câu ngoại ngữ kèm bản dịch chưa
   function hasNative(raw) {
-    if (raw.includes('# THOẠI TIẾNG MẸ ĐẺ')) return true; let t = raw.normalize('NFC'); for (const x of OURS.slice(2)) t = t.replace(x, ' ');
+    if (raw.includes('# THOẠI TIẾNG MẸ ĐẺ') || /# ĐẠO DIỄN GIỌNG NÓI[\s\S]{0,900}viết bằng tiếng mẹ đẻ/.test(raw.normalize('NFC'))) return true; let t = raw.normalize('NFC'); for (const x of OURS.slice(2)) t = t.replace(x, ' ');
     return /song ngữ|tiếng mẹ đẻ|thoại gốc|ngôn ngữ gốc|bilingual|native language|mother tongue|(?:kèm|thêm|có) (?:bản )?dịch|bản dịch (?:tiếng việt|bên|trong|ở|đặt)/iu.test(t) || /["“「][^"”」\n]*[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af\u0400-\u04ff][^"”」\n]*["”」]\s*[（(][^）)\n]*[ăâđêôơưạảấầẩậắằặẻẽẹếềểệỉịọỏốồổộớờởợụủứừửựỳỵỷỹ]/iu.test(t);
   }
   let sysKey = '', sysText = '', pers = load('pers', {});     // { idChat: { names, p: { tên: { t, tex } } } }
@@ -538,13 +580,14 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     for (const v of vs) if (!v.names.some(n => p[norm(n)])) { const about = lines.filter((x, i) => { const y = norm(x + ' ' + (/^\s*(?:[-*•]|\s)/.test(x) ? lines[i - 1] || '' : '')); return v.names.some(n => nameRx(n).test(y)); }).join('\n'); put(v.names, vs.length === 1 && defs.length < 2 ? whole : readType(about)); }
     pers = load('pers', {}); pers[cid] = { names: defs.map(d => d.ns).slice(0, 12), p, bi: hasNative(raw), t: Date.now() }; const ks = Object.keys(pers); if (ks.length > 120) ks.sort((a, b) => pers[a].t - pers[b].t).slice(0, ks.length - 120).forEach(x => delete pers[x]); save('pers', pers); if (view === 'home' || view === 'dir') renderSheet();
   }
+  const homeOf = new WeakMap(); let guests = load('guests', {});   // hồ sơ char do Tool Chat & Call gửi sang
   const typeOf = st => Object.keys(STYLE_TYPE).find(k => (st || '').startsWith(k));
   // Người dùng chọn tay thì theo người dùng, không thì theo prompt
   function personaOf(v) {
     if (!v || !cfg.pers) return null; const k = typeOf(v.base || v.style); if (k) return { t: [STYLE_TYPE[k]], tex: [] };
-    const p = pers[cid]?.p; if (!p) return null; for (const n of v.names) if (p[norm(n)]) return p[norm(n)]; return null;
+    const p = (homeOf.get(v) && pers[homeOf.get(v)] || pers[cid])?.p; for (const n of v.names) if (p?.[norm(n)]) return p[norm(n)]; for (const n of v.names) if (guests[norm(n)]) return guests[norm(n)]; return null;
   }
-  const baseOf = v => { const p = personaOf(v); return p ? [p.tex[0], p.t[0] && TYPE[p.t[0]][2].base].filter(Boolean).join(', ') : ''; };
+  const baseOf = v => { const p = personaOf(v); return p ? [p.tex[0], p.t[0] && TYPE[p.t[0]][2].base, p.t[1] && !p.tex[0] && 'with ' + TYPE[p.t[1]][2].base.split(',')[0] + ' moments'].filter(Boolean).join(', ') : ''; };
   // Đổi cảm xúc chung chung thành cách riêng của nhân vật
   function inChar(c, v) {
     const p = personaOf(v); if (!p?.t[0]) return c; const all = c.join(', '), kind = KIND.find(k => k[1].test(all))?.[0]; if (!kind) return c;
@@ -576,15 +619,16 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   };
   const TO_KIND = { beg: 'sad', sorry: 'sad', hurt: 'sad', sad: 'sad', fear: 'fear', anger: 'anger', jeal: 'jeal', love: 'love', joy: 'joy' };
   const TEARY = /crying|tears|trembling|pleading|frightened|fragile|guilty|sad|out of breath/, BREAKS = { beg: 1, sorry: 1, fear: 1, hurt: 1, sad: 1, jeal: 1 };
+  const WEEP = /crying|tears|sobbing|trembling|pleading|fragile|out of breath/;
   // Không khí cả cảnh: lời dẫn trong lượt này, tính tới câu đang đọc, có nhiều nước mắt hay không
-  function sceneTears(l) { const all = linesOf(l.turn); let t = ''; for (let k = Math.max(0, l.i - 5); k <= l.i; k++) if (!t.includes(all[k].nar)) t += ' ' + all[k].nar; return hits(t).filter(x => (x.g === 'mood' || x.g === 'tone' || x.g === 'lead') && (TEARY.test(x.c) || x.c === 'sobbing')).length; }
+  function sceneTears(l) { if (!l.turn) return l.wet || 0; const all = linesOf(l.turn); let t = ''; for (let k = Math.max(0, l.i - 5); k <= l.i; k++) if (!t.includes(all[k].nar)) t += ' ' + all[k].nar; return hits(t).filter(x => (x.g === 'mood' || x.g === 'tone' || x.g === 'lead') && WEEP.test(x.c)).length; }
   function sayOf(l) { const x = (l.tr || '') + ' \n ' + l.text; for (const [k, rx] of SAY) if (rx.test(x)) return k; return ''; }
   // { k: kiểu, lv: 0 vừa | 1 đậm }; null nếu câu bình thường
   function dramaOf(l, kind) {
     if (cfg.act < 2 || !cfg.feel) return null; let k = sayOf(l); const near = scanFeel(l.nar || '', 'end'), nearC = [near.mood?.[0], near.tone?.[0], near.lead?.[0]].filter(Boolean).map(x => x.c).join();
     if (kind && k && TO_KIND[k] !== kind && !(BREAKS[k] && /sad|fear|shy|jeal|love/.test(kind))) k = '';         // lời dẫn nói rõ khác thì theo lời dẫn
     if (!k && (kind === 'sad' || kind === 'fear')) k = kind; if (!k) return null;
-    let n = 0; if (TEARY.test(nearC) || /sobbing/.test(nearC)) n += 2; const sc = sceneTears(l); if (sc) n += sc > 1 ? 2 : 1; if (/…|\.\.\.|——/.test(l.text)) n++; if (/extremely/.test(nearC)) n++; if (k === 'anger' && (/[！!]/.test(l.text) || /shout|angry/.test(nearC + (near.vol?.[0].c || '')))) n += 2; if (k === 'joy' && /laugh|chuckl/.test(nearC)) n += 2;
+    let n = 0; if (WEEP.test(nearC)) n += 2; const sc = sceneTears(l); if (sc) n += sc > 1 ? 2 : 1; if (/…|\.\.\.|——/.test(l.text)) n++; if (/extremely/.test(nearC)) n++; if (k === 'anger' && (/[！!]/.test(l.text) || /shout|angry/.test(nearC + (near.vol?.[0].c || '')))) n += 2; if (k === 'joy' && /laugh|chuckl/.test(nearC)) n += 2;
     return { k, lv: cfg.act === 3 && n >= 2 ? 1 : 0 };
   }
   /* Khi vỡ òa, người thật nói từng mẩu ngắn, hít hoặc nấc giữa chừng, cuối câu tắt dần.
@@ -607,7 +651,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     if (dr) { const p = personaOf(v)?.t[0], own = p && TYPE[p][2][TO_KIND[dr.k]], vol = f.vol?.[0].c; c = [vol, dr.lv ? PLAY[dr.k][1] + (BREAKS[dr.k] && /cold|calm|arrogant|tsun|gruff/.test(p) ? ', composure gone' : '') : own || PLAY[dr.k][0]].filter(Boolean); }
     let carried = '';
     // Lời dẫn không nói gì thêm: giữ tâm trạng câu trước của cùng nhân vật trong lượt này
-    if (!felt && !dr && !f.lead && l.i > 0 && depth < 2) { const all = linesOf(l.turn), p = all[l.i - 1]; if (p && !all.some(q => q.ai) && between(p, l) <= 170 && voiceOf(p) === voiceOf(l)) { const k = actOf(p, v, depth + 1).keep; if (k) { c.length = 0; c.push(k); carried = k; } } }
+    if (l.turn && !felt && !dr && !f.lead && l.i > 0 && depth < 2) { const all = linesOf(l.turn), p = all[l.i - 1]; if (p && !all.some(q => q.ai) && between(p, l) <= 170 && voiceOf(p) === voiceOf(l)) { const k = actOf(p, v, depth + 1).keep; if (k) { c.length = 0; c.push(k); carried = k; } } }
     if (!c.length && !f.lead) { if (/[！!]$/.test(l.text)) c.push('with strong emotion'); else if (/…|\.\.\./.test(l.text)) c.push('hesitant, emotional'); }
     const lead = f.lead?.[0].c; if (/laugh|chuckl/.test(lead)) c.splice(0, 9, ...c.filter(q => q !== SMILE)); const main = c.join(', '); let t = l.text; const weep = dr && dr.lv && BREAKS[dr.k] && !isVN(v?.id);
     // Cảm xúc đổi giữa chừng: lời dẫn trước và sau câu thoại nói hai tâm trạng khác nhau
@@ -621,7 +665,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   /* ---------- Khung chat ---------- */
   const SKIP = 'ms-thought-chunk,ms-thought-panel,ms-thought-block,.author-label,button,mat-icon,.material-symbols-outlined,pre,code,rt,rp,textarea,input,script,style,ms-chat-turn-options,.error-message,[data-lmp]';
   const BLOCK = 'p,li,blockquote,h1,h2,h3,h4,h5,h6,td,th,dd,dt';
-  const turns = () => [...D.querySelectorAll('ms-chat-turn:not([data-ggmsg])')];   // lượt nhắn riêng của Char Nhắn Trước không phải truyện
+  const turns = () => [...D.getElementsByTagName('ms-chat-turn')].filter(t => !t.hasAttribute('data-ggmsg'));   // lượt nhắn riêng của Char Nhắn Trước không phải truyện
   const shown = el => el.getClientRects().length > 0;
   const isUser = t => !!t.querySelector('.chat-turn-container.user,[data-turn-role="User" i]') || !!t.closest('[data-turn-role="User" i]');
   const running = () => !!D.querySelector('ms-run-button .stoppable, button.run-button.stoppable, .stoppable, ms-run-button button[aria-label*="Stop" i], ms-run-button button[aria-label*="Dừng" i]');
@@ -658,8 +702,13 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     }
     return o;
   }
+  const viPart = x => { x = x && !rxAny.test(x) ? cleanVi(String(x)) : ''; return /\p{L}/u.test(x) ? x : ''; };
   const hintNow = () => { const h = new Set(voices().map(v => v.lang).filter(x => x === 'en' || x === 'fr')); h.vi = voices().some(v => v.lang === 'vi'); return h; };
+  const cueMem = new WeakMap();
   function hideCues(turn) {
+    const hs = [...hintNow()].join(), now = hs + turn.textContent; if (cueMem.get(turn) === now) return; hideCues1(turn); cueMem.set(turn, hs + turn.textContent);
+  }
+  function hideCues1(turn) {
     if (!/[\[［【]/.test(turn.textContent)) return; const hint = hintNow();
     for (const b of blocks(turn, SKIP)) {
       if (!/[\[［【]/.test(b.str)) continue; const cuts = cueSpans(b, findLines(b.str, hint)).map(([x, y]) => [x, y + b.str.slice(y).match(/^[ \u00a0]*/)[0].length]); if (!cuts.length) continue;
@@ -687,9 +736,14 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
       const stop = fs[n + 1]?.a ?? b.str.length; nar = nar.split(/(?<=[.!?…])\s+/).slice(-2).join(' ').slice(-220);
       lines.push({ ...l, bi: i, nar, turn, before: b.str.slice(0, l.a), after: b.str.slice(l.b, stop).replace(/(?:^|[.!?…]\s*)[^.!?…]*[:：]\s*$/, ''), prev: i ? bs[i - 1].str : '', tr: ((b.str.slice(l.b, stop).match(/^[\s"”’»:–—-]*[（(]([^）)]{2,300})/) || (n === fs.length - 1 && !b.str.slice(l.b).trim() && bs[i + 1]?.str.match(/^\s*[（(]([^）)]{2,300})/)) || b.str.slice(l.a, l.b).match(/[（(]([^）)]{2,300})/) || [])[1] || ''), node: b.nodes[0].n, dims: dimsOf(b, l), range: rangeOf(b, l.a, l.b) }); } }); }
     // Tiếng Việt: chỉ đọc nhân vật được chọn nói tiếng Việt, và không đọc bản dịch đứng ngay sau câu ngoại ngữ
-    if (hint.vi) { const all = lines; lines = all.filter((l, i) => { if (l.lang !== 'vi') return true; l.tr = ''; const p = all[i - 1]; if (p && p.lang !== 'vi' && !p.tr && l.bi - p.bi < 2 && !/\p{L}{2}/u.test(l.bi === p.bi ? bs[l.bi].str.slice(p.b, l.a) : bs[p.bi].str.slice(p.b) + bs[l.bi].str.slice(0, l.a))) return false; return voiceOf(l)?.lang === 'vi' && !stranger(l); }); }
+    if (hint.vi) { const all = lines; lines = all.filter((l, i) => { if (l.lang !== 'vi') return true; l.tr = ''; const p = all[i - 1]; if (p && p.lang !== 'vi' && !p.tr && l.bi - p.bi < 2 && !/\p{L}{2}/u.test(l.bi === p.bi ? bs[l.bi].str.slice(p.b, l.a) : bs[p.bi].str.slice(p.b) + bs[l.bi].str.slice(0, l.a))) { p.tr = l.text; return false; } return voiceOf(l)?.lang === 'vi' && !stranger(l); }); }
     lines.forEach((l, i) => { l.i = i; });
-    cache.set(turn, { sig, lines, bs }); return lines;
+    cache.set(turn, { sig, lines, bs });
+    if (hint.vi) for (const l of lines) if (l.lang !== 'vi' && viPart(l.tr) && voiceOf(l)?.lang === 'vi') {
+        /* chạm vào câu gốc hay câu Việt đều đọc được */
+        const b = bs[l.bi], at = b.str.indexOf(l.tr, l.a), nx = bs[l.bi + 1], to = at < 0 && nx ? nx.str.indexOf(l.tr) : -1; try { if (at >= 0) l.range = rangeOf(b, l.a, at + l.tr.length); else if (to >= 0) { const e = rangeOf(nx, to, to + l.tr.length), g = l.range.cloneRange(); g.setEnd(e.endContainer, e.endOffset); l.range = g; } } catch {}
+        l.text = viPart(l.tr); l.lang = 'vi'; l.vp = true; l.tr = ''; }
+    return lines;
   }
 
   /* ---------- Cảnh gọi điện ----------
@@ -711,7 +765,13 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   const mkOf = () => calls[cid]?.mk || { s: [], e: [] };
   function putCall(x) { calls = load('calls', {}); calls[cid] = { ...calls[cid], ...x, t: Date.now() }; const ks = Object.keys(calls); if (ks.length > 80) ks.sort((a, b) => calls[a].t - calls[b].t).slice(0, ks.length - 80).forEach(k => delete calls[k]); save('calls', calls); }
   const telCode = t => { const c = t.querySelector('pre,code'); return !!c && [...t.querySelectorAll('pre,code')].some(x => TEL.some(([k, rx]) => k !== 'n' && k !== 'm' && (rx.lastIndex = 0, rx.test(x.textContent)))); };
+  /* Dò dấu hiệu gọi điện khá nặng: đoạn nào đã dò rồi thì nhớ kết quả */
+  let telMk = null; const telMem = new Map();
   function telEvents(str, user) {
+    const mk = mkOf(), mj = JSON.stringify([mk.s, mk.e]); if (mj !== telMk) { telMk = mj; telMem.clear(); } const k = (user ? 'u' : 'c') + str; let v = telMem.get(k); if (v) return v;
+    v = telScan(str, user); if (telMem.size > 1500) telMem.clear(); telMem.set(k, v); return v;
+  }
+  function telScan(str, user) {
     // Lời trong ngoặc kép và bản dịch không phải diễn biến, trừ chữ trên màn hình như "Cuộc gọi đến"
     const pad = (m, inner) => FRAME.test(inner || '') ? m : ' '.repeat(m.length);
     let x = user ? str : str.replace(QUOTES, (m, ...g) => pad(m, g.slice(0, 7).find(y => y != null))); if (!user) x = x.replace(/[（(]([^（()）\n]*)[）)]/g, pad);
@@ -729,7 +789,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   // Đi qua một lượt, cập nhật trạng thái cuộc gọi và đánh dấu câu nào nói qua điện thoại
   function walkTel(t, st) {
     const who = x => { const n = norm(x); let b = Infinity; for (const v of voices()) for (const y of v.names) { const m = nameRx(y).exec(n); if (m && m.index < b) { b = m.index; st.who = v.names[0]; } } };
-    if (isUser(t)) { const ux = blocks(t, SKIP).map(b => b.str).join('\n'); for (const e of telEvents(ux, true)) { st.n++; if (e.k === 's') { st.on = true; st.pend = ''; } else if (e.k === 'e' || e.k === 'm') { st.on = false; st.pend = ''; } else if (e.k !== 'n' && !st.on) st.pend = 'u'; } if (st.n) who(ux.slice(0, 600)); return; }
+    if (isUser(t)) { const ux = userText(t); for (const e of telEvents(ux, true)) { st.n++; if (e.k === 's') { st.on = true; st.pend = ''; } else if (e.k === 'e' || e.k === 'm') { st.on = false; st.pend = ''; } else if (e.k !== 'n' && !st.on) st.pend = 'u'; } if (st.n) who(ux.slice(0, 600)); return; }
     const ls = linesOf(t), bs = cache.get(t)?.bs || [], it = ls.map(l => ({ bi: l.bi, p: l.a, l }));
     bs.forEach((b, bi) => { for (const e of telEvents(b.str)) { if (b.el.closest('li') && !ls.some(l => l.bi > bi || (l.bi === bi && l.a > e.p))) continue; it.push({ bi, p: e.p, k: e.k, b }); } });
     it.sort((a, b) => a.bi - b.bi || a.p - b.p); let fr = -9, note = -9; const own = st.pend;
@@ -743,7 +803,9 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     for (const l of ls) if (l.call && !l.peer) l.peer = st.who;
     if (own === 'u' && st.pend === 'u') st.pend = '';
   }
-  const hasText = t => blocks(t, SKIP).length > 0;
+  const hasMem = new WeakMap(), userMem = new WeakMap();
+  const hasText = t => { const n = t.textContent.length, m = hasMem.get(t); if (m && m.n === n) return m.v; const v = blocks(t, SKIP).length > 0; hasMem.set(t, { n, v }); return v; };
+  const userText = t => { const c = t.textContent, m = userMem.get(t); if (m && m.c === c) return m.v; const v = blocks(t, SKIP).map(b => b.str).join('\n'); userMem.set(t, { c, v }); return v; };
   // Trạng thái trước lượt t: chỉ xét các lượt liền kề còn chữ (AI Studio bỏ chữ của lượt ở xa)
   function telBefore(t) {
     const ts = turns(), k = ts.indexOf(t), st = { on: !!mkOf().all, pend: '', who: '', n: 0 }; let i = k; while (i > 0 && k - i < 14 && hasText(ts[i - 1])) i--;
@@ -778,7 +840,9 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     return out;
   }
   // Tab khác vừa đổi giọng hoặc vừa nối Fish thì tab này cập nhật theo
+  let syncS = '';
   function sync() {
+    const rw = k => hasGM ? GM_getValue(k) : localStorage.getItem('ggdoc_' + k), sg = cid + '|' + rw('key') + '|' + rw('chats'); if (sg === syncS) return; syncS = sg;
     const k = load('key', ''), c = load('chats', {}); let ch = 0; if (k !== key) { key = k; fishRest = 0; warned.clear(); ch = 1; }
     if (JSON.stringify(c[cid]) !== JSON.stringify(chats[cid])) ch = 1; else if (chats[cid]) c[cid] = chats[cid]; chats = c; const vs = voices(), d = dedupe(vs); if (d.length !== vs.length) { setVoices(d); ch = 1; }
     if (ch && open && (view === 'home' || view === 'fish')) renderSheet();
@@ -797,6 +861,8 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   const favCode = () => Object.keys(LANGS).map(l => { const x = favs.filter(f => f.lang === l); return x.length ? `[kho giọng | ${l} | ${x.map(altText).join(', ')}]` : ''; }).filter(Boolean).join('\n');
   function readFavs(t) { const out = []; for (const m of t.normalize('NFC').matchAll(/\[\s*kho gi[oọ]ng\s*\|\s*(zh|ja|ko|en|ru|fr|vi)\s*\|([^\]]*)\]/gi)) for (const a of parseAlts(m[2], 300)) out.push({ g: '', ...a, lang: m[1].toLowerCase() }); return out; }
   const GEN = { m: 'Nam', f: 'Nữ' };
+  const HER = /(?<!\p{L})(?:female|woman|women|girl|lady|she|her|princess|queen|mother|sister|femme|fille|dame|nữ|cô gái|chị|женск\p{L}*|женщин\p{L}*|девушк\p{L}*|девочк\p{L}*)(?!\p{L})|女|少女|姐|妹|御姐|萝莉|お姉|여자|여성|소녀|누나|언니/iu, HIM = /(?<!\p{L})(?:male|man|men|boy|guy|gentleman|he|his|prince|king|father|brother|homme|garçon|monsieur|nam|chàng trai|anh|мужск\p{L}*|мужчин\p{L}*|парен\p{L}*|мальчик\p{L}*)(?!\p{L})|男|少年|大叔|哥|弟|お兄|남자|남성|소년|오빠/iu;
+  const genGuess = x => { for (const t of [x.title || '', x.description || '']) { const f = HER.test(t), m = HIM.test(t); if (f !== m) return f ? 'f' : 'm'; } return ''; };
   const genOf = tags => { const t = (tags || []).map(x => String(x).toLowerCase()); return t.includes('female') ? 'f' : t.includes('male') ? 'm' : ''; };
   const altsOf = v => v.alts?.length ? v.alts : v.id ? [{ id: v.id, name: '' }] : [];
   const cleanName = x => tidy(String(x || '')).replace(/[|\[\],]/g, ' ').replace(/https?:\S+/g, '').trim().slice(0, 40);
@@ -820,8 +886,8 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     while ((m = RX_TAG.exec(s)) && out.length < 30) { const names = m[1].split('/').map(tidy).filter(Boolean).slice(0, 5); const [links, st] = (m[3] || '').split('|'), alts = parseAlts(links, 8); if (names.length) out.push({ names, lang: m[2].toLowerCase(), id: alts[0]?.id || '', alts, style: cleanStyle(st) }); }
     return out;
   }
-  const STYLES = { '': 'Tự động theo prompt', 'gentle, tender': 'Dịu dàng', 'cold, restrained': 'Lạnh, kiệm lời', 'soft, clingy, slightly spoiled': 'Hay làm nũng', 'playful, teasing': 'Tinh nghịch', 'low, calm and mature': 'Trầm, chững chạc', 'shy, soft-spoken': 'Nhút nhát', 'energetic, bright': 'Năng động', 'arrogant, confident': 'Kiêu ngạo', 'gruff outside, caring underneath': 'Ngoài cứng trong mềm', 'blunt, rough': 'Cộc cằn', 'intense, possessive': 'Chiếm hữu', 'quiet, melancholic': 'Trầm buồn', 'soft, dangerous': 'Êm dịu mà nguy hiểm', 'careless, rebellious': 'Bất cần', 'breathy, dreamy': 'Mộng mơ', 'innocent, open': 'Ngây thơ', 'aged, wise': 'Già dặn, minh triết', 'drained, numb': 'Kiệt sức, tê liệt', 'tense, anxious': 'Lo âu' };
-  const STYLE_TYPE = { 'gentle, tender': 'gentle', 'cold, restrained': 'cold', 'soft, clingy': 'clingy', 'playful, teasing': 'playful', 'low, calm and mature': 'calm', 'shy, soft-spoken': 'shy', 'energetic, bright': 'energetic', 'arrogant, confident': 'arrogant', 'gruff outside, caring underneath': 'tsun', 'blunt, rough': 'gruff', 'intense, possessive': 'obsess', 'quiet, melancholic': 'gloomy', 'soft, dangerous': 'manip', 'careless, rebellious': 'rebel', 'breathy, dreamy': 'dreamy', 'innocent, open': 'naive', 'aged, wise': 'elder', 'drained, numb': 'numb', 'tense, anxious': 'anxious' };
+  const STYLES = { '': 'Tự động theo prompt', 'gentle, tender': 'Dịu dàng', 'cold, restrained': 'Lạnh, kiệm lời', 'soft, clingy, slightly spoiled': 'Hay làm nũng', 'playful, teasing': 'Tinh nghịch', 'low, calm and mature': 'Trầm, chững chạc', 'shy, soft-spoken': 'Nhút nhát', 'energetic, bright': 'Năng động', 'arrogant, confident': 'Kiêu ngạo', 'gruff outside, caring underneath': 'Ngoài cứng trong mềm', 'blunt, rough': 'Cộc cằn', 'intense, possessive': 'Chiếm hữu', 'quiet, melancholic': 'Trầm buồn', 'soft, dangerous': 'Êm dịu mà nguy hiểm', 'careless, rebellious': 'Bất cần', 'breathy, dreamy': 'Mộng mơ', 'innocent, open': 'Ngây thơ', 'aged, wise': 'Già dặn, minh triết', 'drained, numb': 'Kiệt sức, tê liệt', 'tense, anxious': 'Lo âu', 'low, sultry': 'Quyến rũ', 'sharp, feisty': 'Đanh đá', 'firm, strict': 'Nghiêm khắc', 'polished, noble': 'Quý phái, chính trực', 'lazy, drowsy': 'Lười biếng' };
+  const STYLE_TYPE = { 'gentle, tender': 'gentle', 'cold, restrained': 'cold', 'soft, clingy': 'clingy', 'playful, teasing': 'playful', 'low, calm and mature': 'calm', 'shy, soft-spoken': 'shy', 'energetic, bright': 'energetic', 'arrogant, confident': 'arrogant', 'gruff outside, caring underneath': 'tsun', 'blunt, rough': 'gruff', 'intense, possessive': 'obsess', 'quiet, melancholic': 'gloomy', 'soft, dangerous': 'manip', 'careless, rebellious': 'rebel', 'breathy, dreamy': 'dreamy', 'innocent, open': 'naive', 'aged, wise': 'elder', 'drained, numb': 'numb', 'tense, anxious': 'anxious', 'low, sultry': 'sultry', 'sharp, feisty': 'fiery', 'firm, strict': 'strict', 'polished, noble': 'noble', 'lazy, drowsy': 'lazy' };
   const cleanStyle = x => tidy(String(x || '').replace(/[^a-z ,'-]/gi, ' ')).slice(0, 120);
   const tagOf = v => `[giọng: ${v.names.join(' / ')} | ${v.lang}${altsOf(v).length ? ' | ' + [...altsOf(v)].sort((a, b) => (b.id === v.id) - (a.id === v.id)).map(a => `${linkOf(a.id)}${a.name ? ' ' + a.name : ''}${GEN[a.g] ? ` (${GEN[a.g].toLowerCase()})` : ''}`).join(', ') : v.style ? ' | ' : ''}${v.style ? ' | ' + v.style : ''}]`;
   // Giọng creator ghi trong prompt được nhận tự động; giọng người dùng tự sửa thì giữ nguyên
@@ -889,11 +955,12 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   function track(f) { const u = usage(), k = dayOf(), d = u[k] ||= { n: 0, c: 0, p: 0, lim: [] }; f(d); for (const x of Object.keys(u).sort().slice(0, -30)) delete u[x]; save('use', u); if (open && (view === 'use' || (view === 'fish' && !keyBusy))) renderSheet(); }
   const countClip = (text, model) => track(d => { d.n += [...bare(text)].length; d.c++; if (model !== FREE) d.p += new TextEncoder().encode(text).length; });
   const countLimit = () => track(d => { const l = d.lim[d.lim.length - 1]; if (!l || l.n !== d.n) d.lim.push({ n: d.n, t: Date.now() }); d.lim = d.lim.slice(-5); });
+  let rush = false;                          // câu đang được đợi: xin Fish trả sớm
   let fishRest = 0;                          // đang nghỉ tới lúc nào
   const jobs = new Map();
-  function request(text, lang, id, k, model) {
+  function request(text, lang, id, k, model, fast, sp = 1) {
     if (lang === 'vi' || (!lang && rxViet.test(text))) text = sayVi(text);
-    const body = JSON.stringify({ text, reference_id: id || undefined, language: lang, format: 'mp3', mp3_bitrate: 128, chunk_length: 300, latency: 'normal', normalize: true });
+    const body = JSON.stringify({ text, reference_id: id || undefined, language: lang, format: 'mp3', mp3_bitrate: 128, chunk_length: 300, latency: fast ? 'balanced' : 'normal', normalize: true, ...(sp !== 1 ? { prosody: { speed: sp } } : {}) });
     const headers = { 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json', 'model': model };
     const url = 'https://api.fish.audio/v1/tts';
     const done = (st, buf, hd) => { if (st >= 200 && st < 300 && buf && buf.byteLength > 200) return new Uint8Array(buf).slice().buffer; if (st === 429 && /concurrency_exceeded/i.test(hd || '')) throw new FishErr(429.1, 'Đang gọi Fish nhiều câu cùng lúc, chờ vài giây.'); throw new FishErr(st, FISH_MSG[st] || (st >= 500 ? 'Máy chủ Fish đang bận.' : 'Fish trả về lỗi ' + st + '.')); };
@@ -908,17 +975,17 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   const vnLeft = () => { const q = load('vq', {}); return q.day === vnDay() ? { c: q.c, r: q.r, block: q.block || 0 } : { c: 3000, r: 20, block: q.block || 0 }; };
   const vnSave = (c, r, block) => { const o = vnLeft(); save('vq', { day: vnDay(), c: c ?? o.c, r: r ?? o.r, block: block ?? o.block }); if (open && view === 'vn') renderSheet(); };
   // VieNeu chỉ hiểu vài tiếng động như cười, thở dài. Chỉ dẫn khác thì bỏ, chỉ đổi nhanh chậm
-  function vnBody(text) {
-    text = sayVi(text); const cue = (text.match(/\[([^\]]+)\]/g) || []).join(' '), speed = cue ? phoneFeel(cue)[0] : 1; let last = '';
+  function vnBody(text, sp = 1) {
+    text = sayVi(text); const cue = (text.match(/\[([^\]]+)\]/g) || []).join(' '), speed = Math.round(Math.min(1.35, Math.max(.7, (cue ? phoneFeel(cue)[0] : 1) * sp)) * 100) / 100; let last = '';
     const input = text.replace(/\s*\[([^\]]*)\]\s*/g, (_, c) => { const t = /laugh|chuckl|giggl|cười/i.test(c) ? ' [cười] ' : /sigh|thở dài/i.test(c) ? ' [thở dài] ' : /throat|hắng/i.test(c) ? ' [hắng giọng] ' : ' '; if (t !== ' ' && t === last) return ' '; if (t !== ' ') last = t; return t; }).replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();
     return { input, speed };
   }
   const VN_MSG = { 401: 'VieNeu không nhận khóa này.', 403: 'Khóa VieNeu hết lượt hoặc hết hạn.', 429: 'VieNeu đang đông, nghỉ một lát.', 0: 'Không kết nối được với VieNeu.' }, VN_OUT = 'VieNeu hết lượt miễn phí hôm nay';
-  function vnClip(text, lang, id) {
+  function vnClip(text, lang, id, sp) {
     if (lang !== 'vi' && lang !== 'en') return Promise.reject(new FishErr(-6, 'VieNeu chỉ đọc được tiếng Việt và tiếng Anh.'));
-    const k = keyOf(text, lang, id); return getClip(k).then(hit => {
+    const k = keyOf(text, lang, id, sp); return getClip(k).then(hit => {
       if (hit) return hit; if (jobs.has(k)) return jobs.get(k); if (Date.now() < vnRest) throw new FishErr(-6, 'VieNeu đang nghỉ một lát.');
-      const { input, speed } = vnBody(text), mine = vkey, n = [...input].length, q = vnLeft();
+      const { input, speed } = vnBody(text, sp), mine = vkey, n = [...input].length, q = vnLeft();
       if (!mine && Date.now() < q.block) throw new FishErr(-7, 'VieNeu tạm ngưng lượt miễn phí của mạng này.'); if (!mine && (q.r <= 1 || q.c < n)) throw new FishErr(-7, VN_OUT + '.');
       const p = new Promise((res, rej) => {
         const done = (st, buf, hd) => {
@@ -949,23 +1016,27 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
       vnAll = (x.voices || []).filter(v => /^[a-z0-9-]{2,60}$/i.test(v.id)).map(v => { const d = tidy(v.description || '').split(' · ').slice(2).join(', '), rg = { north: 'Miền Bắc', central: 'Miền Trung', south: 'Miền Nam' }[v.region] || ''; return { id: 'vn:' + v.id.toLowerCase(), name: cleanName(v.name) || v.id, g: v.gender === 'female' ? 'f' : v.gender === 'male' ? 'm' : '', r: v.region || '', desc: [rg, d].filter(Boolean).join('. ') }; }); }
     return vnAll;
   }
-  const keyOf = (text, lang, id) => isVN(id) ? ['v1', id, ...Object.values(vnBody(text))].join('|') : ['2', cfg.model, id, lang, text].join('|');
+  const keyOf = (text, lang, id, sp = 1) => (isVN(id) ? ['v1', id, ...Object.values(vnBody(text, sp))] : ['2', cfg.model, id, lang, text, ...(sp !== 1 ? [sp] : [])]).join('|');
   const dropClip = async k => { mem.delete(k); await idb('readwrite', st => st.delete(k)); };
-  async function fishClip(text, lang, id) {
-    if (isVN(id)) return vnClip(text, lang, id);
-    const k = keyOf(text, lang, id), model = cfg.model;
+  async function fishClip(text, lang, id, fast, sp) {
+    if (isVN(id)) return vnClip(text, lang, id, sp);
+    const k = keyOf(text, lang, id, sp), model = cfg.model;
     const hit = await getClip(k); if (hit) return hit;
     if (!key) throw new FishErr(-1, 'Chưa có khóa');
     if (Date.now() < fishRest) throw new FishErr(-2, 'Đang nghỉ');
     if (jobs.has(k)) return jobs.get(k);
-    const p = request(text, lang, id, key, model).catch(e => { if (lang === 'vi' && e.code === 400) return request(text, undefined, id, key, model); throw e; }).then(b => { putClip(k, b); countClip(text, model); return b; }, e => { if (e.code === 429) { fishRest = Date.now() + 30000; if (model === FREE) countLimit(); } else if (e.code === 429.1) fishRest = Date.now() + 4000; else if (e.code === 0 || e.code >= 500) fishRest = Date.now() + 10000; else if (e.code === 401 || e.code === 402) fishRest = Date.now() + 300000; throw e; }).finally(() => jobs.delete(k));
+    const p = request(text, lang, id, key, model, fast, sp).catch(e => { if (lang === 'vi' && e.code === 400) return request(text, undefined, id, key, model, fast, sp); throw e; }).then(b => { putClip(k, b); countClip(text, model); return b; }, e => { if (e.code === 429) { fishRest = Date.now() + 30000; if (model === FREE) countLimit(); } else if (e.code === 429.1) fishRest = Date.now() + 4000; else if (e.code === 0 || e.code >= 500) fishRest = Date.now() + 10000; else if (e.code === 401 || e.code === 402) fishRest = Date.now() + 300000; throw e; }).finally(() => jobs.delete(k));
     jobs.set(k, p); return p;
   }
 
   const get = (url, headers, type) => new Promise((res, rej) => { const bad = m => rej(new FishErr(0, m || FISH_MSG[0]));
     if (typeof GM_xmlhttpRequest === 'function') GM_xmlhttpRequest({ method: 'GET', url, headers, responseType: type, timeout: 25000, anonymous: true, onload: r => r.status >= 200 && r.status < 300 ? res(type === 'json' ? (typeof r.response === 'object' && r.response ? r.response : JSON.parse(r.responseText)) : new Uint8Array(r.response).slice().buffer) : rej(new FishErr(r.status, FISH_MSG[r.status] || 'Fish trả về lỗi ' + r.status + '.')), onerror: () => bad(), ontimeout: () => bad('Fish trả lời quá lâu.') });
     else fetch(url, { headers, credentials: 'omit' }).then(r => r.ok ? r[type === 'json' ? 'json' : 'arrayBuffer']() : Promise.reject()).then(res, () => bad()); });
-  const listVoices = (q, lang, page, licensed, g) => get('https://api.fish.audio/model?' + new URLSearchParams({ page_size: 15, page_number: page, language: lang, sort_by: q ? 'score' : 'task_count', ...(q ? { title: q } : {}), ...(licensed ? { licensed: 'true' } : {}), ...(g ? { tag: g === 'm' ? 'male' : 'female' } : {}) }), { Authorization: 'Bearer ' + key }, 'json');
+  /* langs: một hay nhiều thứ tiếng. safe: chỉ giọng Fish cấp phép và giọng do AI thiết kế, không có giọng người dùng tải lên */
+  function listVoices(q, langs, page, safe) {
+    const p = new URLSearchParams({ page_size: 50, page_number: page, sort_by: q ? 'score' : 'task_count' }); if (q) p.set('title', q); for (const l of langs) p.append('language', l); if (safe) for (const x of ['licensed', 'voice_design']) p.append('source', x);
+    return get('https://api.fish.audio/model?' + p, { Authorization: 'Bearer ' + key }, 'json');
+  }
 
   /* ---------- Phát ---------- */
   let ac = null, unlocked = false;
@@ -1003,18 +1074,18 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     for (let c = 0; c < au.numberOfChannels; c++) { const src = au.getChannelData(c), dst = out.getChannelData(c); let p = 0, q = 0; for (const [at, m] of add) { dst.set(src.subarray(p, at), q); q += at - p + m; p = at; } dst.set(src.subarray(p), q); }
     return { au: out, map: t => t + add.reduce((x, [at, m]) => x + (at / sr < t ? m / sr : 0), 0) };
   }
-  async function playBuf(buf, tk, w, from = 0, onPart, st = 0, rest = []) {
+  async function playBuf(buf, tk, w, from = 0, onPart, st = 0, rest = [], way = null) {
     if (!ac) unlock();
     try { if (ac && ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 800))]); } catch {}
     let au; try { au = await ac.decodeAudioData(buf.slice(0)); } catch { au = null; }
     if (tk !== token) return;
     if (!au || ac.state !== 'running') throw new FishErr(-3, 'Trình duyệt chưa cho phát tiếng. Chạm vào câu thoại để nghe.');
-    const cut0 = w ? cutsOf(au, w) : [0], long = breathe(au, st, rest), cuts = cut0.map(long.map); au = long.au; const off = cuts[from] || 0, len = au.duration - off;
+    const cut0 = w ? cutsOf(au, w) : [0], long = breathe(au, st, rest), cuts = cut0.map(long.map); au = long.au; const off = cuts[from] || 0, rate = way?.rate || 1, vol = way?.vol || 1, len = (au.duration - off) / rate;
     await new Promise(r => {
-      const s = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + .01, ts = []; s.buffer = au; s.connect(g);
-      if (cfg.tel && (telNow || Q?.ls[Q.i]?.call)) { let n = g; for (const [ty, f] of [['highpass', 320], ['highpass', 320], ['lowpass', 3600], ['lowpass', 3600]]) { const q = ac.createBiquadFilter(); q.type = ty; q.frequency.value = f; n.connect(q); n = q; } const up = ac.createGain(); up.gain.value = 1.35; n.connect(up); up.connect(ac.destination); } else g.connect(ac.destination);
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + .015); if (len > .2) { g.gain.setValueAtTime(1, t0 + len - .05); g.gain.linearRampToValueAtTime(0, t0 + len); }   // vào ra êm, không bị lụp bụp
-      if (onPart) for (let k = from + 1; k < cuts.length; k++) ts.push(setTimeout(() => { if (tk === token) onPart(k); }, (cuts[k] - off) * 1000));
+      const s = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime + .01, ts = []; s.buffer = au; s.playbackRate.value = rate; s.connect(g);
+      if (cfg.tel && (telNow || Q?.ls[Q.i]?.call)) { let n = g; for (const [ty, f] of [['highpass', 230], ['lowpass', 5200], ['lowpass', 5200]]) { const q = ac.createBiquadFilter(); q.type = ty; q.frequency.value = f; n.connect(q); n = q; } const up = ac.createGain(); up.gain.value = 1.35; n.connect(up); up.connect(ac.destination); } else g.connect(ac.destination);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .015); if (len > .2) { g.gain.setValueAtTime(vol, t0 + len - .05); g.gain.linearRampToValueAtTime(0, t0 + len); }   // vào ra êm, không bị lụp bụp
+      if (onPart) for (let k = from + 1; k < cuts.length; k++) ts.push(setTimeout(() => { if (tk === token) onPart(k); }, (cuts[k] - off) / rate * 1000));
       const fin = () => { ts.forEach(clearTimeout); stopNow = null; r(); }; s.onended = fin; stopNow = () => { try { s.stop(); } catch {} fin(); }; s.start(t0, off);
     });
   }
@@ -1036,11 +1107,14 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     await new Promise((r, j) => {
       const u = utter = new SpeechSynthesisUtterance(text); u.lang = TAG[lang]; if (v) u.voice = v; u.rate = rate; u.pitch = pitch; u.volume = vol;
       let started = false; const end = () => { clearTimeout(t1); clearTimeout(t2); stopNow = null; r(); };
-      const t1 = setTimeout(() => { if (!started && !synth.speaking) { synth.cancel(); end(); j(new FishErr(-5, `Máy không đọc được tiếng ${LANGS[lang]}.`)); } }, 5000);
-      const t2 = setTimeout(end, 8000 + text.length * 600);
+      /* Bộ đọc của Android hay nuốt câu gửi ngay sau khi dừng câu trước: đợi một nhịp, chưa kêu thì gửi lại */
+      let tries = 0, t1 = 0; const say = () => { if (tk !== token) return end(); tries++; try { synth.resume?.(); } catch {} synth.speak(u); t1 = setTimeout(look, 2200); };
+      const look = () => { if (started || synth.speaking) return; hush = true; synth.cancel(); if (tries < 3) { t1 = setTimeout(() => { hush = false; say(); }, 300); return; } hush = false; j(new FishErr(-5, `Máy không đọc được tiếng ${LANGS[lang]}. Mở mục Giọng của máy để tải tiếng này.`)); end(); };
+      let hush = false;
+      const t2 = setTimeout(end, 9000 + text.length * 400);
       u.onstart = () => { started = true; }; u.onend = end;
-      u.onerror = e => { clearTimeout(t1); clearTimeout(t2); stopNow = null; /interrupted|canceled/.test(e.error) ? r() : j(new FishErr(-5, e.error === 'not-allowed' ? 'Trình duyệt chưa cho phát tiếng. Chạm vào câu thoại để nghe.' : `Máy không đọc được tiếng ${LANGS[lang]}.`)); };
-      stopNow = () => { synth.cancel(); end(); }; synth.cancel(); synth.speak(u);
+      u.onerror = e => { if (hush) return; clearTimeout(t1); clearTimeout(t2); stopNow = null; /interrupted|canceled/.test(e.error) ? r() : j(new FishErr(-5, e.error === 'not-allowed' ? 'Trình duyệt chưa cho phát tiếng. Chạm vào câu thoại để nghe.' : `Máy không đọc được tiếng ${LANGS[lang]}.`)); };
+      stopNow = () => { synth.cancel(); end(); }; if (synth.speaking || synth.pending) { hush = true; synth.cancel(); t1 = setTimeout(() => { hush = false; say(); }, 150); } else say();
     });
   }
   // Câu dài thì cắt theo dấu câu để tiếng ra sớm hơn
@@ -1058,7 +1132,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
       if (tk !== token) return;
       let fishFail = null;
       if (useFish(v)) {
-        let buf = null; try { setState('load'); buf = await fishClip(p, lang, v.id); } catch (e) { fishFail = e; }
+        let buf = null; try { setState('load'); buf = await fishClip(p, lang, v.id, rush); } catch (e) { fishFail = e; }
         if (tk !== token) return;
         if (buf) { setState('play'); await playBuf(buf, tk, null, 0, null, st, ps.length === 1 ? rest : []); continue; }
         if (fishFail.code !== -2 && fishFail.message) why = fishFail.message; if (Q) Q.via = why.split('.')[0] || 'Fish đang nghỉ';
@@ -1097,9 +1171,10 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     return { i, j, v, lang, text, st, rest: rest.map(([a, b]) => [a / said, b]), w: ls.slice(i, j + 1).map(l => [...l.text].length + 3) };
   }
   async function playLines(ls, at = 0, end = ls.length - 1) {
-    const was = Q && Q.ls === ls ? Q : null; let old = was?.grp || null; halt(); const tk = token; if (!ls.length) return stop(); Q = { ls, i: at, end, live: was?.live || null, grow: !!was?.grow };
+    const was = Q && Q.ls === ls ? Q : null; let old = was?.grp || null; halt(); const tk = token; if (!ls.length) return stop(); if (Date.now() - heard > 6e4) save('heard', heard = Date.now()); Q = { ls, i: at, end, live: was?.live || null, grow: !!was?.grow };
     if (!live && cfg.call && ls[0].turn.isConnected) try { const f = markCalls(ls[0].turn).ls; for (const l of ls) if (f[l.i]?.text === l.text) { l.call = f[l.i].call; l.peer = f[l.i].peer; } } catch {}
     try {
+      let spoke = 0;
       for (let i = at; i <= end; i++) {
         if (Q.grow) end = Q.end;
         if (ls[i].tale) {
@@ -1112,11 +1187,14 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
         const l = ls[i], v = voiceOf(l), lang = langOf(l, v); if (tk !== token) return;
         Q.i = i; mark(l); setState(useFish(v) ? 'load' : 'play');
         // Nghe tiếp giữa một đoạn đã tạo: phát lại từ đúng câu đó, không gọi Fish lần nữa
-        const u = old && i > old.i && i <= old.j && old.j <= end && old.v === v ? old : unitOf(ls, i, end), nx = u.j < end && !ls[u.j + 1].tale ? ls[u.j + 1] : null; old = null;
-        if (nx && Date.now() > fishRest) setTimeout(() => { if (tk !== token) return; const n = unitOf(ls, u.j + 1, end); if (useFish(n.v) && (vkey || !isVN(n.v.id))) fishClip(n.text || pieces(actOf(nx, n.v).rich)[0], n.lang, n.v.id).catch(() => {}); }, 400);
+        let u = old && i > old.i && i <= old.j && old.j <= end && old.v === v ? old : unitOf(ls, i, end);
+        /* Vừa bấm nghe mà cả cụm chưa tạo sẵn: tạo riêng câu đầu để có tiếng ngay, phần sau tạo song song */
+        if (i === at && u !== old && u.j > i && useFish(v) && !isVN(v.id)) { const ready = await getClip(keyOf(u.text, lang, v.id)); if (tk !== token) return; if (!ready && !jobs.has(keyOf(u.text, lang, v.id))) u = { i, j: i, v, lang, text: '' }; }
+        const nx = u.j < end && !ls[u.j + 1].tale ? ls[u.j + 1] : null; old = null;
+        if (nx && Date.now() > fishRest) setTimeout(() => { if (tk !== token) return; const n = unitOf(ls, u.j + 1, end); if (useFish(n.v) && (vkey || !isVN(n.v.id))) fishClip(n.text || pieces(actOf(nx, n.v).rich)[0], n.lang, n.v.id).then(() => { const m = ls[n.j + 1]; if (tk !== token || n.j >= end || !m || m.tale || Date.now() < fishRest) return; const z = unitOf(ls, n.j + 1, end); if (useFish(z.v) && !isVN(z.v.id)) fishClip(z.text || pieces(actOf(m, z.v).rich)[0], z.lang, z.v.id).catch(() => {}); }, () => {}); }, i === at ? 30 : 400);
         let buf = null, heavy = 0; if (u.text) { try { buf = await fishClip(u.text, lang, v.id); } catch {} if (tk !== token) return; }
         if (buf) { Q.grp = u; Q.via = ''; setState('play'); await playBuf(buf, tk, u.w, i - u.i, k => { Q.i = u.i + k; mark(ls[Q.i]); setState('play'); }, u.st, u.rest); i = u.j; heavy = u.st; }
-        else { Q.grp = null; const act = actOf(l, v); heavy = act.st || 0; await speak(act.rich, lang, v, tk, act.cues.join(', '), heavy, (act.rest || []).map(([a, b]) => [a / (act.n || 1), b])); }
+        else { Q.grp = null; const act = actOf(l, v); heavy = act.st || 0; rush = i === at; try { const p = speak(act.rich, lang, v, tk, act.cues.join(', '), heavy, (act.rest || []).map(([a, b]) => [a / (act.n || 1), b])); rush = false; await p; spoke++; } catch (e) { if (tk !== token) return; if (e.code !== -5 || /chưa cho phát/.test(e.message) || !spoke || i >= end) throw e; toast('Máy bỏ lỡ một câu, đọc tiếp câu sau.', false, true); } }
         if (tk !== token) return; if (nx || i < end) await new Promise(r => setTimeout(r, Math.max(ls[i + 1].tale ? 320 : gapOf(ls[i], ls[i + 1]) * (1 + heavy * .45), (actOf(ls[i], v).tail || 0) * 1000)));
         // Đang gọi điện mà AI còn viết: chờ câu kế tiếp hiện ra rồi nói tiếp
         if (tk === token && Q.grow) { let w = 0; while (tk === token && Q.live && i >= Q.end) { if (!w++) { mark(null); setState('load'); } await new Promise(r => setTimeout(r, 150)); } if (tk !== token) return; end = Q.end; }
@@ -1149,8 +1227,10 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   let hlAll = null, hlNow = null, hlDim = null, hlGone = null;
   if (HL) { try { hlAll = new Highlight(); hlNow = new Highlight(); CSS.highlights.set('ggdoc-line', hlAll); CSS.highlights.set('ggdoc-now', hlNow); hlDim = new Highlight(); hlDim.priority = 1; hlGone = new Highlight(); hlGone.priority = 2; CSS.highlights.set('ggdoc-gone', hlGone); CSS.highlights.set('ggdoc-cue', hlDim); const s = D.createElement('style'); s.id = 'ggdoc-hl'; D.head.append(s); } catch { hlAll = hlNow = null; } }
   // Màu lấy từ theme đang dùng, ghi hẳn giá trị vì ::highlight không đọc được biến ở trình duyệt cũ
-  let hlC = '';
-  function hlPaint(c) { const s = D.getElementById('ggdoc-hl'); if (!s || !c || c === hlC) return; hlC = c; s.textContent = `::highlight(ggdoc-line){text-decoration:underline 1px ${c};text-decoration:underline 1px color-mix(in srgb,${c} 62%,transparent)}::highlight(ggdoc-cue){color:rgba(128,128,128,.6);text-decoration:none}::highlight(ggdoc-gone){color:transparent;text-decoration:none}::highlight(ggdoc-now){background-color:rgba(143,169,200,.28);background-color:color-mix(in srgb,${c} 30%,transparent)}`; }
+  let hlC = '', hlBase = '';
+  /* Vạch đánh dấu câu thoại. Ẩn thì tool vẫn biết câu nào là thoại, chạm vẫn đọc, chỉ không vẽ gì lên chữ */
+  const LINE = { off: ['Ẩn', () => ''], dim: ['Mờ', c => `::highlight(ggdoc-line){text-decoration:underline dotted 1px rgba(128,128,128,.35);text-decoration:underline dotted 1px color-mix(in srgb,${c} 32%,transparent)}`], on: ['Rõ', c => `::highlight(ggdoc-line){text-decoration:underline 1px ${c};text-decoration:underline 1px color-mix(in srgb,${c} 62%,transparent)}`] }, lineOf = () => (LINE[cfg.line] ? cfg.line : 'off');
+  function hlPaint(c) { const s = D.getElementById('ggdoc-hl'); if (!s || !c || c + lineOf() === hlC) return; hlBase = c; hlC = c + lineOf(); s.textContent = `${LINE[lineOf()][1](c)}::highlight(ggdoc-cue){color:rgba(128,128,128,.6);text-decoration:none}::highlight(ggdoc-gone){color:transparent;text-decoration:none}::highlight(ggdoc-now){background-color:rgba(143,169,200,.28);background-color:color-mix(in srgb,${c} 30%,transparent)}`; }
   const mark = l => { if (!hlNow) return; try { hlNow.clear(); if (l) { let g = l.range; if (g.collapsed && !l.tale && l.turn.isConnected) { const q = linesOf(l.turn)[l.i]; if (q && q.text === l.text) g = l.range = q.range; } hlNow.add(g); } } catch {} };
   // Các lượt của char đang hiện trên màn hình, tính từ trên xuống
   const area = () => { const p = D.querySelector('ms-prompt-box,ms-prompt-input-wrapper'), r = p?.getBoundingClientRect(); return [56, r && r.height && r.top > innerHeight * .4 ? r.top : innerHeight]; };
@@ -1159,8 +1239,10 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     if (!hlGone) return; hlGone.clear(); if (!turn || !cfg.hide) return;
     for (const b of blocks(turn, SKIP).slice(-6)) { let m; RX_BR.lastIndex = 0; while ((m = RX_BR.exec(b.str))) if (!rxAny.test(m[1]) && tagCues(m[1]).length && /["“「『«„\]］】]\s*$/.test(b.str.slice(0, m.index))) { try { hlGone.add(rangeOf(b, m.index, m.index + m[0].length)); } catch {} } }
   }
+  let lined = [], runNow = false;
   function underline() {
-    if (cfg.hide) onScreen().forEach(hideCues); if (!hlAll) return; const ls = onScreen().flatMap(linesOf); hlAll.clear(); hlDim?.clear();
+    const vis = onScreen(); if (cfg.hide) vis.forEach(hideCues); if (!hlAll || runNow) return; const ls = vis.flatMap(linesOf);
+    if (ls.length === lined.length && ls.every((l, i) => l === lined[i]) && hlAll.size >= Math.min(1, ls.length)) return; lined = ls; hlAll.clear(); hlDim?.clear();
     for (const l of ls) { try { hlAll.add(l.range); l.dims.forEach(d => hlDim?.add(d)); } catch {} }
   }
   // Nút ▶: đọc từ câu thoại đầu tiên đang nhìn thấy cho tới hết lượt đó
@@ -1187,9 +1269,9 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     };
     bs.forEach((b, bi) => {
       if (b.el.closest('table,ms-thought-chunk')) return; let at = 0; const mine = ls.filter(l => l.bi === bi);
-      const tr = pos => { const m = after && after.lang !== 'vi' && b.str.slice(pos).match(PAR); if (!m) return pos; const z = pos + m[0].length; if (cfg.taleTr) add(b, z - m[1].length + 1, z - 1); return z; };
+      const tr = pos => { const m = after && after.lang !== 'vi' && b.str.slice(pos).match(PAR); if (!m) return pos; const z = pos + m[0].length; if (cfg.taleTr && !after.vp) add(b, z - m[1].length + 1, z - 1); return z; };
       if (after) { at = tr(0); after = null; }
-      for (const l of mine) { const a = l.a - l.lead.length; if (a > at) add(b, at, a); out.push(l); after = { lang: langOf(l, null) }; const z = tr(l.b); if (z > l.b) after = null; at = z; if (b.str.slice(at).trim()) after = null; }
+      for (const l of mine) { const a = l.a - l.lead.length; if (a > at) add(b, at, a); out.push(l); after = { lang: l.vp ? 'zh' : langOf(l, null), vp: l.vp }; const z = tr(l.b); if (z > l.b) after = null; at = z; if (b.str.slice(at).trim()) after = null; }
       if (at < b.str.length) add(b, at, b.str.length);
     });
     tales0.set(turn, { key, ls, out }); return out;
@@ -1219,6 +1301,12 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   });
 
   /* ---------- Gọi điện: thoại hiện tới đâu phát tới đó ---------- */
+  /* Bạn đang trong mạch nghe thì câu thoại đầu của lượt mới được tạo sẵn ngay khi Char viết xong câu đó */
+  let heard = load('heard', 0); const early = new WeakSet();
+  function preload(t, writing) {
+    if (!cfg.pre || !key || !t || early.has(t) || D.hidden || Date.now() < fishRest || Date.now() - heard > 36e5) return; const l = linesOf(t)[0]; if (!l || (writing && !ready(l, cache.get(t)?.bs || []))) return;
+    early.add(t); const v = voiceOf(l); if (!useFish(v) || isVN(v.id)) return; fishClip(pieces(actOf(l, v).rich)[0], langOf(l, v), v.id).catch(() => {});
+  }
   let live = null, idle = null;
   const freshFrom = t => idle && idle.t === t && idle.n && t.textContent.startsWith(idle.head) ? idle.n : 0;
   const pickTel = (ls, from) => ls.filter(l => l.i >= from && (cfg.auto || l.call));
@@ -1261,8 +1349,8 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
   }
   function beat() {
     route(); tick++; const ts = turns(); if (!firstTurn || !firstTurn.isConnected) firstTurn = ts[0] || null;
-    const run = running(); if (run) { seenRun = true; lastRun = Date.now(); const m = lastModel(); veil(m); liveTick(m); } else if (hlGone?.size) veil(null);
-    if (tick % 4 === 1 && !run) scanTags();
+    const run = running(); if (run !== runNow) { runNow = run; lined = []; if (run) { hlAll?.clear(); hlDim?.clear(); } else moved = Math.max(moved, 1); } if (run) { seenRun = true; lastRun = Date.now(); const m = lastModel(); veil(m); liveTick(m); if (m && m !== idle?.t) preload(m, true); } else if (hlGone?.size) veil(null);
+    if (!run && (tick % 12 === 1 || (tick % 4 === 1 && D.querySelector('ms-system-instructions textarea,ms-system-instructions-panel textarea,textarea[aria-label*="system instructions" i]')))) scanTags();
     const t = lastModel(), s = t ? t.textContent.length + '|' + t.textContent.slice(-60) + '|' + ts.length : '';
     // Chữ của lượt cũ có thể hiện ra trễ sau khi lướt tới
     if (moved > 0 || tick % 6 === 0) { moved--; if (!run) underline(); }
@@ -1270,7 +1358,7 @@ nức nở|sobbing`.split('\n')) { const [vi, en] = x.split('|'), k = vi.normali
     if (run || ++still !== 2) return;
     underline(); const from = t ? freshFrom(t) : 0;
     if (t) { idle = { t, head: t.textContent.slice(0, 80), n: linesOf(t).length }; if (cfg.call) { const { st } = markCalls(t); if (!!calls[cid]?.on !== st.on || (st.on && (calls[cid]?.who || '') !== st.who)) putCall({ on: st.on, who: st.who }); } }
-    if (!seenRun) return; seenRun = false;
+    if (!seenRun) return; seenRun = false; preload(t);
     if (live) { endLive(t); spoken = s; return; }
     if (t && from && linesOf(t).length <= from && !cfg.tale) return;   // lượt này không có câu mới
     if (t && cfg.call && spoken !== s) { const { ls } = markCalls(t), use = pickTel(ls, from); if (use.some(l => l.call)) { spoken = s; if (cfg.auto && cfg.tale) tellTurn(t); else playLines(use); return; } }
@@ -1322,7 +1410,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;pa
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--g-ac);outline-offset:2px}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}.f{fill:currentColor;stroke-width:.8}
 .glass{background:linear-gradient(152deg,var(--g-hi),transparent 58%),color-mix(in srgb,var(--g-soft) 58%,transparent);box-shadow:inset 0 1px 1px var(--g-hi),inset 0 0 0 1px color-mix(in srgb,var(--g-ac) 26%,transparent),0 10px 22px -10px rgb(var(--g-sh)/.55),0 2px 5px -1px rgb(var(--g-sh)/.2)}
-.orb{position:fixed;z-index:2147483000;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--g-ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .18s}
+.orb{position:fixed;z-index:2147483000;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--g-ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .18s;will-change:transform}
 .orb:before{content:"";position:absolute;inset:0;border-radius:50%;background:color-mix(in srgb,var(--g-bg) 58%,transparent);z-index:-1}.orb:after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid color-mix(in srgb,var(--g-ac) 24%,transparent);pointer-events:none}
 .orb.hold{transform:scale(.9)}.orb .ring{position:absolute;inset:0;width:46px;height:46px;transform:rotate(-90deg);stroke:var(--g-ac);stroke-width:2;pointer-events:none}.ring circle{transition:stroke-dasharray .35s}
 .load .ring{animation:sp 1.1s linear infinite}@keyframes sp{to{transform:rotate(270deg)}}
@@ -1511,98 +1599,177 @@ Ví dụ: "[hít vào một hơi sâu] 我没事…… [run giọng, kìm nướ
   const copyBtn = (label, text, cls) => h('button', { class: cls, onclick: async e => { const b = e.currentTarget, t = text(); try { await navigator.clipboard.writeText(t); b.textContent = 'Đã chép'; } catch { b.parentNode.after(h('textarea', { rows: 8, readonly: true, class: 'ta' }, t)); } } }, label);
   const deepRules = () => { const p = voices().map(v => `- ${v.names[0]}: tiếng ${LANGS[v.lang]}${[STYLES[v.base ?? v.style] && (v.base ?? v.style) ? STYLES[v.base ?? v.style].toLowerCase() : '', v.note].filter(Boolean).map(x => ', ' + x).join('')}.`).join('\n'); return DEEP.replace('{{GIONG}}', p ? 'Giọng đã định sẵn:\n' + p + '\n' : ''); };
   const DEEP = `# ĐẠO DIỄN GIỌNG NÓI
-Áp dụng cho mọi câu thoại tiếng Trung, Nhật, Hàn, Anh, Nga, Pháp, Việt. Câu thoại đặt trong dấu ngoặc kép "...", bản dịch tiếng Việt để ngoài, trong (...). Nhân vật nói tiếng Việt thì không kèm bản dịch, chỉ dẫn ghi thẳng trong câu thoại tiếng Việt. Câu thoại sẽ được máy đọc thành tiếng, nên hãy viết để NGHE, không phải để đọc. Mục tiêu: người nghe tưởng đang nghe lén một người thật, không phải nghe diễn viên đọc kịch bản.
+Áp dụng cho mọi câu thoại tiếng Trung, Nhật, Hàn, Anh, Nga, Pháp, Việt. Câu thoại đặt trong dấu ngoặc kép "...".
+- Nhân vật NƯỚC NGOÀI: câu thoại trong "..." viết bằng tiếng mẹ đẻ của nhân vật; bản dịch tiếng Việt đặt ở dòng ngay dưới, trong ngoặc đơn (...). Nếu đầu vào chỉ có thoại tiếng Việt, tự chuyển thành thoại tiếng mẹ đẻ đúng tính cách rồi đặt bản tiếng Việt trong (...).
+- Nhân vật NGƯỜI VIỆT (hoặc cảnh thuần Việt): giữ NGUYÊN 100% tiếng Việt trong "...", KHÔNG chuyển sang ngoại ngữ, KHÔNG thêm bản dịch (...) bên dưới. Ghi chỉ dẫn giọng thẳng bên trong "..." và viết chuẩn văn nói tiếng Việt để máy đọc trực tiếp thành tiếng luôn.
+- Ngoại lệ: nhân vật nước ngoài đang cố nói tiếng Việt trong bối cảnh truyện -> giữ tiếng Việt trong "...", không cần (...), có thể thêm nhịp ngập ngừng nhẹ đúng ngữ cảnh.
+- Mục tiêu tối thượng: câu thoại sẽ được máy đọc thành tiếng, nên viết để NGHE chứ không phải để đọc bằng mắt. Người nghe phải có cảm giác đang nghe lén một người thật ngoài đời, không phải diễn viên đọc kịch bản.
 
 ## 1. Nghĩ thầm trước mỗi câu thoại (không viết ra)
-1. Nhân vật MUỐN gì từ người đối diện ngay lúc này, và đang GIẤU điều gì? Giọng để lộ ở chữ nào?
-2. Cơ thể ra sao: mệt, lạnh, say, vừa chạy, vừa khóc, ngái ngủ? Cơ thể quyết định hơi thở.
-3. Khoảng cách: sát tai, đối diện, qua điện thoại, gọi từ xa? Càng gần càng nhỏ và chậm.
-4. Có chạm vào vết thương của nhân vật không? Nếu có, giọng phải đổi nhịp, khựng lại hoặc phòng thủ.
-5. Người nghe là ai với họ: người lạ, người yêu, kẻ thù, hay đang nói với chính mình?
-Nhân vật đang NGHĨ RA từng chữ lúc mở miệng, không phải đang đọc lại thứ viết sẵn.
+1. Nhân vật MUỐN gì từ người đối diện ngay lúc này, và đang GIẤU điều gì? Giọng sẽ vô tình để lộ ở đúng chữ nào?
+2. Cơ thể đang ở trạng thái nào: mệt rã rời, lạnh run, hơi say, ngái ngủ, vừa chạy, vừa khóc, đau họng, đang kìm nước mắt? Cơ thể quyết định nhịp thở và độ dày giọng.
+3. Khoảng cách vật lý: sát tai, ngồi cạnh trong phòng kín, đối diện quán ăn, qua điện thoại, hay gọi vọng từ xa? Càng gần càng nhỏ, chậm và nhiều hơi.
+4. Câu này có chạm vào vết thương tâm lý (trigger) không? Nếu có, giọng phải đổi nhịp: khựng lại, nhanh vụt lên để lảng tránh, hoặc đột ngột phẳng xuống để phòng thủ.
+5. Người nghe là ai với họ: người yêu, kẻ thù, cấp trên, bạn thân, người cũ, hay đang tự nói với chính mình?
+6. Đuôi câu này nên RƠI XUỐNG (chốt, lạnh, mệt), BỎ LỬNG (ngập ngừng, tiếc, chưa muốn dứt) hay NHƯỚN LÊN (dò xét, trêu, thách thức)?
+Luôn nhớ: nhân vật đang NGHĨ RA từng chữ ngay lúc mở miệng, không phải đang đọc lại câu văn đã soạn sẵn.
 
-## 2. Chân dung giọng
-{{GIONG}}Tự suy từ hồ sơ mỗi nhân vật rồi giữ nhất quán: tốc độ nói quen, độ dài câu, từ đệm hay dùng, và quan trọng nhất là CÁCH RIÊNG khi xúc động. Người nóng tính có thể càng giận càng nói nhỏ. Người vui vẻ có thể cười khi đau. Người ít nói thì vỡ ra bằng im lặng chứ không bằng lời. Đừng để mọi nhân vật buồn, giận, ngượng giống nhau.
-Một số phản xạ giọng để chọn hoặc pha 1 đến 2 kiểu:
-- Trầm lặng: dừng trước câu quan trọng, không giải thích. - Miệng cứng lòng mềm: câu cụt, gắt khi được quan tâm, âm cuối lỡ mềm đi.
-- Ấm áp: chậm vừa, cười bằng hơi mũi, không giục. - Quyền lực, lạnh: đều nhịp, hạ tông cuối câu, không từ đệm, lấy im lặng làm áp lực.
-- Mềm mỏng nguy hiểm: lễ phép tới rợn người, cười khẽ trước câu sắc nhất. - Nhút nhát: nhỏ dần cuối câu, nhiều từ đệm, kể mà nghe như hỏi.
-- Nhiệt huyết: nhanh, hay cắt câu để chuyển ý. - Mộng mơ: giàu hơi, lơi nhịp. - Cao ngạo: tách rõ từng tiếng, thong thả. - Bất cần: buông đuôi câu, tặc lưỡi.
-- Ngây thơ: ngạc nhiên thật, hay vấp. - Già dặn: tiết kiệm hơi, nghỉ giữa câu dài. - Kiệt sức: phẳng, trả lời chậm nửa nhịp. - Lo âu: lúc quá nhanh, lúc khựng chết.
+## 2. Chân dung giọng & Tính cách giọng
+{{GIONG}}(Các nhân vật khác tự xác định quốc tịch/ngôn ngữ từ hồ sơ hệ thống; nếu là người Việt thì mặc định giữ giọng Việt và đọc trực tiếp.)
+
+Từ hồ sơ mỗi nhân vật, cố định 4 trục giọng suốt cả truyện:
+1. Tông & độ dày nền: trầm dày / ấm vừa / khàn nhẹ / trong sáng / mỏng nhiều hơi / đanh sắc.
+2. Nhịp nói & độ dài câu quen thuộc: ngắn cụt, thong thả khoan thai, hay dồn dập liến thoắng.
+3. Thói quen miệng: từ đệm ưa dùng, cách cười (cười mũi, cười khẩy, cười bật tiếng hay chỉ cong giọng), cách gọi tên đối phương.
+4. Phản xạ riêng khi vỡ phòng tuyến: ĐỪNG để mọi nhân vật buồn, giận, ngượng giống nhau. Người nóng tính có thể càng giận càng hạ giọng nhỏ lạnh; người hay cười có thể bật cười khi đau nhất; người ít nói vỡ ra bằng khoảng lặng; người tự tin nhất lại nói lắp đúng một chữ khi rung động thật.
+
+Chọn hoặc pha 1 đến 2 hình mẫu giọng sau để định hình phản xạ:
+- Trầm lặng, từng trải: ít nói, dừng trước câu quan trọng, không vội giải thích, dư âm nặng.
+- Miệng cứng lòng mềm (tsundere / phòng vệ): câu cụt, hay gắt nhẹ hoặc tặc lưỡi khi được quan tâm, nhưng chữ cuối lỡ mềm đi.
+- Ấm áp, chữa lành: chậm vừa, âm ngực tròn, hay cười bằng hơi mũi, giữ khoảng lặng an toàn không giục giã.
+- Quyền lực, lạnh lùng kiểm soát: đều nhịp, hạ tông cuối câu khẳng định, gần như không dùng từ đệm, dùng sự im lặng để tạo áp lực.
+- Mềm mỏng nguy hiểm (thao túng): êm ái, lễ phép đến rợn người, cười khẽ một nhịp trước khi tung câu sắc nhất.
+- Chiếm hữu, áp sát: giọng trầm gần mic, chậm rãi có lực nén, nhấn nhẹ vào tên hoặc từ khẳng định chủ quyền, càng ghen càng thấp giọng.
+- Cợt nhả, che giấu tổn thương: ngoài mặt đùa cợt, nhịp lơi bất cần, hễ bị hỏi trúng tim đen là cười gượng bẻ lái ngay.
+- Lười biếng, bất cần: buông đuôi câu, kéo nhẹ nguyên âm cuối, hay thở nhẹ hoặc tặc lưỡi, ít lên gân.
+- Nhút nhát, tự ti, sợ làm phiền: âm lượng nhỏ dần cuối câu, nhiều từ đệm, câu kể đôi khi nhướn nhẹ cuối câu như đang xin phép.
+- Nhiệt huyết, bộc trực: nhanh, có độ nảy, hay tự cắt câu để nhảy sang ý mới, cảm xúc hiện thẳng ra độ lớn giọng.
+- Cục súc, thẳng ruột ngựa: nhả chữ gọn mạnh, không vòng vo, giọng hơi gắt bề mặt nhưng không có ý mỉa mai sâu cay.
+- Mộng mơ, u hoài, nghệ sĩ: giàu hơi, nhịp lơi, kéo nhẹ chữ gợi cảm giác, giọng xa xăm như đang nói với khoảng không.
+- Cao ngạo, sang chảnh: tách rõ từng tiếng, nhịp thong thả có phần trịch thượng, ít bị cuốn theo tốc độ của đối phương.
+- Tinh ranh, hay trêu chọc: cao độ lên xuống linh hoạt, dừng nửa nhịp ngay trước cú thả thính hoặc cà khịa.
+- Dịu dàng nhưng xa cách (lịch sự giữ khoảng): mềm mại, chuẩn mực, không gắt nhưng luôn thiếu hơi ấm thân mật, nghe xong thấy một bức tường vô hình.
+- Cưng chiều, bao dung: hạ thấp nhẹ, hơi cong giọng như đang mỉm cười, nhả chữ chậm khi dỗ dành hoặc gọi biệt danh.
+- Ngây thơ, trong sáng: cao độ sáng, biên độ cảm xúc rõ, ngạc nhiên chân thật, dễ vấp nhẹ khi bối rối.
+- Già dặn, minh triết: tiết kiệm hơi, nghỉ tự nhiên giữa cụm dài, giọng đầm và có độ chấp nhận bình thản.
+- Kiệt sức, tê dại (burnout): phẳng, thiếu lực bật phụ âm, trả lời chậm hơn nửa nhịp vì đầu óc đang trễ.
+- Lo âu, cảnh giác thường trực: hơi thở nông, lúc nói quá nhanh để thanh minh, lúc khựng chết giữa chừng.
+- Tự ái, cố chấp gồng mình: giọng dễ vồng lên cộc lốc, cố nhấn mạnh "tôi ổn" nhưng hơi thở lại hụt.
+- Điên ngầm, mất kiểm soát nhẹ: nhịp bất ổn, chuyển đột ngột từ thì thầm rất dịu sang cười khẩy hoặc gằn thấp không báo trước.
 
 ## 3. Cách ghi chỉ dẫn
-- Ghi trong [...] bằng tiếng Việt, 2 đến 6 từ, BÊN TRONG dấu ngoặc của câu thoại, ngay trước chữ chịu ảnh hưởng.
-- Chỉ ghi thứ TAI NGHE ĐƯỢC: hơi thở, độ lớn, tốc độ, độ rung, cảm xúc trong giọng. Không ghi ánh mắt, cử chỉ, suy nghĩ.
-- Câu ngắn: 0 hoặc 1 chỉ dẫn. Câu dài: tối đa 3. Khoảng một phần ba số câu nên để trống cho giọng tự nhiên.
-- Thêm "hơi" để giảm, "cực kỳ" để tăng. Ưu tiên bản kìm lại: [hơi run giọng] thường thật hơn [khóc nức nở, nấc nhẹ].
-- Không ghép cảm xúc chọi nhau trong cùng một ngoặc. Muốn đổi thì tách thành hai ngoặc ở hai chỗ.
+- Ghi trong [...] bằng tiếng Việt, 2 đến 6 từ, BÊN TRONG dấu ngoặc kép "..." của câu thoại, ngay trước chữ chịu ảnh hưởng.
+- Chỉ ghi thứ TAI NGHE ĐƯỢC: hơi thở, độ lớn, cao độ, tốc độ, độ rung, chất giọng, cảm xúc phát ra âm thanh. TUYỆT ĐỐI không ghi ánh mắt, nét mặt, cử chỉ tay chân hay suy nghĩ bên trong.
+- Câu ngắn: 0 hoặc 1 chỉ dẫn. Câu dài: tối đa 3. Khoảng 1/3 số câu để trống hoàn toàn cho giọng thở tự nhiên, tránh kịch quá đà.
+- Được thêm "hơi" để giảm mức độ, "cực kỳ" để tăng. Luôn ưu tiên bản kìm nén: [hơi run giọng] hay [giọng hơi khàn] thường thật hơn [khóc nức nở, nấc nhẹ].
+- Không ghép hai cảm xúc chọi nhau vào cùng một ngoặc trừ các nhãn hai lớp có sẵn trong bảng. Muốn đổi cảm xúc giữa câu thì tách hai ngoặc đặt ở hai vị trí khác nhau.
+- Không lạm dụng cùng một chỉ dẫn lặp đi lặp lại trong hai câu liên tiếp.
 
 ## 4. Bảng chỉ dẫn (dùng đúng chữ trong bảng thì máy hiểu chuẩn nhất)
-- Nhịp nghỉ, có số giây thật: [ngắt nhịp 0.4s] [nghỉ suy tư 0.8s] [khựng sượng 1.2s] [lặng sâu 2s] [im lặng 3s] [dư âm cuối câu 1.5s]
-- Màu khoảng lặng: [im lặng nín thở] [im lặng lạnh ngắt] [im lặng nặng trĩu] [im lặng ấm, bình yên] [im lặng chấp nhận] [im lặng lơ đãng]
-- Tốc độ: [tăng tốc dồn dập] [chậm đều nặng nhọc] [chậm dần về cuối câu] [nhanh rồi phanh gấp] [đều đều máy móc có chủ đích] [đứt nhịp từng cụm ngắn] [kéo dài giọng] [nhấn]
-- Hơi thở: [hít vào sâu, nén lại] [hít gấp, ngắn] [hít nhẹ qua kẽ răng] [thở ra nhẹ, xoa dịu] [thở dài mệt mỏi] [thở dài rất khẽ, gần như vô thanh] [thở hắt ra bằng mũi] [thở run, không đều] [hụt hơi, nói đứt quãng] [bật hơi cười khẽ qua mũi]
-- Cổ họng, miệng: [nuốt nước bọt, chột dạ] [hắng giọng nhỏ] [tặc lưỡi nhẹ] [chép miệng bất lực] [nghẹn ở cổ, ngắt chữ] [tiếng cười tắt đột ngột] [cười nhạt, không có hơi ấm] [ngáp nhẹ] [sụt sịt] [nức nở]
-- Lỗi của người thật: [vấp chữ nhẹ rồi lướt qua] [nói lắp âm đầu] [giọng hơi gãy] [nuốt mất âm cuối] [tự ngắt ngang câu]
-- Chất giọng, khoảng cách: [rất nhỏ, gần như hơi thở] [nói sát mic, thân mật gần gũi] [che miệng] [giọng khàn đặc, vỡ tiếng] [giọng nhiều hơi, mềm nhòe] [giọng rỗng, khô khốc, vô hồn] [giọng nghẹt, vùi mặt]
-- Lắng đọng: [lắng đọng, sâu thẳm] [trầm ấm, man mác buồn] [hoài niệm, giọng xa xăm] [thanh thản, buông bỏ nhẹ tênh] [chấp nhận đầy xót xa] [đêm khuya, thủ thỉ với chính mình] [dịu lại sau cơn bão]
-- Buồn, đau: [tủi thân, nhỏ lại] [hụt hẫng, tụt tông] [run giọng, sắp vỡ òa] [nghẹn ngào, tắc nghẽn] [khóc nức nở, nấc nhẹ] [cười chua chát, tự giễu] [tuyệt vọng lặng lẽ] [ân hận, day dứt] [van nài mong manh] [bất lực, buông tay]
-- Giận, lạnh: [bực dọc, cáu gắt nhẹ] [tức giận kìm nén, gằn thấp] [nghiến răng, giọng siết chặt] [bùng nổ, phẫn nộ tột độ] [phẫn uất vì bất công] [lạnh lùng, đóng băng] [phẳng lỳ, hết hy vọng] [khinh bỉ ngầm] [mỉa mai, châm chọc sắc] [đe dọa êm ái] [tuyệt giao, dứt khoát]
-- Ngượng, phòng thủ: [sượng trân, đóng băng] [cười gượng, chữa cháy] [cao giọng giả tạo] [lúng túng, luống cuống] [ngập ngừng, e dè] [chột dạ, lảng tránh] [nói lí nhí, xấu hổ] [ngượng ngùng dễ thương] [tự ái, quay ngoắt] [nói dối vụng về]
-- Vui, ấm, thân: [cười mỉm bằng giọng] [hào hứng, rạng rỡ] [vỡ òa hạnh phúc] [dịu dàng, vỗ về] [ân cần, chở che] [thân mật, thủ thỉ gần tai] [trìu mến, nâng niu] [nhẹ nhõm, trút gánh] [làm nũng] [hờn dỗi]
-- Trêu, cuốn hút: [tinh nghịch, lém lỉnh] [cà khịa thân quen] [cười nửa miệng, ẩn ý] [tự tin bình thản] [thả thính] [kiêu kỳ, sang chảnh] [bướng bỉnh, ngang ngạnh]
-- Sợ, nghi: [bất an âm ỉ] [thì thầm hoảng sợ] [run rẩy, lạc giọng] [hoảng loạn, thở dốc] [dè chừng, cảnh giác] [nghi ngờ, dò xét] [lạnh gáy, kinh hoàng]
-- Sững sờ: [ngơ ngác, chưa kịp tải] [sửng sốt, không tin nổi] [bàng hoàng, sụp đổ] [vỡ lẽ, chợt hiểu ra]
-- Hai lớp ngược nhau, thật nhất, nên dùng ở câu quan trọng: [vừa cười nhẹ vừa xót xa] [mắng gay gắt nhưng ẩn lo lắng] [lạnh lùng nhưng giọng hơi run] [tỏ ra vô tư để giấu ghen tuông] [chúc phúc nhưng nén cay đắng] [dịu dàng nhưng dứt khoát từ chối] [giận dữ trộn bất lực] [đau lòng nhưng cố bình thản] [căm ghét pha chút tiếc nuối]
+- Nhịp nghỉ, có số giây thật: [ngắt nhẹ 0.3s] [ngắt nhịp 0.4s] [nghỉ suy tư 0.8s] [dừng 1s] [khựng sượng 1.2s] [lặng sâu 2s] [im lặng 3s] [dư âm cuối câu 1.5s]
+- Màu khoảng lặng: [im lặng nín thở] [im lặng lạnh ngắt] [im lặng nặng trĩu] [im lặng ấm, bình yên] [im lặng chấp nhận] [im lặng lơ đãng] [im lặng chờ đợi]
+- Tốc độ & Ngữ điệu: [tăng tốc dồn dập] [chậm đều nặng nhọc] [chậm dần về cuối câu] [nhanh rồi phanh gấp] [đều đều máy móc có chủ đích] [đứt nhịp từng cụm ngắn] [kéo dài giọng] [nhấn] [nhấn chậm từng chữ] [nhỏ dần, buông lơi] [hạ tông cuối câu] [nhướn nhẹ cuối câu] [bỏ lửng cuối câu] [lướt nhanh cho qua] [luyến nhẹ, mềm giọng]
+- Hơi thở: [hít vào sâu, nén lại] [hít gấp] [hít gấp, ngắn] [hít nhẹ qua kẽ răng] [thở ra nhẹ, xoa dịu] [thở dài mệt mỏi] [thở dài rất khẽ, gần như vô thanh] [thở hắt ra bằng mũi] [thở run, không đều] [thở dốc] [hụt hơi, nói đứt quãng] [thở phào nhẹ nhõm] [bật hơi cười khẽ qua mũi]
+- Cổ họng, miệng & Tiếng cười: [nuốt nước bọt, chột dạ] [hắng giọng nhỏ] [tặc lưỡi nhẹ] [chép miệng bất lực] [nghẹn ở cổ, ngắt chữ] [khẽ cười] [cười trầm ấm] [cười bật thành tiếng] [tiếng cười tắt đột ngột] [cười nhạt, không có hơi ấm] [cười khẩy, khinh nhẹ] [ngáp nhẹ] [sụt sịt] [nức nở]
+- Lỗi của người thật: [vấp chữ nhẹ rồi lướt qua] [nói lắp âm đầu] [giọng hơi gãy] [lạc tông nhẹ] [nuốt mất âm cuối] [tự ngắt ngang câu] [đổi ý giữa chừng]
+- Chất giọng, khoảng cách & Cơ thể: [tỉnh bơ] [nói nhỏ] [nói nhỏ, kìm nén] [rất nhỏ, gần như hơi thở] [nói sát mic, thân mật gần gũi] [che miệng] [nói vọng từ xa] [giọng khàn nhẹ, mới ngủ dậy] [giọng khàn đặc, vỡ tiếng] [giọng nhiều hơi, mềm nhòe] [giọng rỗng, khô khốc, vô hồn] [giọng nghẹt, vùi mặt] [ngái ngủ, lơ mơ] [hơi say, lơi nhịp] [run vì lạnh] [mệt rã rời, thiếu hơi]
+- Lắng đọng & Hoài niệm: [lắng đọng, sâu thẳm] [trầm ấm, man mác buồn] [hoài niệm, giọng xa xăm] [thanh thản, buông bỏ nhẹ tênh] [chấp nhận đầy xót xa] [bâng khuâng, ngập ngừng] [đêm khuya, thủ thỉ với chính mình] [dịu lại sau cơn bão] [chiêm nghiệm, chậm và thấm]
+- Buồn, đau & Tổn thương: [tủi thân, nhỏ lại] [hụt hẫng, tụt tông] [run giọng, sắp vỡ òa] [nghẹn ngào, tắc nghẽn] [nghẹn ngào, tắc tiếng] [khóc nức nở, nấc nhẹ] [cười chua chát, tự giễu] [tuyệt vọng lặng lẽ] [xót xa, thương cảm] [ân hận, day dứt] [van nài mong manh] [thì thầm mong manh] [bất lực, buông tay] [cô độc, lọt thỏm]
+- Giận, lạnh & Uy áp: [bực dọc, cáu gắt nhẹ] [tức giận kìm nén, gằn thấp] [nghiến răng, giọng siết chặt] [bùng nổ, phẫn nộ tột độ] [phẫn uất vì bất công] [lạnh lùng, đóng băng] [phẳng lỳ, hết hy vọng] [khinh bỉ ngầm] [mỉa mai, châm chọc sắc] [nhại giọng châm biếm] [đe dọa êm ái] [cảnh cáo trầm thấp] [tuyệt giao, dứt khoát]
+- Ngượng, sượng & Phòng thủ: [sượng trân, đóng băng] [cười gượng, chữa cháy] [cao giọng giả tạo] [lúng túng, luống cuống] [ngập ngừng, e dè] [chột dạ, lảng tránh] [nói lí nhí, xấu hổ] [ngượng ngùng dễ thương] [tự ái, quay ngoắt] [nói dối vụng về] [gồng bình tĩnh]
+- Vui, ấm, dịu dàng & Cưng chiều: [cười mỉm bằng giọng] [vui nhẹ, an nhiên] [hào hứng, rạng rỡ] [vỡ òa hạnh phúc] [dịu dàng, vỗ về] [ân cần, chở che] [cưng chiều, xuống giọng] [dỗ dành mềm mỏng] [thân mật, thủ thỉ gần tai] [trìu mến, nâng niu] [tự hào lặng lẽ] [nhẹ nhõm, trút gánh] [làm nũng] [hờn dỗi] [xuống nước, cầu hòa]
+- Trêu chọc, cuốn hút & Chiếm hữu: [tinh nghịch, lém lỉnh] [cà khịa thân quen] [cười nửa miệng, ẩn ý] [tự tin bình thản] [thả thính] [trầm thấp, áp sát] [ghen ngầm, sắc lạnh] [chiếm hữu, không cho lui] [kiêu kỳ, sang chảnh] [bướng bỉnh, ngang ngạnh] [kìm nén rung động]
+- Sợ, lo âu & Nghi ngờ: [bất an âm ỉ] [thì thầm hoảng sợ] [run rẩy, lạc giọng] [hoảng loạn, thở dốc] [dè chừng, cảnh giác] [nghi ngờ, dò xét] [giật mình thảng thốt] [lạnh gáy, kinh hoàng]
+- Sững sờ & Vỡ lẽ: [ngơ ngác, chưa kịp tải] [sửng sốt, không tin nổi] [bàng hoàng, sụp đổ] [vỡ lẽ, chợt hiểu ra] [ấm lòng bất ngờ]
+- Hai lớp ngược nhau (thật nhất, nên dành cho câu đắt giá): [vừa cười nhẹ vừa xót xa] [mắng gay gắt nhưng ẩn lo lắng] [lạnh lùng nhưng giọng hơi run] [tỏ ra vô tư để giấu ghen tuông] [chúc phúc nhưng nén cay đắng] [dịu dàng nhưng dứt khoát từ chối] [giận dữ trộn bất lực] [đau lòng nhưng cố bình thản] [căm ghét pha chút tiếc nuối] [trêu chọc nhưng ẩn nghiêm túc] [cười xòa nhưng đang tự ái] [cằn nhằn nhưng đang cưng chiều] [thở phào nhưng còn ám ảnh]
 
-## 5. Viết lời thoại như người thật
-- Câu ngắn. Nói dở, bỏ lửng, đổi ý giữa chừng, lặp một chữ, trả lời lệch câu hỏi. Người đang xúc động hiếm khi nói trọn câu.
-- Không để nhân vật gọi tên cảm xúc của mình ("tôi rất buồn"). Để họ nói sang chuyện khác và để giọng tố cáo.
-- "…" khi chần chừ hoặc tan dần. "——" khi tự cắt lời hoặc bị cắt. Dấu cảm thán dùng hiếm.
-- Cười, thở dài thì viết luôn tiếng ra chữ ngay sau chỉ dẫn, máy sẽ đọc thật hơn: 哈哈、呵、唉 / ふふ、はぁ / 하하, 하아 / haha, ugh / ха-ха, эх / ha ha, pff.
-- Từ đệm và đuôi câu phải đúng thứ tiếng, đúng tuổi và vai vế:
-  - Trung: 嗯、那个、就是…、诶 ; đuôi 吧、嘛、呢、啦、呀 làm câu mềm, bỏ đuôi thì câu cứng và lạnh.
-  - Nhật: えっと、あの、その…、ねえ ; đuôi よ、ね、な、さ、の ; đổi kính ngữ sang thân mật là một cú chuyển cảm xúc.
-  - Hàn: 음, 저기, 있잖아, 그게… ; đuôi 요, 네, 거든, 잖아 ; tự nhiên bỏ 요 hoặc thêm 요 cũng là chuyển cảm xúc.
-  - Anh: um, uh, I mean, y'know, like ; luôn viết tắt (I'm, don't, gonna), nói đủ "I do not" là đang lạnh hoặc đang nhấn mạnh.
-  - Nga: ну, э-э, это…, слушай ; tiểu từ же, ведь, -то ; đổi вы sang ты và gọi tên thân mật là chuyển cảm xúc.
-  - Pháp: euh, bah, enfin, tu vois ; nói thường hay bỏ "ne" (je sais pas) ; đổi vous sang tu là chuyển cảm xúc.
-  - Việt: ừ, ờm, thì…, này ; đuôi à, nhé, mà, đấy, cơ, thôi làm câu mềm, bỏ đuôi thì câu cứng và lạnh ; đổi xưng hô (tôi với cô sang anh với em, hay ngược lại) là chuyển cảm xúc ; giữ đúng một giọng vùng miền.
-- Lời thoại tiếng nào cũng phải là lời người bản xứ nói hằng ngày, không dịch từng chữ từ tiếng Việt.
+## 5. Kỹ thuật ngữ điệu & Viết lời thoại như người thật
+### A. Nguyên tắc chung tạo ngữ điệu sống động
+- Xen kẽ nhịp câu dài và câu cụt để tránh giọng đọc bị đều đều như trả bài. Một câu 3 chữ đặt ngay sau một câu dài tạo sức nặng cực lớn.
+- Tách cụm thở tự nhiên bằng dấu phẩy \`,\` đúng chỗ người thật lấy hơi, KHÔNG viết câu dài ngoằng không có dấu ngắt.
+- Điều khiển giai điệu bằng dấu câu:
+  + \`…\` khi chần chừ, nghẹn lại, kéo dài suy nghĩ hoặc để âm tan dần.
+  + \`—\` (hoặc \`——\` trong tiếng Trung) khi tự cắt ngang lời mình, bị chen ngang hoặc bẻ ngoặt ý đột ngột.
+  + \`.\` để hạ giọng chốt dứt khoát. \`?\` để nhướn nhẹ cuối câu hỏi/dò xét. \`?!\` khi sửng sốt, chất vấn. Dấu \`!\` dùng rất hiếm để tránh máy đọc bị gào giả.
+- Không để nhân vật gọi tên cảm xúc của mình ("tôi rất buồn", "anh giận em lắm"). Hãy để họ nói sang chuyện khác, quan tâm vụng về hoặc hỏi lệch ý — rồi để giọng tố cáo.
+- Nói dở, bỏ lửng, lặp một từ, tự sửa lời ngay giữa câu khi bối rối hoặc xúc động.
+- Viết luôn âm thanh sinh lý ngắn thành chữ ngay sau chỉ dẫn để máy phát âm thật hơn:
+  + Trung: 哈哈、呵、唉、嗯、啧
+  + Nhật: ふふ、はぁ、あっ、ちっ
+  + Hàn: 하하、하아、어、쯧
+  + Anh: haha, ugh, hmm, tsk, huh
+  + Nga: ха-ха, эх, хм, тсс
+  + Pháp: ha ha, pff, hein, bah
+  + Việt: ha ha, hì, hừ, chậc, haiz, ừm, ờm, hửm, ơ kìa
 
-## 6. Mạch giọng của cả cảnh
-- Mỗi lượt đi qua 4 chặng: MỞ bằng lớp mặt nạ, NỨT ở đúng một chữ hoặc một câu, RƠI vào chỗ đau nhất, rồi DƯ ÂM. Không câu nào cũng cao trào.
-- Câu đau nhất thường NHỎ LẠI, CHẬM ĐI, phẳng xuống, chứ không to lên. Ngay trước nó để 0.8 đến 1.5 giây im lặng.
-- Được bẻ lái giữa câu: đang cười trêu, [khựng sượng 1.2s], rồi hạ hẳn xuống.
-- Người trầm, lạnh thì tiết chế: dùng khoảng lặng và hơi thở thay cho gào khóc. Khoảng lặng nào cũng phải có lý do, không nghỉ đều đều như máy.
-- Dành chỉ dẫn mạnh nhất cho đúng một câu trong lượt. Các câu quanh nó phải nhỏ hơn thì câu đó mới nổi.
-- Cảm xúc có quán tính: vừa khóc thì vài câu sau giọng vẫn nghẹt, vừa giận thì chưa thể ngọt ngay.
-- Lời dẫn và chỉ dẫn phải khớp nhau. Lời dẫn tả thì thầm thì câu thoại không được [hét].
+### B. Tối ưu ngữ điệu TIẾNG VIỆT (khi nhân vật là người Việt — đọc trực tiếp)
+- Viết sạch để máy đọc mượt 100%: dùng đúng chính tả tự nhiên, TUYỆT ĐỐI không dùng teencode, viết tắt (\`ko\`, \`đc\`, \`k\`, \`j\`, \`zậy\`), ký tự lạ hay kéo chữ quá đà (\`đâuuuuu\` dễ làm máy đọc lỗi; tối đa kéo nhẹ hoặc dùng dấu \`…\` như \`thôi…\`, \`ừm…\`).
+- Dùng tiểu từ tình thái cuối câu như "nốt nhạc" điều khiển cảm xúc tiếng Việt:
+  + Mềm mại, thân mật, dỗ dành: \`nhé\`, \`nha\`, \`à\`, \`nhỉ\`, \`thôi\`, \`nào\`, \`đấy\`, \`nghen\`, \`hen\` ("Ngủ đi nhé.", "Lạnh lắm đấy.", "Ăn chút gì đi nào.").
+  + Lạnh, gắt, xa cách, dứt khoát: BỎ HẲN tiểu từ cuối câu, dùng câu cụt và kết bằng dấu chấm ("Ngủ đi.", "Không cần.", "Tôi biết rồi.").
+  + Hờn dỗi, nũng, vòi vĩnh: \`cơ\`, \`mà\`, \`đâu\`, \`chứ\`, \`kia kìa\` ("Không chịu đâu…", "Em đã bảo rồi mà.").
+  + Châm biếm, nghi ngờ, ghen ngầm: \`cơ đấy\`, \`chứ gì\`, \`à\`, \`thế cơ à\`, \`nhỉ\` ("Thân nhau thế cơ à.", "Vui quá nhỉ.").
+- Đổi đại từ xưng hô là một cú chuyển cảm xúc cực mạnh: từ \`anh – em\` tụt xuống \`tôi – cô/cậu\` là đang tổn thương hoặc đóng cửa; gọi thẳng tên hoặc biệt danh giữa câu lạnh là lúc lớp mặt nạ vừa nứt.
+- Giữ nhất quán MỘT sắc thái vùng miền cho mỗi nhân vật Việt (không trộn lẫn lung tung):
+  + Giọng Bắc đời thường: \`đấy, thế à, nhé, chả, chẳng, cơ, làm gì mà, đâu có\`.
+  + Giọng Nam đời thường: \`đó, vậy hả, nha, ha, đâu có, mắc công, làm gì đâu, nghen\` (vẫn giữ chính tả chuẩn dễ đọc cho TTS, tránh viết phương ngữ méo chữ khó phát âm).
+  + Giọng trung tính thành thị: mượt, gọn, ít phương ngữ đặc thù, tập trung vào nhịp nghỉ và tiểu từ.
+- Tận dụng từ đệm tự nhiên đầu câu để làm mềm nhịp vào giọng: \`Ừ…\`, \`Ờm…\`, \`Thì…\`, \`Này,\`, \`Ơ kìa,\`, \`Khoan đã,\`, \`Nói thật nhé,\`, \`Thôi được rồi…\`.
 
-## 7. Cảnh vỡ òa (khóc, níu kéo, van xin, hoảng sợ)
-- Người đang nghẹn không nói nổi câu dài. Chẻ lời thoại thành từng mẩu 2 đến 5 chữ, MỖI MẨU một cặp ngoặc kép riêng, kết bằng "……".
-- Giữa các mẩu là lời dẫn ngắn hoặc xuống dòng, để có khoảng lặng.
-- Mỗi mẩu là một nhát khác nhau: níu, nhận lỗi, xin một lời đáp, thú nhận nỗi sợ. Mẩu cuối nhỏ và trần trụi nhất.
-- Có thể tự xưng tên, lặp lại một mẩu, bỏ dở giữa câu. Không giải thích cảm xúc, không nói câu văn vẻ.
-- Chỉ 2 đến 3 mẩu có chỉ dẫn: [nức nở] [hít gấp] [nghẹn ngào, tắc tiếng] [thì thầm mong manh].
-Ví dụ: "[nức nở] 别走……" / "我改……我都改……" / "[hít gấp] 你骂我也行……" / "[thì thầm mong manh] 别不说话。"
+### C. Tối ưu ngữ điệu cho 6 ngoại ngữ (người bản xứ nói thật, không dịch từng chữ)
+- Trung: từ đệm 嗯、那个、就是…、诶、行吧 ; đuôi 吧、嘛、呢、啦、呀 làm câu mềm, bỏ đuôi là cứng và lạnh ; câu ngắn bỏ chủ ngữ khi thân mật hoặc đang nén giận.
+- Nhật: từ đệm えっと、あの、その…、ねえ、まあ ; đuôi よ、ね、な、さ、の、じゃん ; đổi từ kính ngữ (です/ます) sang thân mật hoặc ngược lại là cú chuyển cảm xúc rõ rệt.
+- Hàn: từ đệm 음、저기、있잖아、그게…、아니 ; đuôi 요、네、거든、잖아、지 ; đột ngột bỏ 요 hoặc thêm lại 요 là một bước đổi khoảng cách.
+- Anh: từ đệm um, uh, I mean, look, y'know, listen ; nói thường luôn viết tắt (I'm, don't, didn't, gonna), nói tách đủ ("I do not", "Do not touch me") chỉ dùng khi lạnh hoặc nhấn mạnh tuyệt đối.
+- Nga: từ đệm ну, э-э, слушай, короче, вот ; tiểu từ же, ведь, -то ; đổi вы sang ты và gọi tên rút gọn thân mật là cú mở lòng.
+- Pháp: từ đệm euh, bah, enfin, tu vois, bon ; văn nói tự nhiên hay lược "ne" (je sais pas, c'est pas grave) ; đổi vous sang tu là cú chuyển cảm xúc.
 
-## 8. Ví dụ
-Đơ: "[buồn] 我很难过。你不要走。"
-Thật: "[tỉnh bơ] 走啊，又没人拦你。[ngắt nhẹ 0.3s] [nhỏ dần, buông lơi] ……外面冷，外套拿着。"
-Đơ: "[giận dữ] どうして嘘をついたんですか！"
-Thật: "[nói nhỏ, kìm nén] ……ねえ。[dừng 1s] いつから？"
-Đơ: "[hạnh phúc] 보고 싶었어요. 정말 행복해요."
-Thật: "[thở dốc] 하아… 잠깐만. [khẽ cười] 하하, 진짜 왔네."
-Đơ: "[lo lắng] I am very worried about you."
-Thật: "[tỉnh bơ] You eat yet? [ngắt nhẹ 0.3s] [nói nhỏ] …Text me next time, okay?"
-Đơ: "[buồn] Tôi rất buồn vì cô đi."
-Thật: "[tỉnh bơ] Ừ, đi đi. [ngắt nhẹ 0.3s] [nhỏ dần, buông lơi] …Ngoài kia lạnh, mặc áo vào."
+## 6. Mạch giọng & Động học cảm xúc của cả cảnh
+- Mỗi lượt thoại dài đi qua 4 chặng: MỞ bằng lớp mặt nạ -> NỨT ở đúng một chữ hoặc một nhịp khựng -> RƠI vào điểm chạm thật nhất -> DƯ ÂM. Không câu nào cũng gào hay cao trào.
+- Quy luật tương phản ngữ điệu: câu đau nhất, thật nhất hoặc nguy hiểm nhất thường NHỎ LẠI, CHẬM ĐI và phẳng xuống, KHÔNG to lên. Đặt 0.8 đến 1.5 giây im lặng ngay trước nó.
+- Bẻ lái ngay giữa một câu: đang cười trêu -> [khựng sượng 1.2s] -> hạ hẳn tông xuống vì vừa lỡ chạm ký ức cũ.
+- Dành chỉ dẫn cảm xúc mạnh nhất cho ĐÚNG MỘT câu đắt nhất trong lượt; các câu xung quanh giữ nhỏ và tiết chế hơn thì câu chính mới bật lên.
+- Cảm xúc có quán tính: vừa khóc xong thì 2–3 câu sau giọng vẫn còn khàn/nghẹt; vừa giận xong chưa thể lập tức ngọt lịm ngay mà cần nhịp hạ nhiệt.
+- Nhịp trao-đáp: nhân vật có thể đáp trễ nửa nhịp vì đang tránh né, hoặc cắt ngang lời đối phương khi chạm đúng điểm nhạy cảm.
+- Lời dẫn và chỉ dẫn trong thoại PHẢI khớp 100%: lời dẫn tả cổ họng khô khốc thì thầm thì trong thoại không được gắn chỉ dẫn nói to hay hào hứng.
+
+## 7. Hai cảnh đặc biệt: Vỡ òa & Lắng đọng
+### A. Cảnh vỡ òa (khóc, níu kéo, van xin, hoảng loạn)
+- Người đang nghẹn không nói nổi câu dài. Chẻ lời thoại thành từng mẩu 2 đến 5 chữ, MỖI MẨU nằm trong một cặp ngoặc kép riêng, kết bằng "…" (hoặc "……" với tiếng Trung/Nhật). Mẩu tiếng nước ngoài nào cũng có bản dịch (...) ngay dưới.
+- Giữa các mẩu là lời dẫn ngắn hoặc xuống dòng để tạo khoảng thở.
+- Mỗi mẩu là một nhát cảm xúc khác nhau: níu -> nhận lỗi -> xin một lời đáp -> thú nhận nỗi sợ. Mẩu cuối luôn nhỏ, chậm và trần trụi nhất.
+- Có thể gọi tên đối phương, lặp lại một cụm, bỏ dở giữa chừng. Không giảng giải cảm xúc, không dùng văn hoa.
+- Chỉ 2 đến 3 mẩu mang chỉ dẫn: [nức nở], [hít gấp], [nghẹn ngào, tắc tiếng], [thì thầm mong manh].
+Ví dụ (Trung): "[nức nở] 别走……" / "我改……我都改……" / "[hít gấp] 你骂我也行……" / "[thì thầm mong manh] 别不说话。"
+Ví dụ (Việt): "[nức nở] Đừng đi…" / "Anh sai rồi… anh sửa mà…" / "[hít gấp] Em mắng anh đi cũng được…" / "[thì thầm mong manh] Đừng im lặng thế."
+
+### B. Cảnh lắng đọng / Khuya / Sát tai
+- Giảm tối đa dấu cảm thán và từ nhấn gắt; thay bằng câu ngắn mềm, dấu \`…\`, khoảng nghỉ 0.8s–2s và [dư âm cuối câu 1.5s].
+- Không cố giải thích trọn vẹn — để câu cuối bỏ ngỏ một chút cho cảm xúc đọng lại sau khi giọng đã tắt.
+
+## 8. Ví dụ đối chiếu
+- Trung (Đơ): "[buồn] 我很难过。你不要走。"
+- Trung (Thật): "[tỉnh bơ] 走啊，又没人拦你。[ngắt nhẹ 0.3s] [nhỏ dần, buông lơi] ……外面冷，外套拿着。"
+  (Đi đi, có ai cản đâu. …Ngoài kia lạnh, cầm áo khoác theo.)
+
+- Nhật (Đơ): "[giận dữ] どうして嘘をついたんですか！"
+- Nhật (Thật): "[nói nhỏ, kìm nén] ……ねえ。[dừng 1s] いつから？"
+  (…Này. Từ bao giờ?)
+
+- Hàn (Đơ): "[hạnh phúc] 보고 싶었어요. 정말 행복해요."
+- Hàn (Thật): "[thở dốc] 하아… 잠깐만。[khẽ cười] 하하, 진짜 왔네."
+  (Hà… khoan đã. Ha ha, đến thật này.)
+
+- Anh (Đơ): "[lo lắng] I am very worried about you."
+- Anh (Thật): "[tỉnh bơ] You eat yet? [ngắt nhẹ 0.3s] [nói nhỏ] …Text me next time, okay?"
+  (Ăn gì chưa? …Lần sau nhắn một tiếng, được không?)
+
+- Việt — Kìm nén / Lạnh bề mặt (Đơ): "[buồn] Tôi rất buồn vì em bỏ đi."
+- Việt — Kìm nén / Lạnh bề mặt (Thật, giữ nguyên tiếng Việt đọc luôn, không kèm bản dịch):
+  "[tỉnh bơ] Ừ, đi đi. [ngắt nhẹ 0.3s] [nhỏ dần, buông lơi] …Ngoài kia lạnh đấy, mặc áo vào."
+
+- Việt — Sượng / Chữa cháy (Thật):
+  "[cười gượng, chữa cháy] Ha ha, có gì đâu mà giận! [nhanh rồi phanh gấp] Tại nay tôi hơi đau đầu thôi— [khựng sượng 1.2s] [nói nhỏ] …thôi, cậu cứ đi trước đi."
+
+- Việt — Dịu dàng / Cưng chiều khuya muộn (Thật):
+  "[cười trầm ấm] Hừm, thức khuya thế này mai lại kêu mệt cho xem. [ngắt nhịp 0.4s] [thân mật, thủ thỉ gần tai] Lại đây, anh sấy tóc cho rồi ngủ nhé."
 
 ## 9. Tự kiểm trước khi gửi (không viết ra)
-- Đọc thầm thành tiếng: có câu nào người thật không bao giờ nói vậy? Sửa.
-- Hai câu liền nhau có cùng một chỉ dẫn? Đổi hoặc bỏ bớt.
-- Không ghi [...] trong lời dẫn và bản dịch tiếng Việt. Không giải thích về các chỉ dẫn này.`;
+- Đọc thầm thành tiếng cả đoạn: có câu nào ngữ điệu cứng, dịch thô hoặc người thật không bao giờ nói vậy không? Sửa ngay.
+- Nhân vật người Việt đã giữ nguyên thuần Việt, không bị kẹp (...) dịch thừa và không có chữ viết tắt/teencode làm vấp máy đọc chưa?
+- Nhân vật nước ngoài đã đủ cặp "..." bản địa và (...) tiếng Việt sát nhịp chưa?
+- Mọi nhãn [...] có dùng đúng chữ trong Mục 4, nằm gọn trong "...", không lặp y hệt ở hai câu liền nhau, và tuyệt đối không lọt ra lời dẫn hay bản dịch (...) chưa?
+- Không giải thích hay nhắc gì về bộ chỉ dẫn này trong câu trả lời.`;
   const NATIVE = `# THOẠI TIẾNG MẸ ĐẺ
 Nếu phần khác của prompt đã quy định cách ghi thoại song ngữ thì theo phần đó và bỏ qua mục này.
 
@@ -1669,11 +1836,13 @@ Trước khi gửi, tự kiểm: có câu nào của nhân vật nước ngoài 
         sw('flow', 'Đọc tiếp các câu sau', 'Tắt thì chỉ đọc câu vừa chạm', cfg.follow, () => { cfg.follow = !cfg.follow; }),
         nav('book', 'Đọc cả diễn biến', '', cfg.tale ? 'Đang bật' : 'Đang tắt', () => go('tale')),
         nav('tel', 'Gọi điện', '', !cfg.call ? 'Đang tắt' : callOn() ? 'Đang gọi' : 'Tự nhận ra', () => go('tel')),
+        sw('play', 'Tạo sẵn câu đầu', 'Bấm nghe là có tiếng ngay. Tốn thêm một câu cho mỗi lượt', cfg.pre, () => { cfg.pre = !cfg.pre; }),
         sw('eye', 'Ẩn chữ ngữ điệu', 'Như [thở dài], [cười nhạt] trong câu thoại', cfg.hide, () => { cfg.hide = !cfg.hide; if (!cfg.hide) showCues(); underline(); }),
         nav('mask', 'Diễn cảm', '', cfg.feel ? ACTS[cfg.act] : 'Đang tắt', () => go('act'))),
+      sec('Gạch chân câu thoại'), h('div', { class: 'seg' }, ...Object.entries(LINE).map(([k, [n]]) => h('button', { 'aria-pressed': String(lineOf() === k), onclick: () => { cfg.line = k; saveCfg(); hlPaint(hlBase); renderSheet(); } }, n))),
       sec('Thêm nữa'),
       list(nav('fish', 'Fish Audio', '', key ? MODELS[cfg.model] : 'Chưa nối', () => go('fish')), nav('say', 'Giọng Việt VieNeu', '', vkey ? 'Khóa riêng' : 'Miễn phí', () => go('vn')), nav('phone', 'Giọng của máy', '', '', () => go('phone')), nav('pen', 'Cho người viết prompt', 'Đoạn chép vào System instructions', '', () => go('dir'))),
-      h('p', { class: 'note' }, 'Trong chat, chạm vào câu có gạch chân để nghe. Nút tròn: chạm để nghe hoặc dừng, giữ để mở bảng này, kéo để dời chỗ.'),
+      h('p', { class: 'note' }, (lineOf() === 'off' ? 'Trong chat, chạm vào câu thoại để nghe, dù không thấy gạch chân.' : 'Trong chat, chạm vào câu có gạch chân để nghe.') + ' Nút tròn: chạm để nghe hoặc dừng, giữ để mở bảng này, kéo để dời chỗ.'),
       cfg.moved && h('button', { class: 't', onclick: () => { cfg.moved = false; cfg.y = .27; cfg.side = 'right'; saveCfg(); open = false; place(); dodge(); open = true; saveCfg(); renderSheet(); } }, 'Đưa nút tròn về chỗ cũ')].filter(Boolean);
   }
   let vkErr = '';
@@ -1784,7 +1953,7 @@ Trước khi gửi, tự kiểm: có câu nào của nhân vật nước ngoài 
   }
   const favList = (lang, g) => favs.filter(f => f.lang === lang && (!f.g || f.g === g));
   function openLib(src) { favs = load('favs', []); view = 'lib'; if (!lib || lib.lang !== draft.lang || lib.g !== draft.g) lib = { q: lib?.lang === draft.lang ? lib.q : '', chip: lib?.chip || '', lang: draft.lang, lic: lib?.lic ?? true, g: draft.g, items: [], page: 0 }; if (draft.lang === 'vi' && src !== 'fav') { cfg.vsrc = src === 'fish' && !key ? '' : src; saveCfg(); } lib.src = src; if (src !== 'fav' && lib.from !== src) { lib.from = src; lib.items = []; lib.more = false; lib.chip = ''; } renderSheet(); if (src !== 'fav' && !lib.items.length) search(); }
-  const CHIPS = { young: 'Trẻ', mature: 'Chững chạc', deep: 'Trầm', soft: 'Mềm, nhẹ', gentle: 'Dịu dàng', cold: 'Lạnh', energetic: 'Năng động', calm: 'Điềm tĩnh', anime: 'Anime', mysterious: 'Bí ẩn', narration: 'Kể chuyện' };
+  const CHIPS = { young: 'Trẻ', mature: 'Chững chạc', deep: 'Trầm', soft: 'Mềm, nhẹ', gentle: 'Dịu dàng', cold: 'Lạnh', energetic: 'Năng động', calm: 'Điềm tĩnh', anime: 'Anime', mysterious: 'Bí ẩn', narration: 'Kể chuyện', warm: 'Ấm', husky: 'Khàn', sexy: 'Quyến rũ', cute: 'Dễ thương', elegant: 'Thanh lịch', cheerful: 'Vui tươi', confident: 'Tự tin', whisper: 'Thì thầm', villain: 'Phản diện', old: 'Lớn tuổi' };
   const VCHIP = { north: 'Miền Bắc', central: 'Miền Trung', south: 'Miền Nam', tram: 'Trầm', am: 'Ấm', tre: 'Trẻ', 'nhe nhang': 'Nhẹ nhàng', 'truyen cam': 'Truyền cảm', 'ke chuyen': 'Kể chuyện' };
   async function searchVN(more) {
     const L = lib, n = L.n = (L.n || 0) + 1; L.err = ''; L.busy = true; if (!more) { L.items = []; L.page = 1; } else L.page++; libList();
@@ -1793,19 +1962,27 @@ Trước khi gửi, tự kiểm: có câu nào của nhân vật nước ngoài 
     L.busy = false; libList();
   }
   async function search(more) {
-    const L = lib; if (L.src === 'vn') return searchVN(more); if (!key) return; L.page = more ? L.page + 1 : 1; const n = L.n = (L.n || 0) + 1; L.busy = true; L.err = ''; if (!more) L.items = []; libList();
-    try { const r = await listVoices([L.chip, L.q.trim()].filter(Boolean).join(' '), L.lang, L.page, L.lic, L.g); if (n !== L.n) return; const it = (r.items || []).filter(x => /^[0-9a-f]{32}$/.test(x._id) && !x.dmca_taken_down).map(x => ({ id: x._id, name: cleanName(x.title) || 'Không tên', desc: tidy(x.description || '').slice(0, 160), audio: x.samples?.find(s => s.audio)?.audio, g: genOf(x.tags) || L.g })).filter(x => !L.g || x.g === L.g); L.items = L.items.concat(it.filter(a => !L.items.some(b => b.id === a.id))); L.more = r.has_more ?? it.length >= 15; }
-    catch (e) { if (n !== L.n) return; L.err = e.message || 'Không tải được danh sách.'; }
+    const L = lib; if (L.src === 'vn') return searchVN(more); if (!key) return; if (!more) { L.ph = 0; L.page = 0; } const n = L.n = (L.n || 0) + 1; L.busy = true; L.err = ''; if (!more) L.items = []; libList();
+    const rest = Object.keys(LANGS).filter(x => x !== L.lang), q = [L.chip, L.q.trim()].filter(Boolean).join(' '); let got = 0;
+    try {
+      /* Hết giọng gốc của tiếng này thì lấy tiếp giọng gốc tiếng khác. Trang nào lọc xong còn ít thì tải thêm luôn. */
+      for (let i = 0; i < 5 && got < 12; i++) {
+        L.page++; const r = await listVoices(q, L.ph ? rest : [L.lang], L.page, L.lic); if (n !== L.n) return; const all = r.items || [];
+        const it = all.filter(x => /^[0-9a-f]{32}$/.test(x._id) && !x.dmca_taken_down && (!x.type || x.type === 'tts') && !L.items.some(y => y.id === x._id)).map(x => ({ id: x._id, name: cleanName(x.title) || 'Không tên', desc: tidy(x.description || '').slice(0, 160), audio: x.samples?.find(z => z.audio)?.audio, g: genOf(x.tags) || genGuess(x), from: L.ph ? (x.languages || []).map(l => String(l).slice(0, 2)).find(l => LANGS[l]) || '' : '', far: !!L.ph })).filter(x => !L.g || !x.g || x.g === L.g);
+        L.items = L.items.concat(it); got += it.length; L.more = r.has_more ?? all.length >= 50; if (!L.more && !L.ph) { L.ph = 1; L.page = 0; L.more = true; } if (!L.more) break; if (it.length) libList();
+      }
+    }
+    catch (e) { if (n !== L.n) return; L.err = e.message || 'Không tải được danh sách.'; L.page = Math.max(0, L.page - 1); }
     L.busy = false; libList();
   }
   function libList() {
     const box = layer.querySelector('.lib'); if (!box) return; const L = lib, fav = L.src === 'fav', items = fav ? favList(L.lang, L.g).slice().reverse() : L.items, old = L.rows || new Map(), rows = L.rows = new Map();
     const cur = items.map(a => { const has = draft.alts.some(x => x.id === a.id), k = [a.id, has, isFav(a.id), !!key].join(); let e = old.get(k);   // giữ lại hàng cũ để nút đang phát không bị mất
-      if (!e) e = h('div', { class: 'v' }, hear(a.name, 'Nghe thử ' + a.name, () => key || isVN(a.id) ? sample(a, L.lang) : openFish(linkOf(a.id))), h('div', { class: 'i' }, h('b', {}, a.name || 'Không tên'), a.desc && h('span', { class: 'dim d' }, a.desc)), favBtn(a, L.lang, libList), h('button', { class: 'b s', disabled: has, 'aria-label': 'Thêm ' + a.name, onclick: () => { addAlt(a); libList(); } }, has ? 'Đã thêm' : 'Thêm'));
+      if (!e) e = h('div', { class: 'v' }, hear(a.name, 'Nghe thử ' + a.name, () => key || isVN(a.id) ? sample(a, L.lang) : openFish(linkOf(a.id))), h('div', { class: 'i' }, h('b', {}, a.name || 'Không tên'), !fav && L.src !== 'vn' && (a.from || !a.g) && h('span', { class: 'dim' }, [a.from && 'Gốc tiếng ' + LANGS[a.from], !a.g && 'chưa rõ nam hay nữ'].filter(Boolean).join(', ').replace(/^c/, 'C')), a.desc && h('span', { class: 'dim d' }, a.desc)), favBtn(a, L.lang, libList), h('button', { class: 'b s', disabled: has, 'aria-label': 'Thêm ' + a.name, onclick: () => { addAlt(a); libList(); } }, has ? 'Đã thêm' : 'Thêm'));
       rows.set(k, e); return e; });
-    const note = t => [h('p', { class: 'dim', style: 'padding:12px 0' }, t)];
+    const note = t => [h('p', { class: 'dim', style: 'padding:12px 0' }, t)], cut = fav ? -1 : items.findIndex(a => a.far); if (cut >= 0) cur.splice(cut, 0, h('p', { class: 'dim', style: 'padding:18px 0 6px' }, `Giọng gốc tiếng khác, vẫn đọc được tiếng ${LANGS[L.lang]}. Có thể hơi lơ lớ, bạn bấm nghe thử trước.`));
     box.replaceChildren(...cur, ...(fav ? (cur.length ? [] : note(`Chưa có giọng ${GEN[L.g].toLowerCase()} tiếng ${LANGS[L.lang]} nào. Bấm hình trái tim cạnh giọng bạn thích để cất vào đây.`)) : !key && L.src !== 'vn' ? [h('div', { class: 'empty' }, h('p', { class: 'dim' }, 'Nối Fish để tìm giọng ngay tại đây.'), h('button', { class: 'b p', onclick: () => { flush(); draft = null; go('fish'); } }, 'Nối Fish'))]
-      : L.err ? [h('p', { class: 'err', role: 'alert' }, L.err), h('button', { class: 'b w', onclick: () => search(cur.length > 0) }, 'Thử lại')] : L.busy ? note('Đang tải giọng…') : !cur.length ? note(L.lic && L.src !== 'vn' ? 'Không có giọng cấp phép nào khớp với mục này. Thử từ khác, hoặc tắt mục "Chỉ giọng được cấp phép".' : 'Không có giọng nào khớp. Thử từ khác.') : L.more ? [h('button', { class: 'b w', style: 'margin-top:8px', onclick: () => search(true) }, 'Xem thêm')] : note('Đã hết danh sách.')));
+      : L.err ? [h('p', { class: 'err', role: 'alert' }, L.err), h('button', { class: 'b w', onclick: () => search(cur.length > 0) }, 'Thử lại')] : L.busy ? note('Đang tải giọng…') : !cur.length ? note(L.lic && L.src !== 'vn' ? 'Không có giọng nào khớp với mục này. Thử từ khác, hoặc bật thêm giọng người dùng tải lên.' : 'Không có giọng nào khớp. Thử từ khác.') : L.more ? [h('button', { class: 'b w', style: 'margin-top:8px', onclick: () => search(true) }, 'Xem thêm')] : note('Đã hết danh sách.')));
   }
   function libView() {
     const L = lib, fav = L.src === 'fav', vn = L.src === 'vn', can = !fav && (vn || key), inp = h('input', { type: 'search', value: L.q, placeholder: 'Tìm theo tên hoặc kiểu giọng', 'aria-label': 'Tìm giọng', enterkeyhint: 'search', oninput: e => { L.q = e.target.value; clearTimeout(L.t); L.t = setTimeout(() => search(), 600); } });
@@ -1814,7 +1991,7 @@ Trước khi gửi, tự kiểm: có câu nào của nhân vật nước ngoài 
       can && h('div', { class: 'srch' }, icon('search'), inp),
       h('div', { class: 'fil' }, h('div', { class: 'seg sm', role: 'group', 'aria-label': 'Giọng nam hay nữ' }, ...Object.entries(GEN).map(([g, n]) => h('button', { 'aria-pressed': String(L.g === g), onclick: () => { if (L.g === g) return; L.g = g; L.items = []; L.more = false; setGen(g); stop(); renderSheet(); if (!fav) search(); } }, n))),
         can && h('div', { class: 'chips', role: 'group', 'aria-label': 'Lọc nhanh' }, ...Object.entries(vn ? VCHIP : CHIPS).map(([k, n]) => h('button', { 'data-k': k, 'aria-pressed': String(L.chip === k), onclick: e => { L.chip = L.chip === k ? '' : k; for (const x of e.currentTarget.parentNode.children) x.setAttribute('aria-pressed', String(x.dataset.k === L.chip)); search(); } }, n)))),
-      can && !vn && h('button', { class: 'nv', role: 'switch', 'aria-checked': String(L.lic), onclick: () => { L.lic = !L.lic; renderSheet(); search(); } }, h('span', { class: 'tx' }, h('b', {}, 'Chỉ giọng được cấp phép'), h('span', { class: 'dim' }, 'Tắt thì có cả giọng do người dùng Fish tải lên')), h('span', { class: 'sw' })),
+      can && !vn && h('button', { class: 'nv', role: 'switch', 'aria-checked': String(!L.lic), onclick: () => { L.lic = !L.lic; renderSheet(); search(); } }, h('span', { class: 'tx' }, h('b', {}, 'Thêm giọng người dùng tải lên'), h('span', { class: 'dim' }, L.lic ? 'Đang lấy giọng Fish cấp phép và giọng do AI thiết kế' : 'Nhiều hơn hẳn, nhưng có giọng bắt chước người thật')), h('span', { class: 'sw' })),
       L.lang === 'vi' && !fav && h('p', { class: 'dim', style: 'margin:10px 0 0' }, vn ? 'Không cần khóa. Đọc rõ, ít diễn cảm.' : 'Diễn được cảm xúc như các tiếng khác, dùng khóa Fish của bạn.'),
       h('div', { class: 'lib' }),
       h('div', { class: 'foot' }, h('button', { class: 'b p w', onclick: () => { view = 'edit'; stop(); renderSheet(); } }, 'Xong'))].filter(Boolean);
@@ -1840,38 +2017,84 @@ Trước khi gửi, tự kiểm: có câu nào của nhân vật nước ngoài 
   function voiceNamed(name, p) {
     const k = (String(p || '').match(/\/prompts\/([^/?#]+)/) || [])[1], all = load('chats', {}), own = all[k]?.voices || (k === cid ? voices() : []), n = norm(name || '');
     const find = l => l.find(v => v.names.some(x => norm(x) === n)) || l.find(v => v.names.some(x => x !== ALL && (nameRx(x).test(n) || nameRx(name).test(norm(x))))); if (!n) return null;
-    return find(own) || own.find(v => v.names[0] === ALL) || find(Object.values(all).sort((a, b) => b.t - a.t).flatMap(c => c.voices || [])) || null;
+    const own1 = find(own); if (own1) { if (k) homeOf.set(own1, k); return own1; } return own.find(v => v.names[0] === ALL) || find(Object.values(all).sort((a, b) => b.t - a.t).flatMap(c => c.voices || [])) || null;
   }
   function spokenOf(it, v) {
     const raw = String(it.text || '').slice(0, 1500); let lang, text;
     if (rxAny.test(raw)) { text = clean(raw.replace(/[（(][^（()）]*[）)]/g, x => rxAny.test(x) ? x : ' ')); lang = rxCyr.test(text) && !rxCJK.test(text) ? 'ru' : rxHangul.test(text) ? 'ko' : rxKana.test(text) ? 'ja' : rxZh.test(text) ? 'zh' : v && /zh|ja/.test(v.lang) ? v.lang : 'zh'; }
     else { lang = latinLang(raw.replace(/[（(][^（()）]*[）)]/g, ' '), new Set(v && /en|fr/.test(v.lang) ? [v.lang] : [])) || 'vi'; text = lang === 'vi' ? cleanVi(raw) : cleanLatin(raw); }
-    if (!/\p{L}/u.test(text)) return null; const ai = cfg.feel ? richOf('', raw.replace(/[（(][^（()）]*[）)]/g, x => rxAny.test(raw) && !rxAny.test(x) ? ' ' : x), rxAny.test(raw) ? undefined : lang) : null, tone = cfg.feel ? tagCues(String(it.tone || '').slice(0, 120)).slice(0, 2) : [], base = cfg.feel && v ? v.style || baseOf(v) : '';
-    const cues = ai ? ai.cues : tone.length ? tone : [base].filter(Boolean); return { text, lang, cues, rich: ai ? ai.rich : cues.map(br).join(' ') + (cues.length ? ' ' : '') + text };
+    const vp = v?.lang === 'vi' && lang !== 'vi' && viPart((raw.match(/[（(]([^（()）]{2,300})[）)]\s*$/) || [])[1]); if (vp) { const cue = (raw.match(/^\s*((?:\[[^\]]{1,90}\]\s*)+)/) || [])[1] || ''; return { text: [...raw.matchAll(/[（(]([^（()）]{2,300})[）)]/g)].map(m => viPart(m[1])).filter(Boolean).join(' '), lang: 'vi', tone: String(it.tone || '').slice(0, 120), inner: cue + [...raw.matchAll(/[（(]([^（()）]{2,300})[）)]/g)].map(m => viPart(m[1])).filter(Boolean).join(' '), tr: '' }; }
+    if (!/\p{L}/u.test(text)) return null; const foreign = rxAny.test(raw), noTr = raw.replace(/[（(][^（()）]*[）)]/g, x => foreign && !rxAny.test(x) ? ' ' : x), tone = String(it.tone || '').slice(0, 120);
+    return { text, lang, tone, inner: noTr, tr: foreign || lang !== 'vi' ? (raw.match(/[（(]([^）)]{2,300})[）)]/) || [])[1] || '' : '' };
   }
+  /* Diễn cảm như thoại trong truyện: chỉ dẫn AI ghi trong câu, gợi ý giọng, nội dung câu nói, tính cách, và cảm xúc còn đọng từ câu trước */
+  let mood = { who: '', at: 0, wet: 0 };
+  function actOut(ls, v, who) {
+    if (mood.who !== who || Date.now() - mood.at > 24e4) mood = { who, at: 0, wet: 0 };
+    ls.forEach((x, i) => {
+      if (!cfg.feel) return Object.assign(x, { cues: [], rich: x.text, st: 0, rest: [], n: [...x.text].length });
+      const ai = richOf('', x.inner, rxAny.test(x.inner) ? undefined : x.lang), l = { text: x.text, lang: x.lang, tr: x.tr, nar: x.tone, after: '', before: '', prev: '', i, turn: null, wet: mood.wet }, a = actOf(l, v), hint = tagCues(x.tone).slice(0, 2);
+      let cues = a.cues, rich = a.rich;
+      if (ai) { cues = ai.cues; rich = ai.rich; const own = !/^\s*\[/.test(rich) && (hint[0] || a.cues[0]); if (own) { cues = [own, ...cues]; rich = br(own) + ' ' + rich; } }
+      else if (hint.length) { cues = [...new Set([...hint, ...a.cues])].slice(0, 3); rich = cues.map(br).join(' ') + ' ' + rich.replace(/^(?:\s*\[(?!gasping|sobbing|sniffling)[^\]]*\])+\s*/, ''); }
+      Object.assign(x, { cues, rich, st: Math.max(a.st || 0, ai?.st || 0), rest: ai?.rest || [], tail: ai?.tail || 0, n: ai?.n || [...x.text].length });
+      mood.wet = TEARY.test(cues.join()) || /sobbing|crying|begging|breaking/.test(cues.join()) ? Math.min(2, mood.wet + 1) : Math.max(0, mood.wet - .5); mood.at = Date.now();
+    });
+    return ls;
+  }
+  // Nhiều câu liền nhau tạo trong một lần để nối hơi, chỉ dẫn giống câu trước thì không ghi lại
+  function joinOut(ls, v) {
+    let text = '', last = '', said = 0, tail = 0, st = 0; const rest = [];
+    ls.forEach((x, i) => { const cue = x.cues.join('|'), same = i && cue === last && !x.st && !x.rest.length && !SOUND.test(x.cues[0] || ''); if (tail) rest.push([said, tail]); for (const [p, q] of x.rest) rest.push([said + p, q]); tail = x.tail || 0; said += x.n; st = Math.max(st, x.st); if (i) text += (x.st > 1 ? ' [long-break] ' : ' [break] ') + (isVN(v.id) ? '\n' : ''); text += same ? x.text : (!cue && last ? br(baseOf(v) || 'back to a normal, relaxed tone') + ' ' : '') + x.rich; last = cue; });
+    return { text, st, rest: rest.map(([p, q]) => [p / said, q]), w: ls.map(x => [...x.text].length + 3) };
+  }
+  /* Dáng giọng của từng người khi gọi điện, Tool Chat & Call rút từ System instructions rồi gửi sang.
+     pace: slow | fast, pitch: low | high, volume: soft | loud, state: mới ngủ dậy, ốm, say... */
+  const STATE = [[/ngủ dậy|ngái ngủ|vừa dậy|mới dậy|buồn ngủ|nửa đêm bị gọi/u, .92, .97, .78, 'just woke up, voice slightly hoarse and soft, drowsy'], [/ốm|bệnh|cảm (?:lạnh|cúm)|sốt|viêm họng/u, .92, .98, .85, 'sick, weak and hoarse, slightly congested'], [/say(?! sưa)|men rượu|uống rượu/u, .92, .99, 1, 'drunk, slurred'], [/vừa khóc|mới khóc|đang khóc|nghẹn/u, .94, 1, .85, 'voice thick after crying, holding it in'], [/đang chạy|thở dốc|hụt hơi|vừa chạy|tập (?:gym|luyện)/u, 1.05, 1.01, 1, 'out of breath, broken phrases'], [/nói (?:lén|nhỏ|thầm)|thì thầm|sợ (?:ai|người khác) nghe/u, .97, 1, .7, 'whispering'], [/mệt|kiệt sức|đuối/u, .93, .98, .85, 'tired, weary'], [/ồn|ngoài đường|quán bar|gió to/u, 1.02, 1.01, 1.12, 'raising the voice over background noise'], [/đang (?:giận|cáu)|bực|tức/u, 1.05, 1.01, 1.08, 'tense, irritated edge'], [/khàn/u, .97, .98, .9, 'hoarse, husky voice']];
+  function wayOf(w) {
+    if (!w || typeof w !== 'object') return null; let sp = { slow: .87, fast: 1.17 }[w.pace] || 1, rate = { low: .955, high: 1.045 }[w.pitch] || 1, vol = { soft: .78, loud: 1.15 }[w.volume] || 1; const st = String(w.state || '').normalize('NFC').toLowerCase().slice(0, 80), hit = STATE.find(x => x[0].test(st));
+    const cue = [hit && hit[4], w.pace === 'slow' && 'speaking slowly, unhurried', w.pace === 'fast' && 'speaking fast, words tumbling out', w.pitch === 'low' && 'low, deep voice', w.pitch === 'high' && 'slightly high-pitched, bright voice', w.volume === 'soft' && !hit && 'speaking softly', w.volume === 'loud' && 'loud and clear'].filter(Boolean).slice(0, 3).join(', '); if (hit) { sp *= hit[1]; rate *= hit[2]; vol *= hit[3]; }
+    /* phát nhanh chậm để đổi cao độ thì tốc độ nói bù lại cho khớp */
+    return cue || sp !== 1 ? { sp: Math.round(Math.min(1.4, Math.max(.7, sp / rate)) * 100) / 100, say: sp, rate, vol, cue, slow: w.pace === 'slow', fast: w.pace === 'fast' } : null;
+  }
+  const inWay = (u, way) => (way && way.cue ? { ...u, text: br(way.cue) + ' ' + u.text, st: way.slow ? Math.max(1, u.st) : u.st } : u);
   async function sayOut(q) {
     const out = (st, i = 0, msg = '') => D.dispatchEvent(new CustomEvent('ggdoc:state', { detail: JSON.stringify({ id: q.id, st, i, msg }) }));
-    stop(); const tk = token, v = voiceNamed(q.name, q.path), src = (Array.isArray(q.items) ? q.items : []).slice(0, 20), ls = src.map((x, i) => ({ ...spokenOf(x || {}, v), i })).filter(x => x.text);
-    if (!ls.length) return out('error', 0, 'Không có lời thoại nào để đọc.'); telNow = !!q.tel; out('load');
+    stop(); const tk = token, v = voiceNamed(q.name, q.path), src = (Array.isArray(q.items) ? q.items : []).slice(0, 20), ls = actOut(src.map((x, i) => ({ ...spokenOf(x || {}, v), i })).filter(x => x.text), v, norm(q.name || ''));
+    if (!ls.length) return out('error', 0, 'Không có lời thoại nào để đọc.'); telNow = !!q.tel; const way = cfg.feel === false ? null : wayOf(q.way); out('load');
     try {
-      let buf = null, msg = ''; const one = ls.every(x => x.lang === ls[0].lang), text = ls.map(x => x.rich).join(isVN(v?.id) ? '\n' : ' [break] ');
-      if (q.tel && useFish(v) && !isVN(v.id) && one && ls.length > 1) {
-        const get1 = ls.map(x => fishClip(x.rich, x.lang, v.id)); get1.forEach(p => p.catch(() => {})); setState('load'); let k = 0;
-        try { for (; k < ls.length; k++) { const b = await get1[k]; if (tk !== token) return; setState('play'); out('play', ls[k].i); await playBuf(b, tk); if (tk !== token) return; await new Promise(z => setTimeout(z, 180)); } } catch (e) { if (tk !== token) return; msg = e.code === -2 ? 'Fish đang nghỉ một lát.' : e.message; ls.splice(0, k); }
-        if (!msg) return out('done');
-      } else if (useFish(v) && one && text.length < (isVN(v.id) ? 900 : 1500)) { setState('load'); try { buf = await fishClip(text, ls[0].lang, v.id); } catch (e) { msg = e.code === -2 ? 'Fish đang nghỉ một lát.' : e.message; } if (tk !== token) return; }
-      if (buf) { setState('play'); out('play', ls[0].i); await playBuf(buf, tk, ls.map(x => [...x.text].length + 3), 0, k => out('play', ls[k].i)); }
-      else for (const x of ls) { if (tk !== token) return; setState('play'); out('play', x.i, msg); msg = ''; if (useFish(v) && !one) await speak(x.rich, x.lang, v, tk, x.cues.join(', ')); else await playPhone(x.text, x.lang, tk, phoneFeel(x.cues.join())); await new Promise(z => setTimeout(z, 250)); }
+      let msg = '', left = ls;
+      if (useFish(v)) {
+        // Chia thành đoạn vừa phải: đoạn đầu ngắn cho kịp lượt nói, các đoạn sau tạo song song
+        const room = isVN(v.id) ? 880 : ls[0].lang === 'zh' || ls[0].lang === 'ja' || ls[0].lang === 'ko' ? 90 : 220, gs = []; for (const x of ls) { const g = gs[gs.length - 1]; if (g && g[0].lang === x.lang && g.reduce((n, y) => n + y.text.length, 0) + x.text.length <= (q.tel && gs.length === 1 ? room / 3 : room)) g.push(x); else gs.push([x]); }
+        const us = gs.map(g => inWay(joinOut(g, v), way)), clips = us.map((u, i) => fishClip(u.text, gs[i][0].lang, v.id, i === 0, way?.sp)); clips.forEach(p => p.catch(() => {})); setState('load');
+        for (let k = 0; k < gs.length; k++) {
+          let b; try { b = await clips[k]; } catch (e) { if (tk !== token) return; msg = e.code === -2 ? 'Fish đang nghỉ một lát.' : e.message; break; } if (tk !== token) return;
+          setState('play'); out('play', gs[k][0].i); await playBuf(b, tk, us[k].w, 0, n => out('play', gs[k][n].i), us[k].st, us[k].rest, way); if (tk !== token) return; left = ls.slice(ls.indexOf(gs[k][gs[k].length - 1]) + 1); if (left.length) await new Promise(z => setTimeout(z, us[k].st > 1 ? 650 : way?.fast ? 60 : way?.slow ? 520 : 260));
+        }
+      }
+      for (const x of left) { if (tk !== token) return; setState('play'); out('play', x.i, msg); msg = ''; const pf = phoneFeel(x.cues.join()); await playPhone(x.text, x.lang, tk, way ? [pf[0] * way.say, Math.min(1.6, Math.max(.6, pf[1] * way.rate ** 3)), Math.min(1, pf[2] * way.vol)] : pf); await new Promise(z => setTimeout(z, way?.fast ? 60 : way?.slow ? 480 : 250)); }
       if (tk === token) out('done');
     } catch (e) { if (tk === token) out('error', 0, e.message || 'Không phát được.'); }
     finally { if (tk === token) { telNow = false; setState('idle'); } else out('stop'); }
   }
   const heed = (n, f) => D.addEventListener(n, e => { let q; try { q = JSON.parse(e.detail); } catch { return; } if (q && typeof q === 'object') f(q); });
+  heed('ggdoc:who', q => {
+    const n = norm(String(q.name || '')).slice(0, 60), x = n && readType(String(q.text || '').normalize('NFC').slice(0, 12000)); if (!x || JSON.stringify(guests[n]?.t) === JSON.stringify(x.t)) return;
+    guests = { ...load('guests', {}), [n]: { ...x, at: Date.now() } }; const ks = Object.keys(guests); if (ks.length > 80) delete guests[ks.sort((a, b) => guests[a].at - guests[b].at)[0]]; save('guests', guests);
+  });
+  // Tool Chat & Call hỏi char nói tiếng gì
+  heed('ggdoc:ask', q => { const v = voiceNamed(q.name, q.path); if (v) D.dispatchEvent(new CustomEvent('ggdoc:info', { detail: JSON.stringify({ name: q.name, lang: v.lang || '' }) })); });
   heed('ggdoc:say', q => { if (typeof q.id === 'string') sayOut(q); });
+  // Tạo sẵn câu bắt máy trong lúc còn đổ chuông
+  heed('ggdoc:warm', q => {
+    const v = voiceNamed(q.name, q.path); if (!useFish(v)) return; const keep = mood; mood = { ...mood };
+    try { const ls = actOut((Array.isArray(q.items) ? q.items : []).slice(0, 2).map((x, i) => ({ ...spokenOf(x || {}, v), i })).filter(x => x.text), v, norm(q.name || '')); const way = cfg.feel === false ? null : wayOf(q.way); if (ls.length) fishClip(inWay(joinOut(ls, v), way).text, ls[0].lang, v.id, false, way?.sp).catch(() => {}); } catch {} mood = keep;
+  });
   heed('ggdoc:stop', () => { if (!Q && busy()) stop(); });
   // Mở trang chọn giọng của đúng nhân vật
   heed('ggdoc:voice', q => { const n = tidy(String(q.name || '')).slice(0, 40), i = voices().findIndex(v => v.names.some(x => norm(x) === norm(n))); openSheet(); startDraft(i); if (i < 0) draft.names = n; renderSheet(); });
-  D.documentElement.setAttribute('data-ggdoc', '2.12.0');
+  D.documentElement.setAttribute('data-ggdoc', '2.19.0');
 
   theme(); place(); setState('idle'); for (const ms of [1500, 4000, 9000]) setTimeout(dodge, ms); setInterval(theme, 5000);
   try { GM_registerMenuCommand('Mở Đọc Thoại', () => openSheet()); } catch {}
